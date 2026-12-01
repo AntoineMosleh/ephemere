@@ -1,0 +1,13 @@
+# Fins de ligne Unix partout : le code tourne sous Linux (Docker, CI, VPS)
+* text=auto eol=lf
+
+# Scripts Windows éventuels
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binaires
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.jar binary

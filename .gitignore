@@ -1,0 +1,23 @@
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Secrets et configuration locale (le dépôt sera public)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Réglages personnels de Claude Code
+.claude/settings.local.json
+
+# Liste réelle des mots-clés du filtre (ADR 0008)
+**/moderation-keywords*.txt
+!**/moderation-keywords.example.txt
