@@ -7,17 +7,19 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 
 | # | Décision | ADR |
 |---|---|---|
-| P1 | Mur d'appels : sujet, catégorie, âge (facultatif). Le sexe n'apparaît jamais sur le mur. Le détail n'est visible qu'une fois la discussion lancée. | — |
+| P1 | Mur d'appels : sujet, catégorie, âge (facultatif). Le sexe n'apparaît jamais sur le mur. Le détail n'est visible qu'une fois la discussion lancée. Révisée le 2026-12-03 : le lanceur choisit son public (tout le monde, ou les personnes du même sexe que lui s'il a renseigné le sien ; sexe choisi à la création du compte : homme, femme, ne souhaite pas le dire ; non modifiable, correction sur demande traitée par le modérateur ; affiché en discussion seulement si la personne coche la case) ; seules les personnes concernées voient l'appel. | — |
 | P2 | Compte obligatoire avec un lien magique par e-mail. L'e-mail n'est jamais visible des autres. | 0004 |
 | P3 | Manifeste : une alternative humaine aux IA confidentes. Juridiquement, un espace entre pairs, pas un service d'écoute. Dans le ton, une *safe place*. 3114 et 119 toujours accessibles. | — |
 | P4 | Aucun message n'est envoyé à une IA ou à un tiers. Modération par filtre local. | 0008 |
-| P5 | Discussion de 45 min, prolongeable de 30 min si les deux acceptent, sans plafond. | — |
+| P5 | Discussion de 45 min, prolongeable de 30 min si les deux acceptent, sans plafond. Précisée le 2026-12-03 : encart non bloquant à 5 min de la fin, pas de pop-up, refus non attribué. | — |
 | P6 | Strictement éphémère : aucun recontact. Texte et émojis uniquement. | — |
 | P7 | Majorité déclarative (date de naissance et case de certification). | — |
 | P8 | Aucune fermeture pour inactivité. Fin : un participant termine, temps écoulé sans prolongation acceptée, ou signalement. | — |
 | P9 | À la fin, le lanceur choisit « Terminer et reproposer » ou « Terminer ». Un sujet reproposé n'est pas joignable par la même personne. | — |
 | P10 | Créneau 18h–2h (heure de Paris). Appel expiré après 2 h ou à 2h du matin. Une discussion commencée peut dépasser 2h. | — |
 | P11 | Une seule activité à la fois : un appel ouvert ou une discussion en cours. | — |
+| P12 | Catégorie d'un appel : une suggestion ou un texte libre de 50 caractères maximum. Ajoutée le 2026-12-03. | — |
+| P13 | Pseudo : animal, ou personnage connu de film ou de série, suivi d'un adjectif, tiré d'une liste choisie. Risque signalé et accepté : noms potentiellement protégés (droit d'auteur, marques), à faire relire avec les CGU. Ajoutée le 2026-12-03. | — |
 
 ## Sécurité et RGPD
 
@@ -27,11 +29,13 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | S2 | Messages protégés en transit (TLS) et gardés uniquement en mémoire (Redis sans persistance). Le chiffrement de bout en bout n'est pas exclu à terme. | 0003, 0009 |
 | S3 | Journal d'identification minimal conservé 1 an, sans contenu de message. | 0009 |
 | S4 | Données de compte minimales, suppression immédiate, purge après 12 mois d'inactivité, empreinte salée des e-mails bannis. | 0009 |
-| S5 | Message interdit bloqué avant l'envoi. 3 blocages : fermeture et signalement automatique. | 0008 |
+| S5 | Message interdit bloqué avant l'envoi. Étendue le 2026-12-03 à tous les textes du mur : 3 blocages sur le mur dans la même soirée interdisent l'application pendant 1 jour ; en discussion, suspension jusqu'à 2h. 3 blocages : fermeture et signalement automatique. | 0008 |
 | S6 | Mots de détresse : encart 3114 pour l'auteur seulement, le message part. | 0008 |
 | S7 | Suspension jusqu'à 2h dès le premier signalement. Décisions définitives prises par un humain. Garde-fous anti-abus. | 0008 |
 | S8 | Signalement : fermeture, blocage, messages conservés chiffrés 30 jours maximum. | 0009 |
 | S9 | Anti-robots auto-hébergé (de type ALTCHA) et limites de fréquence. Pas de CAPTCHA tiers. | 0008 |
+
+**À faire avant l'ouverture :** choisir les mots et motifs du filtre, dans une session dédiée. La liste réelle reste hors du dépôt public (C2).
 
 ## Architecture et stack
 
@@ -57,7 +61,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 |---|---|---|
 | D1 | Angular Material avec un thème entièrement personnalisé. | 0007 |
 | D2 | Les maquettes d'abord, dans `docs/design/`. | — |
-| D3 | Ambiance « veillée en forêt » : vert forêt profond, accent ambre, texte crème. Thème sombre par défaut. | — |
+| D3 | Ambiance « veillée en forêt » : vert forêt profond, accent ambre, texte crème. Style « sentier et gravure », titres en IM Fell English, texte en Alegreya Sans. Thème sombre uniquement (révisée le 2026-12-03 : le thème clair est abandonné). | — |
 
 ## Qualité et livraison
 

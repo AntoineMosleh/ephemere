@@ -41,31 +41,42 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
 1. La personne saisit son e-mail et reçoit un **lien magique** (pas de mot de passe).
 2. À la première connexion : date de naissance (obligatoire, refus si moins de 18 ans), case
    « je certifie avoir 18 ans ou plus », acceptation des CGU.
-3. Facultatif : sexe, département. Ces informations peuvent être modifiées ou retirées à tout moment.
+   Elle choisit aussi son sexe : **homme, femme, ou ne souhaite pas le dire**. Ce choix n'est
+   **pas modifiable dans l'application**. Une correction se demande au modérateur, qui la traite lui-même.
+   Une case, décochée au départ et modifiable ensuite, permet d'**afficher son sexe à son interlocuteur**.
+3. Facultatif : département, modifiable ou retirable à tout moment.
 4. L'e-mail n'est **jamais** affiché aux autres utilisateurs.
 5. Une protection anti-robot auto-hébergée (défi de calcul invisible) s'applique à l'inscription.
 
 ### 4.2 Lancer un appel
 1. Possible uniquement **pendant le créneau** (18h–2h).
-2. Le lanceur saisit un sujet (titre court et, si besoin, quelques lignes) et choisit une catégorie
-   (par exemple : actualité, vie quotidienne, envie de parler, relations, travail…).
-   La liste exacte des catégories sera fixée avec les maquettes.
+2. Le lanceur saisit un sujet (titre court et, si besoin, quelques lignes) et indique une catégorie :
+   soit une **suggestion** (envie de parler, actualité, vie quotidienne, relations, travail et études),
+   soit une **catégorie libre de 50 caractères maximum**.
+   Il choisit aussi **à qui il veut parler** : tout le monde (par défaut) ou
+   **les personnes du même sexe que lui**. Cibler un autre sexe est impossible. Ce choix est réservé aux personnes ayant renseigné leur sexe.
 3. L'appel apparaît sur le mur avec : **sujet, catégorie, âge** (si le lanceur l'a choisi).
-   **Le sexe n'apparaît jamais sur le mur.**
+   **Le sexe n'apparaît jamais sur le mur**, et le public choisi non plus.
+   Un appel à public restreint n'est **visible et joignable** que par les personnes concernées ; la règle
+   est appliquée côté serveur. Une personne sans sexe renseigné ne voit que les appels ouverts à tous.
+   Le sexe est **déclaratif** : l'interface ne présente jamais ce choix comme une garantie.
 4. Un appel sans réponse **expire après 2 h**, et au plus tard **à 2h du matin**.
 5. Une personne ne peut avoir **qu'une seule activité à la fois** : un appel ouvert *ou* une discussion en cours.
 
 ### 4.3 Rejoindre un appel
 1. Depuis le mur, la personne choisit un appel et le rejoint.
 2. La discussion démarre. Chaque participant voit alors les détails que l'autre a choisi de
-   partager : **pseudo aléatoire** (régénéré à chaque discussion), âge, sexe, département.
+   partager : **pseudo aléatoire** (animal, ou personnage connu de film ou de série, suivi d'un adjectif ;
+   liste choisie par l'équipe, régénéré à chaque discussion), âge, sexe, département.
 3. Le lanceur reçoit une **notification push** (« quelqu'un a rejoint ton appel »).
 
 ### 4.4 Discussion
 - **Texte et émojis uniquement.** Pas de photos, vidéos, fichiers, liens ni coordonnées.
 - Durée initiale : **45 minutes**.
-- Avant la fin, chacun peut demander une **prolongation de 30 minutes**. Elle n'est accordée
-  que si **les deux acceptent**. Le nombre de prolongations n'est pas plafonné.
+- À **5 minutes de la fin**, un encart non bloquant dans la discussion propose aux deux une
+  **prolongation de 30 minutes**, sans pop-up. Elle n'est accordée que si **les deux acceptent**.
+  Un refus ou une absence de réponse laisse la discussion aller au bout du temps, sans indiquer
+  à l'autre qui a refusé. Le nombre de prolongations n'est pas plafonné.
 - Il n'y a **aucune fermeture pour inactivité** : chacun prend le temps qu'il veut pour répondre.
 - Le décompte du temps restant est affiché discrètement, sans pression.
 - Une discussion commencée avant 2h peut se poursuivre au-delà de 2h jusqu'à la fin de sa durée
@@ -92,8 +103,13 @@ Une discussion se termine dans trois cas :
 ### 5.1 Filtre local (sans IA, sans tiers)
 - Chaque message passe par un **filtre local** côté serveur, à base de mots-clés et de motifs :
   coordonnées (numéros, e-mails, pseudos de réseaux sociaux), liens, insultes, contenu sexuel.
+- Le filtre s'applique aussi à **tous les textes du mur** (sujet, description, catégorie libre),
+  avant publication.
 - Un message interdit est **bloqué avant l'envoi** : l'auteur voit pourquoi, l'autre ne reçoit rien.
-- Au **3e blocage** dans une même discussion, celle-ci est fermée et un **signalement automatique** est créé.
+- Au **3e texte du mur bloqué**, l'accès à l'application est **interdit pendant 1 jour**, automatiquement
+  (compteur remis à zéro à chaque soirée). La règle des discussions, ci-dessous, reste distincte.
+- Au **3e blocage** dans une même discussion, celle-ci est fermée et un **signalement automatique** est créé
+  (donc une suspension jusqu'à 2h).
 - La liste des mots-clés est **hors du dépôt public**, chargée depuis la configuration de production.
 - **Aucun message n'est jamais envoyé à une IA ni à un service tiers.**
 
@@ -116,7 +132,7 @@ Une discussion se termine dans trois cas :
     Au 2e, il perd le droit de signaler, puis il est suspendu.
 
 ### 5.4 Modération humaine
-- **Toute décision au-delà de la suspension de soirée est prise par un humain** (le modérateur).
+- **Toute décision au-delà de la suspension de soirée et de l'interdiction d'un jour (5.1) est prise par un humain** (le modérateur).
 - Sanctions : avertissement, suspension de 7 jours, bannissement définitif.
 - Chaque décision est **motivée** auprès de la personne concernée (motif, durée, recours), comme l'exige le DSA.
 - Back-office : file des signalements triée par gravité, « mineur présumé » en tête.
@@ -153,8 +169,8 @@ Une discussion se termine dans trois cas :
 ## 7. Design
 
 - Interface **en français**, tutoiement, accessibilité **WCAG AA**.
-- Ambiance **« veillée en forêt »** : thème sombre par défaut (vert forêt profond, accent ambre ou
-  braise, texte crème), thème clair disponible.
+- Ambiance **« veillée en forêt »** : thème sombre uniquement (vert forêt profond, accent ambre ou
+  braise, texte crème).
 - Angular Material avec un thème entièrement personnalisé.
 - **Les maquettes d'abord :** les écrans clés sont maquettés et validés dans `docs/design/` avant
   tout ticket d'interface.

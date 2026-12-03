@@ -23,13 +23,15 @@ La plateforme met pourtant en relation des inconnus : la modération doit être 
 - Normalisation avant détection : casse, accents, caractères de substitution (`0` pour `o`, espaces insérés…).
 - La liste des mots-clés est **chargée depuis la configuration**, **hors du dépôt public**.
   Le dépôt ne contient qu'une liste d'exemple pour les tests.
+- **Portée (précisée le 2026-12-03) :** les messages et tous les textes du mur (sujet, description, catégorie libre).
 - **Message interdit :** bloqué avant l'envoi, avec un motif affiché à l'auteur. Au 3e blocage dans
   une même discussion, celle-ci est fermée et un signalement automatique est créé.
+  Au 3e texte du mur bloqué dans une même soirée, l'application est interdite pendant 1 jour (précisé le 2026-12-03).
 - **Détresse :** le message part normalement, et un encart 3114 s'affiche pour l'auteur uniquement.
 
 **Signalements et sanctions :**
 - La personne signalée est suspendue jusqu'à 2h dès le premier signalement.
-- Toute décision au-delà est **humaine** : avertissement, suspension de 7 jours, bannissement.
+- Toute décision au-delà, hors interdiction automatique d'un jour, est **humaine** : avertissement, suspension de 7 jours, bannissement.
 - Chaque décision est motivée (DSA).
 - Garde-fous : 2 signalements maximum par compte et par soirée ; les signalements abusifs comptent
   comme des fautes pour leur auteur.

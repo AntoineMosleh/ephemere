@@ -20,6 +20,8 @@ le back, le front et les tests :
 | Français (SPEC) | Code | Remarque |
 |---|---|---|
 | Appel | `Call` | |
+| Catégorie | `Category` | Suggestion ou texte libre, 50 caractères maximum |
+| Public d'un appel | `Audience` | Jamais exposé sur le mur |
 | Lanceur | `initiator` | |
 | Rejoignant | `joiner` | |
 | Mur | `Board` | |
