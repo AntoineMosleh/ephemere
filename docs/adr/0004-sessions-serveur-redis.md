@@ -18,6 +18,7 @@ pendant une discussion. L'inscription doit être simple et sans mot de passe.
 - **Session côté serveur** stockée dans Redis (Spring Session), cookie `HttpOnly`, `Secure`,
   `SameSite=Strict`.
 - Protection CSRF de Spring Security active.
+- Compte modérateur : **second facteur** (code ou clé d'accès) en plus du lien magique (précisé le 2026-12-03).
 - Une suspension ou un bannissement **invalide toutes les sessions** du compte et ferme ses connexions WebSocket.
 
 ## Conséquences

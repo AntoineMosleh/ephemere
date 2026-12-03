@@ -66,8 +66,8 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
 ### 4.3 Rejoindre un appel
 1. Depuis le mur, la personne choisit un appel et le rejoint.
 2. La discussion démarre. Chaque participant voit alors les détails que l'autre a choisi de
-   partager : **pseudo aléatoire** (animal, ou personnage connu de film ou de série, suivi d'un adjectif ;
-   liste choisie par l'équipe, régénéré à chaque discussion), âge, sexe, département.
+   partager : **pseudo**, choisi à chaque discussion en lançant ou en rejoignant un appel (animal, ou personnage
+   connu de film ou de série, puis adjectif, pris dans les listes de l'équipe ; aucun texte libre), âge, sexe, département.
 3. Le lanceur reçoit une **notification push** (« quelqu'un a rejoint ton appel »).
 
 ### 4.4 Discussion
@@ -135,6 +135,7 @@ Une discussion se termine dans trois cas :
 - **Toute décision au-delà de la suspension de soirée et de l'interdiction d'un jour (5.1) est prise par un humain** (le modérateur).
 - Sanctions : avertissement, suspension de 7 jours, bannissement définitif.
 - Chaque décision est **motivée** auprès de la personne concernée (motif, durée, recours), comme l'exige le DSA.
+- Accès au back-office : lien magique **et second facteur** (code ou clé d'accès). Chaque consultation est journalisée, sans contenu.
 - Back-office : file des signalements triée par gravité, « mineur présumé » en tête.
 - Un compte banni ne peut pas se réinscrire (empreinte salée de l'e-mail conservée).
 
@@ -153,10 +154,11 @@ Une discussion se termine dans trois cas :
 | Messages d'une discussion signalée | PostgreSQL, chiffrés | 30 jours maximum |
 | Signalements et sanctions | PostgreSQL | Durée nécessaire à la modération |
 | Journal d'identification (compte, date, IP si exigée) | PostgreSQL, table séparée | 1 an (obligation légale d'hébergeur) |
-| Empreinte de l'e-mail d'un compte banni | PostgreSQL | Durée du bannissement |
+| Empreinte de l'e-mail d'un compte banni, ou supprimé pendant une sanction | PostgreSQL | Durée de la sanction |
 
 - **Promesse publique : « on ne garde jamais vos conversations. »**
-- Suppression du compte **immédiate**, par l'utilisateur lui-même.
+- Suppression du compte **immédiate**, par l'utilisateur lui-même. Si une sanction est en cours, une
+  **empreinte salée de l'e-mail** est gardée jusqu'à sa fin, et l'écran de suppression l'annonce.
 - Purge automatique des comptes inactifs depuis **12 mois**.
 - Hébergement exclusivement **en France** (OVHcloud).
 - Seul sous-traitant : le service d'envoi des e-mails de connexion, qui ne voit que l'adresse e-mail.

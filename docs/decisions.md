@@ -19,7 +19,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | P10 | Créneau 18h–2h (heure de Paris). Appel expiré après 2 h ou à 2h du matin. Une discussion commencée peut dépasser 2h. | — |
 | P11 | Une seule activité à la fois : un appel ouvert ou une discussion en cours. | — |
 | P12 | Catégorie d'un appel : une suggestion ou un texte libre de 50 caractères maximum. Ajoutée le 2026-12-03. | — |
-| P13 | Pseudo : animal, ou personnage connu de film ou de série, suivi d'un adjectif, tiré d'une liste choisie. Risque signalé et accepté : noms potentiellement protégés (droit d'auteur, marques), à faire relire avec les CGU. Ajoutée le 2026-12-03. | — |
+| P13 | Pseudo : animal, ou personnage connu de film ou de série, suivi d'un adjectif, choisi par la personne à chaque discussion dans les listes de l'équipe. Risque signalé et accepté : noms potentiellement protégés (droit d'auteur, marques), à faire relire avec les CGU. Ajoutée le 2026-12-03. | — |
 
 ## Sécurité et RGPD
 
@@ -28,12 +28,13 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | S1 | Éditeur : particulier, éditeur non professionnel (anonymat LCEN via l'hébergeur). | 0009 |
 | S2 | Messages protégés en transit (TLS) et gardés uniquement en mémoire (Redis sans persistance). Le chiffrement de bout en bout n'est pas exclu à terme. | 0003, 0009 |
 | S3 | Journal d'identification minimal conservé 1 an, sans contenu de message. | 0009 |
-| S4 | Données de compte minimales, suppression immédiate, purge après 12 mois d'inactivité, empreinte salée des e-mails bannis. | 0009 |
+| S4 | Données de compte minimales, suppression immédiate, purge après 12 mois d'inactivité, empreinte salée des e-mails bannis, et des comptes supprimés pendant une sanction jusqu'à la fin de celle-ci (2026-12-03). | 0009 |
 | S5 | Message interdit bloqué avant l'envoi. Étendue le 2026-12-03 à tous les textes du mur : 3 blocages sur le mur dans la même soirée interdisent l'application pendant 1 jour ; en discussion, suspension jusqu'à 2h. 3 blocages : fermeture et signalement automatique. | 0008 |
 | S6 | Mots de détresse : encart 3114 pour l'auteur seulement, le message part. | 0008 |
 | S7 | Suspension jusqu'à 2h dès le premier signalement. Décisions définitives prises par un humain. Garde-fous anti-abus. | 0008 |
 | S8 | Signalement : fermeture, blocage, messages conservés chiffrés 30 jours maximum. | 0009 |
 | S9 | Anti-robots auto-hébergé (de type ALTCHA) et limites de fréquence. Pas de CAPTCHA tiers. | 0008 |
+| S10 | Back-office : lien magique et second facteur, consultations journalisées sans contenu. Ajoutée le 2026-12-03. | 0004 |
 
 **À faire avant l'ouverture :** choisir les mots et motifs du filtre, dans une session dédiée. La liste réelle reste hors du dépôt public (C2).
 

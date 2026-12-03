@@ -275,6 +275,25 @@ body { font-size: 16px; }
 .suggest button { font: inherit; font-size: 15px; color: var(--accent); background: none; border: 0; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .radio { display: flex !important; gap: 10px; align-items: center; font-weight: 400 !important; min-height: 40px; margin: 0 !important; }
 .radio input { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.preview { font-family: var(--font-title); font-size: 22px; margin: 10px 0 0; }
+.link-btn { font: inherit; font-size: 15px; color: var(--accent); background: none; border: 0; padding: 10px 0; min-height: 44px; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn.danger { color: var(--danger); }
+.btn-danger { background: var(--danger); color: var(--on-accent); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.locked { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 2px dashed var(--border); border-bottom: 2px dashed var(--border); padding: 8px 0; }
+.form > p { margin: 0; }
+/* Back-office : deux colonnes, large */
+.mock.wide { width: 100%; max-width: 1120px; }
+.admin { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px 1fr; border-top: 2px dashed var(--border); }
+.cases { border-right: 2px dashed var(--border); overflow-y: auto; }
+.case { display: block; width: 100%; text-align: left; font: inherit; color: var(--text); background: none; border: 0; border-left: 4px solid transparent; padding: 14px 16px; cursor: pointer; }
+.case span { display: block; font-size: 14px; color: var(--text-muted); }
+.case[aria-pressed="true"] { background: var(--surface); border-color: var(--accent); }
+.case-body { overflow-y: auto; padding: 16px 24px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.case-body .msg { max-width: 480px; margin-left: 0; }
+.case-body .form { margin-top: 18px; max-width: 520px; }
+@media (max-width: 760px) { .admin { grid-template-columns: 1fr; grid-template-rows: max-content max-content; overflow-y: auto; } .cases { border-right: 0; border-bottom: 2px dashed var(--border); overflow: visible; } .case-body { overflow: visible; } }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
@@ -289,7 +308,7 @@ body { font-size: 16px; }
 </svg>
 
 <header class="doc-bar">
-  <h1>Éphémère · maquettes <small>itérations 1 et 2</small></h1>
+  <h1>Éphémère · maquettes <small>itérations 1 à 3</small></h1>
 </header>
 
 <main class="stage">
@@ -348,7 +367,7 @@ body { font-size: 16px; }
           <span class="brand">Éph<span class="ember">é</span>mère</span>
           <span class="spacer"></span>
           <span class="status"><svg aria-hidden="true"><use href="#moon"/></svg>Jusqu'à 2h</span>
-          <button class="icon-btn" type="button" aria-label="Mon compte et aide"><svg aria-hidden="true"><use href="#user"/></svg></button>
+          <button class="icon-btn" type="button" aria-label="Mon compte et aide" data-goto="m-profile"><svg aria-hidden="true"><use href="#user"/></svg></button>
         </div>
         <nav class="chips" aria-label="Catégories">
           <button class="chip" type="button" aria-pressed="true">Tout</button>
@@ -362,25 +381,25 @@ body { font-size: 16px; }
         <div class="scroll">
           <p class="greeting">Bonsoir. <b>4 personnes</b> attendent quelqu'un ce soir.</p>
           <div class="trail">
-          <article class="call" data-goto="m-chat" tabindex="0">
+          <article class="call" data-goto="m-join" tabindex="0">
             <div class="call-meta"><span class="tag">Envie de parler</span><span>34 ans</span></div>
             <h3>Je viens de déménager seul, les soirées sont longues</h3>
             <p>Nouvelle ville, personne autour. Juste envie de discuter de tout et de rien.</p>
             <div class="call-foot"><span>Lancé il y a 12 min</span><span class="join">Rejoindre</span></div>
           </article>
-          <article class="call" data-goto="m-chat" tabindex="0">
+          <article class="call" data-goto="m-join" tabindex="0">
             <div class="call-meta"><span class="tag">Actualité</span></div>
             <h3>Les élections de dimanche, vous en pensez quoi ?</h3>
             <p>Je cherche un avis différent du mien, sans clash.</p>
             <div class="call-foot"><span>Lancé il y a 31 min</span><span class="join">Rejoindre</span></div>
           </article>
-          <article class="call" data-goto="m-chat" tabindex="0">
+          <article class="call" data-goto="m-join" tabindex="0">
             <div class="call-meta"><span class="tag">Travail et études</span><span>22 ans</span></div>
             <h3>Reconversion à 22 ans, folie ou bonne idée ?</h3>
             <p>J'hésite à quitter ma licence pour un métier manuel.</p>
             <div class="call-foot"><span>Lancé il y a 48 min</span><span class="join">Rejoindre</span></div>
           </article>
-          <article class="call" data-goto="m-chat" tabindex="0">
+          <article class="call" data-goto="m-join" tabindex="0">
             <div class="call-meta"><span class="tag">Relations</span><span>41 ans</span></div>
             <h3>Comment on se remet d'une amitié qui s'arrête ?</h3>
             <p>Une amie de 15 ans ne me parle plus. J'aimerais un regard extérieur.</p>
@@ -410,6 +429,10 @@ body { font-size: 16px; }
           <label class="radio"><input type="radio" name="aud" checked>Tout le monde</label>
           <label class="radio"><input type="radio" name="aud">Les personnes du même sexe que moi</label>
           <p class="hint">Chacun déclare son sexe : on ne peut pas le vérifier. Ton choix n'apparaît pas sur le mur.</p></fieldset>
+        <fieldset data-pseudo><legend>Ton pseudo pour cette discussion</legend><div class="pair">
+  <label><span class="hint">Qui</span><select class="field"><optgroup label="Animaux"><option>Renard</option><option>Chevreuil</option><option>Hérisson</option><option>Loutre</option><option>Hibou</option></optgroup><optgroup label="Films et séries"><option>Dark Vador</option><option>Sherlock Holmes</option><option>Hermione</option><option>Indiana Jones</option></optgroup></select></label>
+  <label><span class="hint">Comment</span><select class="field"><option>timide</option><option>tranquille</option><option>espiègle</option><option>sage</option><option>nocturne</option></select></label></div>
+  <p class="preview" aria-live="polite"></p></fieldset>
         <div class="notice blocked" data-panel="wall:ko" style="margin:0" role="alert" hidden><b>Ton sujet n'a pas été publié</b>Il contient des coordonnées, qui ne sont pas autorisées ici. Modifie ton texte pour le lancer. Au troisième blocage, ton accès est suspendu pendant un jour.</div>
         <button class="btn btn-primary btn-block" type="button" data-goto="m-board">Lancer mon sujet</button>
       </div></div>
@@ -625,6 +648,90 @@ body { font-size: 16px; }
 </svg><h2>Pause jusqu'à la fin de la soirée</h2><p><b>Pourquoi&nbsp;:</b> une personne a signalé votre discussion. Un modérateur humain va l'examiner.</p><p><b>Jusqu'à&nbsp;:</b> 2h du matin.</p>
   <div class="stack"><button class="btn btn-primary btn-block" type="button">Contester cette décision</button><a class="btn btn-ghost btn-block" href="#">Aide et numéros utiles</a></div><p class="fine">Ta contestation est lue par un humain.</p></div></div></div>
   </section>
+
+  <!-- ============ 10. MON COMPTE ============ -->
+  <section class="mock" id="m-profile" aria-labelledby="t-m-profile">
+    <p class="mock-title" id="t-m-profile"><strong>10. Mon compte</strong>Depuis l'icône du mur.</p><div class="doc-tools" role="group" aria-label="États"><button type="button" data-tab="profile:main" aria-pressed="true">Compte</button><button type="button" data-tab="profile:delete" aria-pressed="false">Suppression</button></div>
+    <div class="phone"><div class="screen" data-panel="profile:main"><div class="topbar"><button class="icon-btn" type="button" aria-label="Retour au mur" data-goto="m-board"><svg aria-hidden="true"><use href="#back"/></svg></button><h2 class="form-title">Mon compte</h2></div><div class="scroll"><div class="form">
+  <fieldset><legend>Ce que je montre</legend>
+    <label class="radio"><input type="checkbox" checked>Mon âge, sur le mur et en discussion</label>
+    <label class="radio"><input type="checkbox">Mon sexe, en discussion seulement</label>
+    <label class="radio"><input type="checkbox">Mon département, en discussion seulement</label></fieldset>
+  <div><label for="p-dep">Mon département</label><input class="field" id="p-dep" type="text" value="Gironde"></div>
+  <div class="locked"><span><b>Sexe déclaré</b><br>Homme</span><button class="link-btn" type="button">Demander une correction</button></div>
+  <label class="radio"><input type="checkbox" checked>Me prévenir quand on rejoint mon sujet</label>
+  <a class="help-link" href="#"><span><b>Aide et numéros utiles</b><br>3114, 119, 112</span></a>
+  <button class="btn btn-ghost btn-block" type="button">Me déconnecter</button>
+  <button class="link-btn danger" type="button" data-tab-go="profile:delete">Supprimer mon compte</button></div></div></div>
+  <div class="screen" data-panel="profile:delete" hidden><div class="topbar"><h2 class="form-title">Supprimer ton compte&nbsp;?</h2></div><div class="scroll"><div class="form">
+  <p>La suppression est immédiate et définitive.</p>
+  <p><b>Effacés&nbsp;:</b> ton e-mail, ta date de naissance, ton sexe, ton département et tes sujets.</p>
+  <p><b>Gardés par obligation ou sécurité&nbsp;:</b> un journal technique sans aucun message, pendant un an, et les discussions signalées, chiffrées, 30 jours au plus.</p>
+  <p><b>Si une sanction est en cours&nbsp;:</b> une empreinte de ton e-mail est gardée jusqu'à sa fin, pour éviter une réinscription.</p>
+  <button class="btn btn-danger btn-block" type="button" data-goto="m-home">Supprimer mon compte</button>
+  <button class="btn btn-ghost btn-block" type="button" data-tab-go="profile:main">Garder mon compte</button></div></div></div></div>
+  </section>
+
+  <!-- ============ 11. SERVICE FERMÉ ============ -->
+  <section class="mock" id="m-closed" aria-labelledby="t-m-closed">
+    <p class="mock-title" id="t-m-closed"><strong>11. Service fermé</strong>Entre 2h et 18h.</p>
+    <div class="phone"><div class="screen"><div class="topbar"><span class="brand">Éph<span class="ember">é</span>mère</span><span class="spacer"></span><button class="icon-btn" type="button" aria-label="Mon compte et aide" data-goto="m-profile"><svg aria-hidden="true"><use href="#user"/></svg></button></div>
+  <div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
+  <rect width="360" height="190" fill="#14281D"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
+  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
+  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+</svg><h2>Le feu se rallume à 18h</h2><p>On se retrouve chaque soir, de 18h à 2h.</p><p>Encore <b>3 h 12</b> à attendre.</p>
+  <div class="stack"><button class="btn btn-primary btn-block" type="button">Me prévenir à l'ouverture</button></div>
+  <a class="help-link" href="#"><span><b>Besoin de parler maintenant&nbsp;?</b> Le 3114 répond 24h/24.</span></a></div></div></div>
+  </section>
+
+  <!-- ============ 12. BACK-OFFICE DE MODÉRATION ============ -->
+  <section class="mock wide" id="m-admin" aria-labelledby="t-m-admin">
+    <p class="mock-title" id="t-m-admin"><strong>12. Back-office de modération</strong>Pour toi uniquement. « Mineur présumé » toujours en tête.</p>
+    <div class="phone"><div class="screen"><div class="topbar"><span class="brand">Modération</span><span class="spacer"></span></div>
+  <nav class="chips" aria-label="Files"><button class="chip" type="button" data-tab="admin:reports" aria-pressed="true">Signalements (3)</button><button class="chip" type="button" data-tab="admin:appeals" aria-pressed="false">Contestations (1)</button><button class="chip" type="button" data-tab="admin:sex" aria-pressed="false">Corrections de sexe (1)</button></nav>
+  <div class="admin" data-panel="admin:reports">
+    <div class="cases"><button type="button" class="case" aria-pressed="true"><b>Mineur présumé</b><span>Suspendu jusqu'à 2h</span><span>Il y a 4 min</span></button><button type="button" class="case" aria-pressed="false"><b>Harcèlement</b><span>Suspendu jusqu'à 2h</span><span>Il y a 25 min</span></button><button type="button" class="case" aria-pressed="false"><b>3 blocages en discussion</b><span>Signalement automatique</span><span>Il y a 1 h</span></button></div>
+    <div class="case-body"><h3 class="form-title">Mineur présumé</h3><p class="hint">Messages supprimés automatiquement dans 30 jours. E-mails masqués.</p>
+      <p><b>Mot de la personne qui signale&nbsp;:</b> « Parle de son contrôle de maths de demain, en 3e. »</p>
+      <div class="msg them"><b>Renard pensif (signalé)</b><br>J'ai contrôle de maths demain, en plus.<time>21h02</time></div>
+      <div class="msg me"><b>Chevreuil curieux</b><br>Tu es en quelle classe ?<time>21h03</time></div>
+      <div class="msg them"><b>Renard pensif (signalé)</b><br>En 3e.<time>21h03</time></div>
+      <div class="form"><fieldset><legend>Ta décision</legend><label class="radio"><input type="radio" name="dec">Classer sans suite</label><label class="radio"><input type="radio" name="dec">Avertissement</label><label class="radio"><input type="radio" name="dec">Suspension de 7 jours</label><label class="radio"><input type="radio" name="dec">Bannissement définitif</label><label class="radio"><input type="radio" name="dec">Signalement abusif</label></fieldset>
+      <div><label for="motive">Motif envoyé à la personne (obligatoire)</label><textarea class="field" id="motive" rows="2"></textarea></div>
+      <button class="btn btn-primary" type="button">Appliquer ma décision</button></div></div>
+  </div>
+  <div class="admin" data-panel="admin:appeals" hidden><div class="cases"><button type="button" class="case" aria-pressed="true"><b>Pause d'un jour</b><span>3 blocages sur le mur</span><span>Il y a 2 h</span></button></div><div class="case-body"><h3 class="form-title">Contestation</h3><p>« J'ai écrit “rue Victor-Hugo”, ce n'est pas mon adresse. »</p><div class="form"><div><label for="ap">Réponse envoyée (obligatoire)</label><textarea class="field" id="ap" rows="2"></textarea></div><div class="actions"><button class="btn btn-primary" type="button">Lever la pause</button><button class="btn btn-ghost" type="button">Maintenir</button></div></div></div></div>
+  <div class="admin" data-panel="admin:sex" hidden><div class="cases"><button type="button" class="case" aria-pressed="true"><b>Homme vers femme</b><span>Demande de correction</span><span>Hier</span></button></div><div class="case-body"><h3 class="form-title">Correction de sexe</h3><p>« Je me suis trompée en créant mon compte. »</p><div class="form"><div><label for="sx">Réponse envoyée (obligatoire)</label><textarea class="field" id="sx" rows="2"></textarea></div><div class="actions"><button class="btn btn-primary" type="button">Accepter</button><button class="btn btn-ghost" type="button">Refuser</button></div></div></div></div>
+</div></div>
+  </section>
+
+  <!-- ============ 13. REJOINDRE ============ -->
+  <section class="mock" id="m-join" aria-labelledby="t-m-join">
+    <p class="mock-title" id="t-m-join"><strong>13. Rejoindre un sujet</strong>Depuis un panneau du mur.</p>
+    <div class="phone"><div class="screen"><div class="topbar"><button class="icon-btn" type="button" aria-label="Retour au mur" data-goto="m-board"><svg aria-hidden="true"><use href="#back"/></svg></button><h2 class="form-title">Rejoindre</h2></div><div class="scroll"><div class="form">
+    <p><b>Je viens de déménager seul, les soirées sont longues</b></p><p>Nouvelle ville, personne autour. Juste envie de discuter de tout et de rien.</p>
+    <fieldset data-pseudo><legend>Ton pseudo pour cette discussion</legend><div class="pair">
+  <label><span class="hint">Qui</span><select class="field"><optgroup label="Animaux"><option>Renard</option><option>Chevreuil</option><option>Hérisson</option><option>Loutre</option><option>Hibou</option></optgroup><optgroup label="Films et séries"><option>Dark Vador</option><option>Sherlock Holmes</option><option>Hermione</option><option>Indiana Jones</option></optgroup></select></label>
+  <label><span class="hint">Comment</span><select class="field"><option>timide</option><option>tranquille</option><option>espiègle</option><option>sage</option><option>nocturne</option></select></label></div>
+  <p class="preview" aria-live="polite"></p></fieldset><p class="hint">La discussion dure 45 minutes, puis les messages s'effacent.</p>
+    <button class="btn btn-primary btn-block" type="button" data-goto="m-chat">Commencer à discuter</button></div></div></div></div>
+  </section>
+
+  <!-- ============ 14. CONNEXION MODÉRATEUR ============ -->
+  <section class="mock" id="m-mfa" aria-labelledby="t-m-mfa">
+    <p class="mock-title" id="t-m-mfa"><strong>14. Connexion modérateur</strong>Après le lien reçu par e-mail.</p>
+    <div class="phone"><div class="screen"><div class="topbar"><h2 class="form-title">Encore une étape</h2></div><div class="scroll"><div class="form">
+    <div><label for="otp">Code à 6 chiffres</label><input class="field" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
+    <button class="btn btn-primary btn-block" type="button" data-goto="m-admin">Entrer</button><button class="btn btn-ghost btn-block" type="button" data-goto="m-admin">Utiliser une clé d'accès</button>
+    <p class="hint">Chaque consultation d'une discussion signalée est journalisée.</p></div></div></div></div>
+  </section>
 </main>
 
 <section class="legend" aria-labelledby="t-legend">
@@ -648,6 +755,11 @@ body { font-size: 16px; }
   function count() { document.getElementById('cat-count').textContent = cat.value.length + ' / 50'; }
   cat.addEventListener('input', count); count();
   document.querySelectorAll('.suggest button').forEach(function (b) { b.addEventListener('click', function () { cat.value = b.textContent; count(); }); });
+  document.querySelectorAll('[data-pseudo]').forEach(function (f) {
+    var sel = f.querySelectorAll('select');
+    function show() { f.querySelector('.preview').textContent = sel[0].value + ' ' + sel[1].value; }
+    sel.forEach(function (e) { e.addEventListener('change', show); }); show();
+  });
   function tab(v) {
     var g = v.split(':')[0];
     document.querySelectorAll('[data-panel^="' + g + ':"]').forEach(function (e) { e.hidden = e.dataset.panel !== v; });
@@ -690,9 +802,9 @@ body { font-size: 16px; }
   document.querySelectorAll('[data-step-go]').forEach(function (b) { b.addEventListener('click', function () { step(b.getAttribute('data-step-go')); }); });
 
   // Boutons à bascule (catégories, retour anonyme)
-  document.querySelectorAll('.chip').forEach(function (c) {
+  document.querySelectorAll('#m-board .chip').forEach(function (c) {
     c.addEventListener('click', function () {
-      document.querySelectorAll('.chip').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      document.querySelectorAll('#m-board .chip').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
       c.setAttribute('aria-pressed', 'true');
     });
   });
