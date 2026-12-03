@@ -21,6 +21,7 @@ Chaque cycle 🔴 → 🟢 → ⚪ est une petite itération : annoncer la phase
 (voir CLAUDE.md), la valider par les tests, puis dire ce qui a changé et ce qui vient ensuite.
 
 ## 3. Tests d'abord 🔴
+0. Charger le skill `tdd`.
 1. Relire les critères d'acceptation. Chaque critère donne au moins un test.
 2. Écrire les tests et vérifier qu'ils **échouent pour la bonne raison**.
 3. Pour une règle métier (filtre, cycle de vie, créneau et expiration, sanctions) :
@@ -34,7 +35,8 @@ Avant de coder, en quelques lignes (à reprendre dans la description de la PR) :
 - Un pattern du référentiel répond-il à un problème **réel** de ce ticket ? Sinon, aucun.
 
 ## 5. Coder 🟢
-- Charger le skill `bonnes-pratiques` et la référence back ou front.
+- Charger `bonnes-pratiques` et la référence back ou front, puis les fiches utiles de
+  `spring-boot-4` ou `angular-developer`.
 - Code minimal pour passer au vert.
 - Respecter CLAUDE.md : frontières de modules, `Clock` injectée, contrat généré, aucun contenu de message persisté.
 - En cas de doute sur une API de Spring Boot 4.2, de Spring Modulith 2.2 ou d'Angular 22 : consulter la documentation officielle.

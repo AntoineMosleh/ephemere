@@ -33,7 +33,6 @@ le back, le front et les tests :
 | Signalement | `Report` | |
 | Suspension, bannissement | `Suspension`, `Ban` | |
 | Filtre | `MessageFilter` | |
-| Détresse | `Distress` | |
 
 Un nouveau concept métier est d'abord ajouté à ce tableau, dans la même PR.
 
@@ -100,7 +99,7 @@ sans ports artificiels.
 
 | Pattern | Où dans Éphémère |
 |---|---|
-| **Chain of Responsibility / Strategy** | Le filtre de messages : chaque règle (`ContactInfoRule`, `LinkRule`, `InsultRule`, `DistressRule`) implémente `FilterRule` ; le `MessageFilter` les compose. |
+| **Chain of Responsibility / Strategy** | Le filtre de messages : chaque règle (`ContactInfoRule`, `LinkRule`, `InsultRule`) implémente `FilterRule` ; le `MessageFilter` les compose. |
 | **State** | Cycle de vie d'une discussion (`ACTIVE`, `EXTENSION_PENDING`, `ENDED`, `REPORTED`) : transitions autorisées centralisées, transition interdite = erreur métier. Une `enum` avec méthodes de transition suffit souvent. |
 | **Value Object** | `Age`, `Department`, `Pseudonym`, `Topic`, `OpeningHours`, `Duration` métier : validation à la construction, immuables (`record`). |
 | **Policy / Specification** | Règles de décision isolées et testables : `CanJoinCallPolicy`, `ExtensionPolicy`, `SuspensionPolicy`. |

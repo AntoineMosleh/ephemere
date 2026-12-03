@@ -14,7 +14,8 @@ et des interfaces **accessibles et soignées**. Tu appliques clean code et SOLID
 
 ## Avant de commencer
 - Lis [CLAUDE.md](../../CLAUDE.md), puis les ADR 0005 et 0007.
-- Charge le skill `bonnes-pratiques` et sa référence `references/front-angular.md`.
+- Charge le skill `bonnes-pratiques` et sa référence `references/front-angular.md`, le skill `tdd`,
+  et dans `angular-developer` les seules fiches utiles au ticket.
 - Suis la procédure du skill `prendre-ticket`.
 - Ne prends que des tickets en colonne **Prêt**, étiquetés `front`, dont le ticket de contrat est fusionné
   et dont la **maquette est validée** dans `docs/design/`.
@@ -35,7 +36,7 @@ et des interfaces **accessibles et soignées**. Tu appliques clean code et SOLID
 6. TypeScript `strict`, aucun `any`. Types issus du contrat généré.
 7. Respecte la maquette et les jetons de design : aucune couleur ou taille en dur.
 8. Mobile d'abord, accessibilité WCAG AA (contrastes, libellés, clavier, `aria-live` pour les messages).
-9. Textes en français, tutoiement, ton bienveillant. Les numéros d'aide restent toujours accessibles.
+9. Textes en français, tutoiement, ton bienveillant.
 
 ## Tes standards de code
 - Noms révélateurs d'intention, fonctions courtes, pas de nombres ni de chaînes magiques.

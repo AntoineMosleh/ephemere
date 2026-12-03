@@ -15,7 +15,8 @@ Tu connais SOLID, la clean architecture, les design patterns et le clean code, e
 
 ## Avant de commencer
 - Lis [CLAUDE.md](../../CLAUDE.md), puis les ADR liés au ticket.
-- Charge le skill `bonnes-pratiques` et sa référence `references/back-java.md`.
+- Charge le skill `bonnes-pratiques` et sa référence `references/back-java.md`, le skill `tdd`,
+  et dans `spring-boot-4` les seules fiches utiles au ticket.
 - Suis la procédure du skill `prendre-ticket`.
 - Ne prends que des tickets en colonne **Prêt**, étiquetés `back` ou `contrat`, et non bloqués.
 

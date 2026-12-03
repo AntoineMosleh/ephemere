@@ -6,7 +6,7 @@ Décisions : [docs/decisions.md](docs/decisions.md) et [docs/adr/](docs/adr/).
 ## Règles non négociables
 1. **Aucun contenu de message n'est persisté ni journalisé.** Exception unique : la copie chiffrée
    d'une discussion signalée (ADR 0003, 0009). Aucun `log.info(message)`, aucun message dans une
-   exception, une métrique ou un test de bout en bout persistant.
+   exception, une métrique, un événement ou un test de bout en bout persistant.
 2. **Aucun appel à une IA ou à un service tiers** avec des données de conversation (ADR 0008).
 3. **Aucun secret ni liste de mots-clés réelle dans le dépôt** : il est public.
 4. **L'humain décide :** passage d'un ticket en Prêt, fusion, mise en production. Un agent ne fusionne
@@ -103,3 +103,5 @@ WebSocket/STOMP, Angular 22 (PWA, Angular Material), Docker Compose, Caddy.
 
 ## Agents et skills
 Personas dans `.claude/agents/`, procédures dans `.claude/skills/`. Voir l'ADR 0013.
+Skills d'origine externe (`spring-boot-4`, `angular-developer`, `tdd`) : en cas de désaccord, CLAUDE.md, les ADR
+et `bonnes-pratiques` priment. Sources et licences : `.claude/skills/SOURCES.md`.
