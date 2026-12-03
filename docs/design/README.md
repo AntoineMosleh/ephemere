@@ -2,7 +2,7 @@
 
 Ce dossier accueillera, une fois validés :
 - les **maquettes** des écrans clés : accueil et manifeste, mur d'appels, création d'un appel,
-  discussion, prolongation et fin, signalement, encart d'aide, back-office de modération ;
+  discussion, prolongation et fin, signalement, back-office de modération ;
 - les **jetons de design** (couleurs, typographie, espacements, arrondis) du thème « veillée en forêt ».
 
 Pistes validées (D3) :
@@ -10,7 +10,7 @@ Pistes validées (D3) :
 - **Surfaces :** verts forêt plus clairs.
 - **Accent :** ambre ou braise.
 - **Texte :** crème.
-- **Aide :** rouge doux et bleu clair pour l'encart 3114.
+- **Aide :** bleu clair, pour l'encart 3114 de l'accueil uniquement.
 - **Thème :** sombre uniquement.
 - **Style :** « sentier et gravure » (scène dessinée, panneaux de bois, formes découpées). Pas d'émojis décoratifs ni de pilules.
 - **Polices :** IM Fell English (titres), Alegreya Sans (texte).

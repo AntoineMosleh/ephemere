@@ -1,6 +1,6 @@
 # ADR 0008 : Modération locale, sans IA, et modération humaine
 
-- **Statut :** accepté
+- **Statut :** accepté ; la détection de détresse est remplacée par l'ADR 0014
 - **Date :** 2026-12-01
 - **Décisions liées :** P4, S5, S6, S7, S9
 

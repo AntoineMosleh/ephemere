@@ -155,7 +155,6 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
 .typing { font-size: 12px; color: var(--text-muted); font-style: italic; margin: var(--space-1) 0 var(--space-3); }
 .notice { border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); font-size: 13px; margin: var(--space-3) 0; }
 .notice.blocked { background: var(--danger-bg); border-left: 3px solid var(--danger); }
-.notice.distress { background: var(--help-bg); border-left: 3px solid var(--help); }
 .notice.extension { background: var(--surface); border: 1px solid var(--accent); }
 .notice b { display: block; margin-bottom: var(--space-1); }
 .notice .row { display: flex; gap: var(--space-2); margin-top: var(--space-3); flex-wrap: wrap; }
@@ -164,8 +163,6 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
 .composer { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); }
 .composer .field { border-radius: var(--radius-pill); padding: 10px 16px; min-height: 44px; }
 .send { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); font-size: 18px; cursor: pointer; flex: none; }
-.danger-line { font-size: 12px; text-align: center; padding: 0 var(--space-4) var(--space-3); }
-.danger-line a { color: var(--help); }
 .menu {
   position: absolute; top: 64px; right: var(--space-4); z-index: 2; width: 240px; background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: 0 12px 30px rgba(0,0,0,.35); padding: var(--space-2);
@@ -173,7 +170,6 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
 .menu button { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; color: var(--text); background: none; border: 0; padding: 10px 12px; border-radius: var(--radius-s); cursor: pointer; }
 .menu button:hover { background: var(--surface-2); }
 .menu .report { color: var(--danger); }
-.menu .help { color: var(--help); }
 [hidden] { display: none !important; }
 
 /* Fin de discussion */
@@ -257,7 +253,6 @@ body { font-size: 16px; }
 .notice.extension { border: 2px solid var(--accent); }
 .notice .btn { font-size: 15px; }
 .send { border-radius: var(--cut); display: grid; place-items: center; }
-.danger-line { font-size: 14px; margin: 0; }
 .menu, .menu button { border-radius: 6px; font-size: 16px; }
 .ended { text-align: left; justify-content: flex-start; padding-top: 0; }
 .ended h2 { font-size: calc(32px * var(--title-scale)); line-height: 1.1; }
@@ -351,7 +346,7 @@ body { font-size: 16px; }
             <p>Anonyme : tu choisis ce que tu montres. Éphémère : nous ne gardons jamais vos conversations.</p>
             <p>Un espace de discussion entre pairs, pas un service d'écoute professionnel.</p>
           </div>
-          <a class="help-link" href="#"><span><b>Besoin d'aide maintenant ?</b> Appelle le 3114, 24h/24, gratuit et anonyme.</span></a>
+          <a class="help-link" href="tel:3114"><span><b>Besoin d'aide maintenant ?</b> Appelle le 3114, 24h/24, gratuit et confidentiel.</span></a>
           <p class="fine">Réservé aux personnes majeures.</p>
         </div>
       </div>
@@ -367,7 +362,7 @@ body { font-size: 16px; }
           <span class="brand">Éph<span class="ember">é</span>mère</span>
           <span class="spacer"></span>
           <span class="status"><svg aria-hidden="true"><use href="#moon"/></svg>Jusqu'à 2h</span>
-          <button class="icon-btn" type="button" aria-label="Mon compte et aide" data-goto="m-profile"><svg aria-hidden="true"><use href="#user"/></svg></button>
+          <button class="icon-btn" type="button" aria-label="Mon compte" data-goto="m-profile"><svg aria-hidden="true"><use href="#user"/></svg></button>
         </div>
         <nav class="chips" aria-label="Catégories">
           <button class="chip" type="button" aria-pressed="true">Tout</button>
@@ -444,7 +439,6 @@ body { font-size: 16px; }
     <p class="mock-title" id="t-chat"><strong>4. La discussion</strong>Les états s'affichent avec les boutons ci-dessous.</p>
     <div class="doc-tools" role="group" aria-label="États de la discussion">
       <button type="button" data-state="blocked" aria-pressed="false">Message bloqué</button>
-      <button type="button" data-state="distress" aria-pressed="false">Encart détresse</button>
       <button type="button" data-state="menu" aria-pressed="false">Menu ⋯</button>
     </div>
     <div class="phone">
@@ -458,7 +452,6 @@ body { font-size: 16px; }
         <div class="menu" data-part="menu" hidden>
           <button type="button">Terminer la discussion</button>
           <button type="button" class="report" data-goto="m-report">Signaler et quitter</button>
-          <button type="button" class="help">Aide et numéros utiles</button>
         </div>
         <div class="timer">Il reste <b>38 min</b> · fin vers 21h52</div>
         <div class="scroll" aria-live="polite">
@@ -471,11 +464,6 @@ body { font-size: 16px; }
             <b>Ton message n'a pas été envoyé</b>
             Le partage de coordonnées (numéro, e-mail, réseaux sociaux) n'est pas autorisé ici, pour la sécurité de tous.
           </div>
-          <div class="notice distress" data-part="distress" hidden>
-            <b>Tu traverses un moment difficile ?</b>
-            Ton message a bien été envoyé. Si tu en as besoin, des personnes formées t'écoutent au <b style="display:inline">3114</b>, jour et nuit, gratuitement.
-            <div class="row"><a class="btn btn-ghost" href="#">Appeler le 3114</a></div>
-          </div>
           <p class="typing">Chevreuil curieux écrit…</p>
         </div>
         <div class="composer">
@@ -483,7 +471,6 @@ body { font-size: 16px; }
           <input class="field" type="text" placeholder="Écris ton message…" aria-label="Ton message">
           <button class="send" type="button" aria-label="Envoyer"><svg aria-hidden="true"><use href="#send"/></svg></button>
         </div>
-        <p class="danger-line"><a href="#">Ton interlocuteur semble en danger ? Voici quoi faire</a></p>
       </div>
     </div>
   </section>
@@ -531,7 +518,6 @@ body { font-size: 16px; }
           <input class="field" type="text" placeholder="Écris ton message…" aria-label="Ton message">
           <button class="send" type="button" aria-label="Envoyer"><svg aria-hidden="true"><use href="#send"/></svg></button>
         </div>
-        <p class="danger-line"><a href="#">Ton interlocuteur semble en danger ? Voici quoi faire</a></p>
       </div>
 
       <div class="screen" data-step-part="ended" hidden>
@@ -599,8 +585,8 @@ body { font-size: 16px; }
   <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
   <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
   <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
-</svg><h2>C'est signalé</h2><p>La discussion est fermée. Un humain va lire ton signalement.</p><p>Si ce moment t'a secoué, tu peux appeler le 3114, jour et nuit.</p>
-  <div class="stack"><button class="btn btn-primary btn-block" type="button" data-goto="m-board">Revenir au mur</button><a class="btn btn-ghost btn-block" href="#">Aide et numéros utiles</a></div></div></div></div>
+</svg><h2>C'est signalé</h2><p>La discussion est fermée. Un humain va lire ton signalement.</p>
+  <div class="stack"><button class="btn btn-primary btn-block" type="button" data-goto="m-board">Revenir au mur</button></div></div></div></div>
   </section>
 
   <!-- ============ 8. FIN, CÔTÉ REJOIGNANT ============ -->
@@ -635,7 +621,7 @@ body { font-size: 16px; }
   <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
   <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
 </svg><h2>Pause d'un jour</h2><p><b>Pourquoi&nbsp;:</b> trois de tes textes ont été bloqués avant publication sur le mur.</p><p><b>Jusqu'à&nbsp;:</b> demain, 21h14.</p>
-  <div class="stack"><button class="btn btn-primary btn-block" type="button">Contester cette décision</button><a class="btn btn-ghost btn-block" href="#">Aide et numéros utiles</a></div><p class="fine">Ta contestation est lue par un humain.</p></div></div><div class="screen" data-panel="stop:reported" hidden><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
+  <div class="stack"><button class="btn btn-primary btn-block" type="button">Contester cette décision</button></div><p class="fine">Ta contestation est lue par un humain.</p></div></div><div class="screen" data-panel="stop:reported" hidden><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
   <rect width="360" height="190" fill="#14281D"/>
   <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
   <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
@@ -646,7 +632,7 @@ body { font-size: 16px; }
   <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
   <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
 </svg><h2>Pause jusqu'à la fin de la soirée</h2><p><b>Pourquoi&nbsp;:</b> une personne a signalé votre discussion. Un modérateur humain va l'examiner.</p><p><b>Jusqu'à&nbsp;:</b> 2h du matin.</p>
-  <div class="stack"><button class="btn btn-primary btn-block" type="button">Contester cette décision</button><a class="btn btn-ghost btn-block" href="#">Aide et numéros utiles</a></div><p class="fine">Ta contestation est lue par un humain.</p></div></div></div>
+  <div class="stack"><button class="btn btn-primary btn-block" type="button">Contester cette décision</button></div><p class="fine">Ta contestation est lue par un humain.</p></div></div></div>
   </section>
 
   <!-- ============ 10. MON COMPTE ============ -->
@@ -660,7 +646,6 @@ body { font-size: 16px; }
   <div><label for="p-dep">Mon département</label><input class="field" id="p-dep" type="text" value="Gironde"></div>
   <div class="locked"><span><b>Sexe déclaré</b><br>Homme</span><button class="link-btn" type="button">Demander une correction</button></div>
   <label class="radio"><input type="checkbox" checked>Me prévenir quand on rejoint mon sujet</label>
-  <a class="help-link" href="#"><span><b>Aide et numéros utiles</b><br>3114, 119, 112</span></a>
   <button class="btn btn-ghost btn-block" type="button">Me déconnecter</button>
   <button class="link-btn danger" type="button" data-tab-go="profile:delete">Supprimer mon compte</button></div></div></div>
   <div class="screen" data-panel="profile:delete" hidden><div class="topbar"><h2 class="form-title">Supprimer ton compte&nbsp;?</h2></div><div class="scroll"><div class="form">
@@ -675,7 +660,7 @@ body { font-size: 16px; }
   <!-- ============ 11. SERVICE FERMÉ ============ -->
   <section class="mock" id="m-closed" aria-labelledby="t-m-closed">
     <p class="mock-title" id="t-m-closed"><strong>11. Service fermé</strong>Entre 2h et 18h.</p>
-    <div class="phone"><div class="screen"><div class="topbar"><span class="brand">Éph<span class="ember">é</span>mère</span><span class="spacer"></span><button class="icon-btn" type="button" aria-label="Mon compte et aide" data-goto="m-profile"><svg aria-hidden="true"><use href="#user"/></svg></button></div>
+    <div class="phone"><div class="screen"><div class="topbar"><span class="brand">Éph<span class="ember">é</span>mère</span><span class="spacer"></span><button class="icon-btn" type="button" aria-label="Mon compte" data-goto="m-profile"><svg aria-hidden="true"><use href="#user"/></svg></button></div>
   <div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
   <rect width="360" height="190" fill="#14281D"/>
   <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
@@ -687,8 +672,7 @@ body { font-size: 16px; }
   <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
   <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
 </svg><h2>Le feu se rallume à 18h</h2><p>On se retrouve chaque soir, de 18h à 2h.</p><p>Encore <b>3 h 12</b> à attendre.</p>
-  <div class="stack"><button class="btn btn-primary btn-block" type="button">Me prévenir à l'ouverture</button></div>
-  <a class="help-link" href="#"><span><b>Besoin de parler maintenant&nbsp;?</b> Le 3114 répond 24h/24.</span></a></div></div></div>
+  <div class="stack"><button class="btn btn-primary btn-block" type="button">Me prévenir à l'ouverture</button></div></div></div></div>
   </section>
 
   <!-- ============ 12. BACK-OFFICE DE MODÉRATION ============ -->
@@ -768,7 +752,8 @@ body { font-size: 16px; }
   document.querySelectorAll('[data-tab],[data-tab-go]').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.tab || b.dataset.tabGo); }); });
   // Navigation entre écrans
   document.querySelectorAll('[data-goto]').forEach(function (el) {
-    el.addEventListener('click', function () {
+    el.addEventListener('click', function (ev) {
+      ev.preventDefault();
       var target = document.getElementById(el.getAttribute('data-goto'));
       document.querySelectorAll('.mock').forEach(function (m) { m.classList.remove('is-focus'); });
       target.classList.add('is-focus');

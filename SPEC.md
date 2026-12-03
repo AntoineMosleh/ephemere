@@ -19,8 +19,8 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
 - Éphémère est un **espace de discussion entre pairs**. Ce n'est **pas** un service d'écoute
   psychologique ni un service d'urgence. Ce point est dit clairement dans l'accueil et les CGU.
 - Le ton reste celui d'une *safe place* : bienveillant, tutoiement, sans pression.
-- Les numéros d'aide sont **toujours accessibles** : **3114** (prévention du suicide, 24h/24),
-  **119** (enfance en danger), **112** (urgences).
+- Un **unique encart 3114** figure sur la page d'accueil. Aucun autre numéro ni message d'aide n'apparaît
+  dans l'application (ADR 0014).
 - Réservé aux **personnes majeures** (18 ans et plus).
 
 ## 3. Glossaire
@@ -67,8 +67,9 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
 1. Depuis le mur, la personne choisit un appel et le rejoint.
 2. La discussion démarre. Chaque participant voit alors les détails que l'autre a choisi de
    partager : **pseudo**, choisi à chaque discussion en lançant ou en rejoignant un appel (animal, ou personnage
-   connu de film ou de série, puis adjectif, pris dans les listes de l'équipe ; aucun texte libre), âge, sexe, département.
+   connu de film ou de série, puis adjectif, pris dans les listes de l'équipe ; aucun texte libre ; le rejoignant ne peut pas prendre le même que le lanceur), âge, sexe, département.
 3. Le lanceur reçoit une **notification push** (« quelqu'un a rejoint ton appel »).
+4. Hors créneau, chacun peut demander une **notification à l'ouverture**. Les notifications se coupent dans le compte.
 
 ### 4.4 Discussion
 - **Texte et émojis uniquement.** Pas de photos, vidéos, fichiers, liens ni coordonnées.
@@ -113,11 +114,9 @@ Une discussion se termine dans trois cas :
 - La liste des mots-clés est **hors du dépôt public**, chargée depuis la configuration de production.
 - **Aucun message n'est jamais envoyé à une IA ni à un service tiers.**
 
-### 5.2 Détresse
-- Si le filtre détecte des mots de détresse (par exemple « en finir », « me tuer »), un **encart
-  discret et bienveillant** propose le 3114 **à l'auteur uniquement**. Le message part normalement.
-- Un lien « Ton interlocuteur semble en danger ? Voici quoi faire » est visible en permanence
-  pour les deux participants.
+### 5.2 Personnes en difficulté
+- Éphémère est un **lieu de discussion**. L'application ne détecte pas la détresse, n'oriente pas vers un
+  numéro pendant une discussion et ne demande pas aux participants de veiller l'un sur l'autre (ADR 0014).
 
 ### 5.3 Signalement et blocage
 - Un signalement **ferme immédiatement** la discussion et **bloque** l'autre personne pour le signalant.
