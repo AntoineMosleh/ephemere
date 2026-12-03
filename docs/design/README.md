@@ -11,7 +11,9 @@ Pistes validées (D3) :
 - **Accent :** ambre ou braise.
 - **Texte :** crème.
 - **Aide :** rouge doux et bleu clair pour l'encart 3114.
-- **Thème :** sombre par défaut, clair disponible.
+- **Thème :** sombre uniquement.
+- **Style :** « sentier et gravure » (scène dessinée, panneaux de bois, formes découpées). Pas d'émojis décoratifs ni de pilules.
+- **Polices :** IM Fell English (titres), Alegreya Sans (texte).
 - **Contraste :** WCAG AA vérifié.
 
 Aucun ticket d'interface ne passe en « Prêt » sans maquette validée.

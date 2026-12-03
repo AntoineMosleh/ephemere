@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éphémère · maquettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   JETONS DE DESIGN « veillée en forêt » (itération 1, v2)
+   Thème sombre uniquement (décision D3 révisée).
+   ========================================================= */
+:root {
+  --bg: #0F1F17;          /* forêt de nuit */
+  --bg-elev: #14281D;
+  --surface: #1A3326;     /* cartes */
+  --surface-2: #22402F;   /* bulles de l'autre, champs */
+  --border: #2F5240;
+  --border-strong: #6F9480; /* contour des champs, contraste >= 3:1 */
+  --text: #F3EBDD;        /* crème */
+  --text-muted: #B7C2B0;
+  --accent: #E9A23B;      /* ambre / braise */
+  --accent-hover: #F3B65B;
+  --on-accent: #1B1305;
+  --bubble-me: #5A3E16;
+  --danger: #E8857A;
+  --danger-bg: #3A2019;
+  --help: #8CC8EA;        /* bleu clair, aide 3114 */
+  --help-bg: #15303C;
+  --glow: 0 0 40px rgba(233,162,59,.18);
+  --font-title: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-s: 10px; --radius-m: 16px; --radius-l: 24px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+  color-scheme: dark;
+}
+
+/* ---------- Page de présentation (hors produit) ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg-elev); color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.doc-bar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center;
+  padding: var(--space-3) var(--space-4); background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.doc-bar h1 { font-family: var(--font-title); font-size: 18px; font-weight: 600; margin: 0; }
+.doc-bar small { color: var(--text-muted); font-weight: 400; font-family: var(--font-body); font-size: 13px; }
+.doc-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.doc-tools button {
+  font: inherit; font-size: 13px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 6px 12px; cursor: pointer;
+}
+.doc-tools button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.stage { display: flex; flex-wrap: wrap; gap: var(--space-6); justify-content: center; padding: var(--space-6) var(--space-4) 64px; }
+.mock { display: flex; flex-direction: column; gap: var(--space-3); width: 360px; max-width: 100%; }
+.mock-title { font-size: 13px; color: var(--text-muted); margin: 0; }
+.mock-title strong { color: var(--text); font-size: 15px; display: block; }
+.phone {
+  height: 740px; border-radius: 36px; overflow: hidden; position: relative;
+  border: 1px solid var(--border); background: var(--bg);
+  box-shadow: 0 20px 60px rgba(0,0,0,.35); display: flex; flex-direction: column;
+}
+.mock.is-focus .phone { outline: 3px solid var(--accent); outline-offset: 4px; }
+@media (max-width: 420px) { .phone { height: 680px; border-radius: 24px; } }
+
+/* ---------- Composants produit ---------- */
+.screen { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.scroll { flex: 1; overflow-y: auto; padding: var(--space-4); scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.topbar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3); border-bottom: 1px solid var(--border); }
+.brand { font-family: var(--font-title); font-weight: 600; font-size: 20px; letter-spacing: .2px; }
+.brand .ember { color: var(--accent); }
+.spacer { flex: 1; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: var(--radius-pill); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 18px; cursor: pointer; display: inline-grid; place-items: center;
+}
+.btn {
+  font: inherit; font-weight: 600; border: 0; cursor: pointer; text-decoration: none; text-align: center;
+  border-radius: var(--radius-pill); padding: 14px 20px; min-height: 48px;
+  transition: background .3s var(--ease), transform .3s var(--ease);
+}
+.btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--glow); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-block { width: 100%; display: block; }
+/* Statut du créneau : croissant de lune plutôt qu'un point */
+.status {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 4px 12px 4px 8px;
+}
+.status svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.field {
+  width: 100%; font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-m); padding: 14px 16px; min-height: 48px;
+}
+.field::placeholder { color: var(--text-muted); }
+.help-link {
+  display: flex; gap: var(--space-2); align-items: flex-start; font-size: 13px; color: var(--help);
+  background: var(--help-bg); border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); text-decoration: none;
+}
+
+/* Accueil */
+.hero { text-align: center; padding: var(--space-6) var(--space-2) var(--space-4); }
+.campfire {
+  width: 96px; height: 96px; margin: 0 auto var(--space-4); border-radius: 50%; display: grid; place-items: center; font-size: 44px;
+  background: radial-gradient(circle, rgba(233,162,59,.35), transparent 70%); animation: breathe 6s var(--ease) infinite;
+}
+@keyframes breathe { 50% { transform: scale(1.06); opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .campfire { animation: none; } }
+.hero h2 { font-family: var(--font-title); font-weight: 600; font-size: 28px; line-height: 1.2; margin: 0 0 var(--space-3); }
+.hero p { color: var(--text-muted); margin: 0 0 var(--space-4); }
+.manifesto { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); padding: var(--space-4); margin: var(--space-4) 0; font-size: 14px; }
+.manifesto p { margin: 0 0 var(--space-2); }
+.manifesto p:last-child { margin: 0; color: var(--text-muted); font-style: italic; }
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.fine { font-size: 12px; color: var(--text-muted); text-align: center; margin: var(--space-2) 0 0; }
+
+/* Mur */
+.greeting { font-size: 13px; color: var(--text-muted); }
+.greeting b { color: var(--text); }
+.chips { display: flex; gap: var(--space-2); overflow-x: auto; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 6px 14px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.call {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l);
+  padding: var(--space-4); margin-bottom: var(--space-3); cursor: pointer; transition: border-color .3s var(--ease), transform .3s var(--ease);
+}
+.call:hover { border-color: var(--accent); transform: translateY(-1px); }
+.call-meta { display: flex; gap: var(--space-2); flex-wrap: wrap; font-size: 12px; color: var(--text-muted); margin-bottom: var(--space-2); }
+.tag { background: var(--surface-2); border-radius: var(--radius-pill); padding: 2px 10px; color: var(--text); }
+.call h3 { font-size: 16px; font-weight: 600; margin: 0 0 var(--space-1); }
+.call p { font-size: 14px; color: var(--text-muted); margin: 0 0 var(--space-3); }
+.call-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+.join { color: var(--accent); font-weight: 600; font-size: 14px; }
+.fab { position: absolute; right: var(--space-4); bottom: var(--space-5); display: inline-flex; gap: var(--space-2); align-items: center; }
+
+/* Discussion */
+.peer { display: flex; flex-direction: column; min-width: 0; }
+.peer b { font-size: 15px; }
+.peer span { font-size: 12px; color: var(--text-muted); }
+.timer { font-size: 12px; color: var(--text-muted); text-align: center; padding: var(--space-2); border-bottom: 1px solid var(--border); }
+.timer b { color: var(--text); font-weight: 500; }
+.timer.soon b { color: var(--accent); }
+.topic { font-size: 13px; color: var(--text-muted); text-align: center; margin: var(--space-2) var(--space-4) var(--space-4); }
+.topic b { color: var(--text); font-weight: 500; }
+.msg { max-width: 80%; padding: 10px 14px; border-radius: 18px; margin-bottom: var(--space-2); font-size: 14px; }
+.msg.them { background: var(--surface-2); border-bottom-left-radius: 6px; }
+.msg.me { background: var(--bubble-me); margin-left: auto; border-bottom-right-radius: 6px; }
+.msg time { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.typing { font-size: 12px; color: var(--text-muted); font-style: italic; margin: var(--space-1) 0 var(--space-3); }
+.notice { border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); font-size: 13px; margin: var(--space-3) 0; }
+.notice.blocked { background: var(--danger-bg); border-left: 3px solid var(--danger); }
+.notice.distress { background: var(--help-bg); border-left: 3px solid var(--help); }
+.notice.extension { background: var(--surface); border: 1px solid var(--accent); }
+.notice b { display: block; margin-bottom: var(--space-1); }
+.notice .row { display: flex; gap: var(--space-2); margin-top: var(--space-3); flex-wrap: wrap; }
+.notice .btn { padding: 8px 14px; min-height: 40px; font-size: 13px; }
+.notice .waiting { color: var(--text-muted); font-style: italic; margin-top: var(--space-2); }
+.composer { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); }
+.composer .field { border-radius: var(--radius-pill); padding: 10px 16px; min-height: 44px; }
+.send { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); font-size: 18px; cursor: pointer; flex: none; }
+.danger-line { font-size: 12px; text-align: center; padding: 0 var(--space-4) var(--space-3); }
+.danger-line a { color: var(--help); }
+.menu {
+  position: absolute; top: 64px; right: var(--space-4); z-index: 2; width: 240px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: 0 12px 30px rgba(0,0,0,.35); padding: var(--space-2);
+}
+.menu button { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; color: var(--text); background: none; border: 0; padding: 10px 12px; border-radius: var(--radius-s); cursor: pointer; }
+.menu button:hover { background: var(--surface-2); }
+.menu .report { color: var(--danger); }
+.menu .help { color: var(--help); }
+[hidden] { display: none !important; }
+
+/* Fin de discussion */
+.ended { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: var(--space-6) var(--space-5); gap: var(--space-3); }
+.embers {
+  width: 88px; height: 88px; margin: 0 auto var(--space-2); border-radius: 50%; display: grid; place-items: center; font-size: 38px;
+  background: radial-gradient(circle, rgba(233,162,59,.18), transparent 70%); filter: saturate(.7);
+}
+.ended h2 { font-family: var(--font-title); font-weight: 600; font-size: 24px; margin: 0; }
+.ended p { color: var(--text-muted); margin: 0; font-size: 14px; }
+.thanks { display: flex; justify-content: center; gap: var(--space-2); margin: var(--space-3) 0; }
+.thanks button { font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 8px 14px; cursor: pointer; }
+.thanks button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.ended .stack { margin-top: var(--space-3); }
+
+.legend { max-width: 1160px; margin: 0 auto; padding: 0 var(--space-4) 48px; color: var(--text-muted); font-size: 14px; }
+.legend h2 { font-family: var(--font-title); color: var(--text); font-size: 18px; }
+.swatches { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.swatch { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; }
+.swatch i { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); display: inline-block; }
+
+/* =========================================================
+   STYLE v3 « sentier et gravure » : remplace les pilules, halos et émojis
+   ========================================================= */
+:root {
+  --font-title: "IM Fell English", Georgia, serif; --font-body: "Alegreya Sans", "Trebuchet MS", sans-serif;
+  --title-spacing: 0; --title-scale: 1;
+  --wood: #3D2B17; --wood-line: #4A361F; --bark: #7A5A33;
+  --cut: 14px 5px 16px 4px / 5px 15px 4px 14px;
+}
+body { font-size: 16px; }
+.brand, .hero h2, .call h3, .ended h2, .form-title { font-family: var(--font-title); font-weight: 400; letter-spacing: var(--title-spacing); }
+.brand { font-size: calc(25px * var(--title-scale)); }
+.hero { padding: 0 0 var(--space-4); text-align: left; }
+.hero h2 { font-size: calc(35px * var(--title-scale)); line-height: 1.08; margin-top: var(--space-4); text-wrap: balance; }
+.hero p { font-size: 17px; }
+.scene { display: block; width: calc(100% + 32px); margin: -16px -16px 0; }
+.phone { background-color: var(--bg); }
+.phone::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .13; z-index: 5; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.topbar { border-bottom: 0; }
+.status { background: none; border: 0; padding: 0; font-size: 14px; white-space: nowrap; }
+.icon-btn { background: none; border: 0; flex: none; }
+.icon-btn svg, .send svg { width: 24px; height: 24px; }
+.btn { border-radius: var(--cut); font-size: 17px; font-weight: 700; box-shadow: none; }
+.btn-primary { box-shadow: 0 4px 0 #8C5A16; }
+.btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #8C5A16; }
+.btn-ghost { border: 2px solid var(--border-strong); }
+.field { border-radius: var(--cut); border-width: 2px; background: var(--bg-elev); }
+.composer .field { border-radius: var(--cut); min-width: 0; }
+.manifesto { background: none; border: 0; border-top: 2px dashed var(--border); border-radius: 0; padding: var(--space-4) 0 0; font-size: 16px; }
+.help-link { border-radius: var(--cut); font-size: 15px; }
+.fine { font-size: 13px; text-align: left; }
+.greeting { font-size: 15px; margin-top: 0; }
+.chips { border-bottom: 0; gap: var(--space-4); padding-top: 0; }
+.chip { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 6px 0; font-size: 16px; min-height: 40px; color: var(--text-muted); }
+.chip[aria-pressed="true"] { background: none; color: var(--text); border-color: var(--accent); }
+/* Appels : panneaux de bois le long d'un sentier */
+.trail { position: relative; padding-left: 18px; }
+.trail::before { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 7px; background: var(--bark); border-radius: 4px; }
+.call { position: relative; border: 0; border-radius: 0; padding: 14px 30px 14px 18px; margin: 0 0 18px -20px;
+  background: repeating-linear-gradient(178deg, transparent 0 15px, var(--wood-line) 15px 16px), var(--wood);
+  clip-path: polygon(0 3%, 48% 0, 93% 2%, 100% 50%, 93% 98%, 40% 100%, 1% 97%); }
+.call:nth-of-type(even) { margin-left: -6px; margin-right: 6px; }
+.call:hover { transform: translateX(4px); }
+.call:focus-visible { outline: 3px solid var(--accent); clip-path: none; }
+.call h3 { font-size: calc(21px * var(--title-scale)); line-height: 1.15; }
+.call p { color: #D9CDB8; font-size: 15px; margin-bottom: var(--space-2); }
+.call-meta, .call-foot { color: #D9CDB8; font-size: 14px; }
+.tag { background: none; padding: 0; color: var(--accent); font-weight: 700; overflow-wrap: anywhere; }
+.join { font-size: 15px; font-weight: 700; }
+/* Discussion */
+.peer b { font-family: var(--font-title); font-weight: 400; font-size: calc(20px * var(--title-scale)); line-height: 1.1; }
+.peer span, .timer, .topic, .typing { font-size: 14px; }
+.timer { border-bottom: 2px dashed var(--border); padding-top: 0; }
+.msg { font-size: 16px; border-radius: 4px 16px 14px 16px / 4px 13px 17px 14px; }
+.msg.me { border-radius: 15px 4px 16px 14px / 17px 4px 14px 16px; }
+.msg.them { border-radius: 4px 16px 14px 16px / 4px 13px 17px 14px; }
+.msg time { font-size: 12px; }
+.notice { border-radius: var(--cut); font-size: 15px; border-left-width: 0 !important; }
+.notice.extension { border: 2px solid var(--accent); }
+.notice .btn { font-size: 15px; }
+.send { border-radius: var(--cut); display: grid; place-items: center; }
+.danger-line { font-size: 14px; margin: 0; }
+.menu, .menu button { border-radius: 6px; font-size: 16px; }
+.ended { text-align: left; justify-content: flex-start; padding-top: 0; }
+.ended h2 { font-size: calc(32px * var(--title-scale)); line-height: 1.1; }
+.ended p { font-size: 16px; }
+.ended .scene { width: calc(100% + 48px); margin: 0 -24px; }
+.thanks { justify-content: flex-start; }
+.thanks button { border-radius: var(--cut); background: none; border: 2px solid var(--border-strong); font-size: 16px; min-height: 44px; }
+/* Création d'un appel */
+.form-title { font-size: calc(27px * var(--title-scale)); margin: 0; }
+.form { display: flex; flex-direction: column; gap: 18px; }
+.form label, .form legend { font-weight: 700; font-size: 16px; padding: 0; display: block; margin-bottom: 6px; }
+.form fieldset { border: 0; padding: 0; margin: 0; }
+.form .hint { font-size: 14px; color: var(--text-muted); margin: 6px 0 0; display: flex; justify-content: space-between; gap: 8px; }
+.suggest { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.suggest button { font: inherit; font-size: 15px; color: var(--accent); background: none; border: 0; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.radio { display: flex !important; gap: 10px; align-items: center; font-weight: 400 !important; min-height: 40px; margin: 0 !important; }
+.radio input { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7 9.5 9.5 0 1 0 12.4 12.4.6.6 0 0 0-.7-.8Z"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 12a4 4 0 1 0-.1-8 4 4 0 0 0 .1 8ZM4 21c1-9 15-9 16 0"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12.5 4 12m7-7-7 7 7 7"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m4 12 16-.5M13 5l7 6.5-7 7"/></symbol>
+  <symbol id="smile" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a9 9 0 1 0 .1 0ZM8 14c2 4 6 4 8 0M9 9v1m6-1v1"/></symbol>
+</svg>
+
+<header class="doc-bar">
+  <h1>Éphémère · maquettes <small>itérations 1 et 2</small></h1>
+</header>
+
+<main class="stage">
+
+  <!-- ============ 1. ACCUEIL ============ -->
+  <section class="mock" id="m-home" aria-labelledby="t-home">
+    <p class="mock-title" id="t-home"><strong>1. Accueil et manifeste</strong>Non connecté, pendant le créneau.</p>
+    <div class="phone">
+      <div class="screen">
+        <div class="topbar">
+          <span class="brand">Éph<span class="ember">é</span>mère</span>
+          <span class="spacer"></span>
+          <span class="status"><svg aria-hidden="true"><use href="#moon"/></svg>Ouvert jusqu'à 2h</span>
+        </div>
+        <div class="scroll">
+          <div class="hero">
+<svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
+  <rect width="360" height="190" fill="#14281D"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
+  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
+  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g fill="#E9A23B"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#F3EBDD"/>
+  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#5A3E16"><circle cx="118" cy="118" r="9"/><path d="M106 162c-3-18 1-32 11-33 10 0 14 8 15 15l12 4-2 6-14-2 2 10Z"/><circle cx="243" cy="118" r="9"/><path d="M255 162c3-18-1-32-11-33-10 0-14 8-15 15l-12 4 2 6 14-2-2 10Z"/></g>
+</svg>
+            <h2>Une vraie discussion,<br>le temps d'une veillée.</h2>
+            <p>Lance un sujet. Quelqu'un te rejoint.<br>Vous discutez, puis tout s'efface.</p>
+          </div>
+          <div class="stack">
+            <label for="email" class="greeting">Ton e-mail, pour recevoir ton lien de connexion</label>
+            <input id="email" class="field" type="email" placeholder="toi@exemple.fr" autocomplete="email">
+            <button class="btn btn-primary btn-block" type="button" data-goto="m-first">Recevoir mon lien</button>
+            <p class="fine">Pas de mot de passe. Ton e-mail n'est jamais montré à personne.</p>
+          </div>
+          <div class="manifesto">
+            <p><b>Ici, pas de robot.</b> Seulement des humains, avec leur vécu, leurs avis et leurs conseils.</p>
+            <p>Anonyme : tu choisis ce que tu montres. Éphémère : nous ne gardons jamais vos conversations.</p>
+            <p>Un espace de discussion entre pairs, pas un service d'écoute professionnel.</p>
+          </div>
+          <a class="help-link" href="#"><span><b>Besoin d'aide maintenant ?</b> Appelle le 3114, 24h/24, gratuit et anonyme.</span></a>
+          <p class="fine">Réservé aux personnes majeures.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. MUR ============ -->
+  <section class="mock" id="m-board" aria-labelledby="t-board">
+    <p class="mock-title" id="t-board"><strong>2. Le mur d'appels</strong>Connecté. Ni le sexe ni le public choisi n'apparaissent.</p>
+    <div class="phone">
+      <div class="screen">
+        <div class="topbar">
+          <span class="brand">Éph<span class="ember">é</span>mère</span>
+          <span class="spacer"></span>
+          <span class="status"><svg aria-hidden="true"><use href="#moon"/></svg>Jusqu'à 2h</span>
+          <button class="icon-btn" type="button" aria-label="Mon compte et aide"><svg aria-hidden="true"><use href="#user"/></svg></button>
+        </div>
+        <nav class="chips" aria-label="Catégories">
+          <button class="chip" type="button" aria-pressed="true">Tout</button>
+          <button class="chip" type="button" aria-pressed="false">Envie de parler</button>
+          <button class="chip" type="button" aria-pressed="false">Actualité</button>
+          <button class="chip" type="button" aria-pressed="false">Vie quotidienne</button>
+          <button class="chip" type="button" aria-pressed="false">Relations</button>
+          <button class="chip" type="button" aria-pressed="false">Travail et études</button>
+          <button class="chip" type="button" aria-pressed="false">Autres</button>
+        </nav>
+        <div class="scroll">
+          <p class="greeting">Bonsoir. <b>4 personnes</b> attendent quelqu'un ce soir.</p>
+          <div class="trail">
+          <article class="call" data-goto="m-chat" tabindex="0">
+            <div class="call-meta"><span class="tag">Envie de parler</span><span>34 ans</span></div>
+            <h3>Je viens de déménager seul, les soirées sont longues</h3>
+            <p>Nouvelle ville, personne autour. Juste envie de discuter de tout et de rien.</p>
+            <div class="call-foot"><span>Lancé il y a 12 min</span><span class="join">Rejoindre</span></div>
+          </article>
+          <article class="call" data-goto="m-chat" tabindex="0">
+            <div class="call-meta"><span class="tag">Actualité</span></div>
+            <h3>Les élections de dimanche, vous en pensez quoi ?</h3>
+            <p>Je cherche un avis différent du mien, sans clash.</p>
+            <div class="call-foot"><span>Lancé il y a 31 min</span><span class="join">Rejoindre</span></div>
+          </article>
+          <article class="call" data-goto="m-chat" tabindex="0">
+            <div class="call-meta"><span class="tag">Travail et études</span><span>22 ans</span></div>
+            <h3>Reconversion à 22 ans, folie ou bonne idée ?</h3>
+            <p>J'hésite à quitter ma licence pour un métier manuel.</p>
+            <div class="call-foot"><span>Lancé il y a 48 min</span><span class="join">Rejoindre</span></div>
+          </article>
+          <article class="call" data-goto="m-chat" tabindex="0">
+            <div class="call-meta"><span class="tag">Relations</span><span>41 ans</span></div>
+            <h3>Comment on se remet d'une amitié qui s'arrête ?</h3>
+            <p>Une amie de 15 ans ne me parle plus. J'aimerais un regard extérieur.</p>
+            <div class="call-foot"><span>Lancé il y a 1 h 20</span><span class="join">Rejoindre</span></div>
+          </article>
+          </div>
+          <div style="height:56px"></div>
+        </div>
+        <button class="btn btn-primary fab" type="button" data-goto="m-create">Lancer un sujet</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. LANCER UN SUJET ============ -->
+  <section class="mock" id="m-create" aria-labelledby="t-create">
+    <p class="mock-title" id="t-create"><strong>3. Lancer un sujet</strong>Catégorie libre et choix du public.</p>
+    <div class="doc-tools" role="group" aria-label="États"><button type="button" data-tab="wall:ok" aria-pressed="true">Normal</button><button type="button" data-tab="wall:ko" aria-pressed="false">Texte bloqué</button></div>
+    <div class="phone"><div class="screen">
+      <div class="topbar"><button class="icon-btn" type="button" aria-label="Retour au mur" data-goto="m-board"><svg aria-hidden="true"><use href="#back"/></svg></button><h2 class="form-title">De quoi veux-tu parler&nbsp;?</h2></div>
+      <div class="scroll"><div class="form">
+        <div><label for="topic">Ton sujet</label><input class="field" id="topic" type="text" value="Reconversion à 22 ans, folie ou bonne idée ?"></div>
+        <div><label for="details">Quelques lignes, si tu veux</label><textarea class="field" id="details" rows="2">J'hésite à quitter ma licence pour un métier manuel.</textarea></div>
+        <div><label for="cat">Catégorie</label><input class="field" id="cat" type="text" maxlength="50" value="Travail et études" aria-describedby="cat-hint">
+          <p class="hint" id="cat-hint"><span>Écris la tienne ou pioche :</span><span id="cat-count"></span></p>
+          <div class="suggest"><button type="button">Envie de parler</button><button type="button">Actualité</button><button type="button">Vie quotidienne</button><button type="button">Relations</button><button type="button">Travail et études</button></div></div>
+        <fieldset><legend>Qui peut te rejoindre ?</legend>
+          <label class="radio"><input type="radio" name="aud" checked>Tout le monde</label>
+          <label class="radio"><input type="radio" name="aud">Les personnes du même sexe que moi</label>
+          <p class="hint">Chacun déclare son sexe : on ne peut pas le vérifier. Ton choix n'apparaît pas sur le mur.</p></fieldset>
+        <div class="notice blocked" data-panel="wall:ko" style="margin:0" role="alert" hidden><b>Ton sujet n'a pas été publié</b>Il contient des coordonnées, qui ne sont pas autorisées ici. Modifie ton texte pour le lancer. Au troisième blocage, ton accès est suspendu pendant un jour.</div>
+        <button class="btn btn-primary btn-block" type="button" data-goto="m-board">Lancer mon sujet</button>
+      </div></div>
+    </div></div>
+  </section>
+
+  <!-- ============ 3. DISCUSSION ============ -->
+  <section class="mock" id="m-chat" aria-labelledby="t-chat">
+    <p class="mock-title" id="t-chat"><strong>4. La discussion</strong>Les états s'affichent avec les boutons ci-dessous.</p>
+    <div class="doc-tools" role="group" aria-label="États de la discussion">
+      <button type="button" data-state="blocked" aria-pressed="false">Message bloqué</button>
+      <button type="button" data-state="distress" aria-pressed="false">Encart détresse</button>
+      <button type="button" data-state="menu" aria-pressed="false">Menu ⋯</button>
+    </div>
+    <div class="phone">
+      <div class="screen">
+        <div class="topbar">
+          <button class="icon-btn" type="button" aria-label="Retour au mur" data-goto="m-board"><svg aria-hidden="true"><use href="#back"/></svg></button>
+          <div class="peer"><b>Chevreuil curieux</b><span>34 ans · Homme · Gironde</span></div>
+          <span class="spacer"></span>
+          <button class="icon-btn" type="button" aria-label="Options de la discussion" data-toggle="menu">⋯</button>
+        </div>
+        <div class="menu" data-part="menu" hidden>
+          <button type="button">Terminer la discussion</button>
+          <button type="button" class="report" data-goto="m-report">Signaler et quitter</button>
+          <button type="button" class="help">Aide et numéros utiles</button>
+        </div>
+        <div class="timer">Il reste <b>38 min</b> · fin vers 21h52</div>
+        <div class="scroll" aria-live="polite">
+          <p class="topic">Sujet : <b>Je viens de déménager seul, les soirées sont longues</b></p>
+          <div class="msg them">Salut ! Je suis passé par là il y a deux ans, je comprends tellement.<time>21h14</time></div>
+          <div class="msg me">Merci d'être venu. C'est surtout le soir que c'est dur, en fait.<time>21h15</time></div>
+          <div class="msg them">Ce qui m'a aidé, c'est de me forcer à sortir une fois par semaine. Un club, un sport, n'importe quoi.<time>21h17</time></div>
+          <div class="msg me">Je fais de l'escalade, il y a peut-être une salle ici…<time>21h18</time></div>
+          <div class="notice blocked" data-part="blocked" hidden>
+            <b>Ton message n'a pas été envoyé</b>
+            Le partage de coordonnées (numéro, e-mail, réseaux sociaux) n'est pas autorisé ici, pour la sécurité de tous.
+          </div>
+          <div class="notice distress" data-part="distress" hidden>
+            <b>Tu traverses un moment difficile ?</b>
+            Ton message a bien été envoyé. Si tu en as besoin, des personnes formées t'écoutent au <b style="display:inline">3114</b>, jour et nuit, gratuitement.
+            <div class="row"><a class="btn btn-ghost" href="#">Appeler le 3114</a></div>
+          </div>
+          <p class="typing">Chevreuil curieux écrit…</p>
+        </div>
+        <div class="composer">
+          <button class="icon-btn" type="button" aria-label="Émojis"><svg aria-hidden="true"><use href="#smile"/></svg></button>
+          <input class="field" type="text" placeholder="Écris ton message…" aria-label="Ton message">
+          <button class="send" type="button" aria-label="Envoyer"><svg aria-hidden="true"><use href="#send"/></svg></button>
+        </div>
+        <p class="danger-line"><a href="#">Ton interlocuteur semble en danger ? Voici quoi faire</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. FIN DU TEMPS ============ -->
+  <section class="mock" id="m-end" aria-labelledby="t-end">
+    <p class="mock-title" id="t-end"><strong>5. La fin du temps imparti</strong>Un encart à 5 min de la fin.</p>
+    <div class="doc-tools" role="group" aria-label="Étapes de la fin">
+      <button type="button" data-step="ask" aria-pressed="true">À 5 min</button>
+      <button type="button" data-step="wait" aria-pressed="false">J'ai dit oui</button>
+      <button type="button" data-step="no" aria-pressed="false">J'ai dit non</button>
+      <button type="button" data-step="ended" aria-pressed="false">Terminée (lanceur)</button>
+    </div>
+    <div class="phone">
+      <div class="screen" data-step-part="chat">
+        <div class="topbar">
+          <button class="icon-btn" type="button" aria-label="Retour au mur" data-goto="m-board"><svg aria-hidden="true"><use href="#back"/></svg></button>
+          <div class="peer"><b>Dark Vador timide</b><span>34 ans · Homme · Gironde</span></div>
+          <span class="spacer"></span>
+          <button class="icon-btn" type="button" aria-label="Options de la discussion">⋯</button>
+        </div>
+        <div class="timer soon">Il reste <b>5 min</b> · fin vers 21h52</div>
+        <div class="scroll" aria-live="polite">
+          <div class="msg them">Franchement, inscris-toi à cette salle cette semaine. Tu me diras… enfin, tu ne pourras pas me dire 😄<time>21h44</time></div>
+          <div class="msg me">Haha, c'est le principe ici ! Mais promis, j'y vais jeudi.<time>21h45</time></div>
+          <div class="notice extension" data-step-part="ask">
+            <b>Plus que 5 minutes</b>
+            Vous voulez prolonger de 30 min ? La discussion continue seulement si vous dites oui tous les deux.
+            <div class="row">
+              <button class="btn btn-primary" type="button" data-step-go="wait">Oui, on continue</button>
+              <button class="btn btn-ghost" type="button" data-step-go="no">Non, merci</button>
+            </div>
+          </div>
+          <div class="notice extension" data-step-part="no" hidden>
+            <b>La discussion s'arrêtera à 21h52</b>
+            Vous pouvez continuer à écrire jusque-là.
+          </div>
+          <div class="notice extension" data-step-part="wait" hidden>
+            <b>Tu as dit oui</b>
+            <span class="waiting">En attente de la réponse de Dark Vador timide… Vous pouvez continuer à écrire.</span>
+          </div>
+        </div>
+        <div class="composer">
+          <button class="icon-btn" type="button" aria-label="Émojis"><svg aria-hidden="true"><use href="#smile"/></svg></button>
+          <input class="field" type="text" placeholder="Écris ton message…" aria-label="Ton message">
+          <button class="send" type="button" aria-label="Envoyer"><svg aria-hidden="true"><use href="#send"/></svg></button>
+        </div>
+        <p class="danger-line"><a href="#">Ton interlocuteur semble en danger ? Voici quoi faire</a></p>
+      </div>
+
+      <div class="screen" data-step-part="ended" hidden>
+        <div class="ended">
+<svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
+  <rect width="360" height="190" fill="#14281D"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
+  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
+  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+</svg>
+          <h2>La veillée est terminée</h2>
+          <p>Merci pour ce moment. Les messages ont été effacés, il n'en reste rien.</p>
+          <div>
+            <p>Cette discussion t'a fait du bien ?</p>
+            <div class="thanks" role="group" aria-label="Retour anonyme">
+              <button type="button" aria-pressed="false">Oui</button>
+              <button type="button" aria-pressed="false">Pas vraiment</button>
+            </div>
+          </div>
+          <div class="stack">
+            <button class="btn btn-primary btn-block" type="button">Reproposer mon sujet</button>
+            <button class="btn btn-ghost btn-block" type="button" data-goto="m-board">Terminer</button>
+          </div>
+          <p class="fine">« Reproposer » remet ton sujet sur le mur pour quelqu'un d'autre.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. PREMIÈRE CONNEXION ============ -->
+  <section class="mock" id="m-first" aria-labelledby="t-m-first">
+    <p class="mock-title" id="t-m-first"><strong>6. Première connexion</strong>Le sexe, et le choix de l'afficher ou non.</p>
+    <div class="phone"><div class="screen"><div class="topbar"><h2 class="form-title">Avant de commencer</h2></div><div class="scroll"><div class="form">
+  <div><label for="birth">Ta date de naissance</label><input class="field" id="birth" type="date"></div>
+  <fieldset><legend>Ton sexe</legend><label class="radio"><input type="radio" name="sex">Femme</label><label class="radio"><input type="radio" name="sex">Homme</label><label class="radio"><input type="radio" name="sex">Je ne souhaite pas le dire</label>
+  <p class="hint">Ce choix est définitif. Il sert aux appels réservés aux personnes du même sexe. Sans réponse, tu verras seulement les appels ouverts à tous.</p></fieldset>
+  <label class="radio"><input type="checkbox">Afficher mon sexe à mon interlocuteur</label>
+  <div><label for="dep">Ton département (facultatif)</label><input class="field" id="dep" type="text" placeholder="Gironde"></div>
+  <label class="radio"><input type="checkbox">Je certifie avoir 18 ans ou plus.</label>
+  <label class="radio"><input type="checkbox">J'accepte les conditions d'utilisation.</label>
+  <button class="btn btn-primary btn-block" type="button" data-goto="m-board">Entrer dans la veillée</button></div></div></div></div>
+  </section>
+
+  <!-- ============ 7. SIGNALER ============ -->
+  <section class="mock" id="m-report" aria-labelledby="t-m-report">
+    <p class="mock-title" id="t-m-report"><strong>7. Signaler</strong>Depuis le menu ⋯ de la discussion.</p><div class="doc-tools" role="group" aria-label="États"><button type="button" data-tab="report:form" aria-pressed="true">Formulaire</button><button type="button" data-tab="report:done" aria-pressed="false">Envoyé</button></div>
+    <div class="phone"><div class="screen" data-panel="report:form"><div class="topbar"><h2 class="form-title">Que s'est-il passé&nbsp;?</h2></div><div class="scroll"><div class="form">
+  <fieldset><legend>Motif</legend><label class="radio"><input type="radio" name="why" checked>Harcèlement</label><label class="radio"><input type="radio" name="why">Contenu sexuel</label><label class="radio"><input type="radio" name="why">Propos haineux</label><label class="radio"><input type="radio" name="why">Partage de coordonnées</label><label class="radio"><input type="radio" name="why">Cette personne semble mineure</label><label class="radio"><input type="radio" name="why">Autre</label></fieldset>
+  <div><label for="why-more">Quelques mots, si tu veux</label><textarea class="field" id="why-more" rows="2"></textarea></div>
+  <p class="hint">La discussion s'arrête tout de suite et cette personne ne pourra plus te rejoindre. Ces messages sont gardés chiffrés 30 jours au plus, pour qu'un modérateur humain les lise.</p>
+  <button class="btn btn-primary btn-block" type="button" data-tab-go="report:done">Signaler et quitter</button>
+  <button class="btn btn-ghost btn-block" type="button" data-goto="m-chat">Revenir à la discussion</button></div></div></div>
+  <div class="screen" data-panel="report:done" hidden><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
+  <rect width="360" height="190" fill="#14281D"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
+  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
+  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+</svg><h2>C'est signalé</h2><p>La discussion est fermée. Un humain va lire ton signalement.</p><p>Si ce moment t'a secoué, tu peux appeler le 3114, jour et nuit.</p>
+  <div class="stack"><button class="btn btn-primary btn-block" type="button" data-goto="m-board">Revenir au mur</button><a class="btn btn-ghost btn-block" href="#">Aide et numéros utiles</a></div></div></div></div>
+  </section>
+
+  <!-- ============ 8. FIN, CÔTÉ REJOIGNANT ============ -->
+  <section class="mock" id="m-joiner" aria-labelledby="t-m-joiner">
+    <p class="mock-title" id="t-m-joiner"><strong>8. Fin, côté rejoignant</strong>Il ne peut pas reproposer le sujet.</p>
+    <div class="phone"><div class="screen"><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
+  <rect width="360" height="190" fill="#14281D"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
+  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
+  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+</svg><h2>La veillée est terminée</h2><p>Merci d'avoir pris ce temps. Les messages ont été effacés, il n'en reste rien.</p><p>Cette discussion t'a fait du bien&nbsp;?</p>
+  <div class="thanks" role="group" aria-label="Retour anonyme"><button type="button" aria-pressed="false">Oui</button><button type="button" aria-pressed="false">Pas vraiment</button></div>
+  <div class="stack"><button class="btn btn-primary btn-block" type="button" data-goto="m-board">Revenir au mur</button></div></div></div></div>
+  </section>
+
+  <!-- ============ 9. ACCÈS SUSPENDU ============ -->
+  <section class="mock" id="m-stop" aria-labelledby="t-m-stop">
+    <p class="mock-title" id="t-m-stop"><strong>9. Accès suspendu</strong>Motif, durée et recours.</p><div class="doc-tools" role="group" aria-label="États"><button type="button" data-tab="stop:wall" aria-pressed="true">3 blocages sur le mur</button><button type="button" data-tab="stop:reported" aria-pressed="false">Signalement</button></div>
+    <div class="phone"><div class="screen" data-panel="stop:wall"><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
+  <rect width="360" height="190" fill="#14281D"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
+  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
+  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+</svg><h2>Pause d'un jour</h2><p><b>Pourquoi&nbsp;:</b> trois de tes textes ont été bloqués avant publication sur le mur.</p><p><b>Jusqu'à&nbsp;:</b> demain, 21h14.</p>
+  <div class="stack"><button class="btn btn-primary btn-block" type="button">Contester cette décision</button><a class="btn btn-ghost btn-block" href="#">Aide et numéros utiles</a></div><p class="fine">Ta contestation est lue par un humain.</p></div></div><div class="screen" data-panel="stop:reported" hidden><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
+  <rect width="360" height="190" fill="#14281D"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
+  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
+  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+</svg><h2>Pause jusqu'à la fin de la soirée</h2><p><b>Pourquoi&nbsp;:</b> une personne a signalé votre discussion. Un modérateur humain va l'examiner.</p><p><b>Jusqu'à&nbsp;:</b> 2h du matin.</p>
+  <div class="stack"><button class="btn btn-primary btn-block" type="button">Contester cette décision</button><a class="btn btn-ghost btn-block" href="#">Aide et numéros utiles</a></div><p class="fine">Ta contestation est lue par un humain.</p></div></div></div>
+  </section>
+</main>
+
+<section class="legend" aria-labelledby="t-legend">
+  <h2 id="t-legend">Jetons de couleur</h2>
+  <div class="swatches">
+    <span class="swatch"><i style="background:var(--bg)"></i>Fond</span>
+    <span class="swatch"><i style="background:var(--surface)"></i>Surface</span>
+    <span class="swatch"><i style="background:var(--surface-2)"></i>Surface 2</span>
+    <span class="swatch"><i style="background:var(--text)"></i>Texte crème</span>
+    <span class="swatch"><i style="background:var(--accent)"></i>Ambre</span>
+    <span class="swatch"><i style="background:var(--bubble-me)"></i>Ma bulle</span>
+    <span class="swatch"><i style="background:var(--danger)"></i>Alerte</span>
+    <span class="swatch"><i style="background:var(--help)"></i>Aide</span>
+  </div>
+  <p>Thème sombre uniquement. Polices : IM Fell English (titres) et Alegreya Sans (texte). Contenus d'exemple fictifs.</p>
+</section>
+
+<script>
+(function () {
+  var cat = document.getElementById('cat');
+  function count() { document.getElementById('cat-count').textContent = cat.value.length + ' / 50'; }
+  cat.addEventListener('input', count); count();
+  document.querySelectorAll('.suggest button').forEach(function (b) { b.addEventListener('click', function () { cat.value = b.textContent; count(); }); });
+  function tab(v) {
+    var g = v.split(':')[0];
+    document.querySelectorAll('[data-panel^="' + g + ':"]').forEach(function (e) { e.hidden = e.dataset.panel !== v; });
+    document.querySelectorAll('[data-tab^="' + g + ':"]').forEach(function (e) { e.setAttribute('aria-pressed', String(e.dataset.tab === v)); });
+  }
+  document.querySelectorAll('[data-tab],[data-tab-go]').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.tab || b.dataset.tabGo); }); });
+  // Navigation entre écrans
+  document.querySelectorAll('[data-goto]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var target = document.getElementById(el.getAttribute('data-goto'));
+      document.querySelectorAll('.mock').forEach(function (m) { m.classList.remove('is-focus'); });
+      target.classList.add('is-focus');
+      target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    });
+  });
+
+  // États de la discussion
+  function toggle(name) {
+    var part = document.querySelector('[data-part="' + name + '"]');
+    var btn = document.querySelector('[data-state="' + name + '"]');
+    part.hidden = !part.hidden;
+    if (btn) btn.setAttribute('aria-pressed', String(!part.hidden));
+  }
+  document.querySelectorAll('[data-state]').forEach(function (b) {
+    b.addEventListener('click', function () { toggle(b.getAttribute('data-state')); });
+  });
+  document.querySelector('[data-toggle="menu"]').addEventListener('click', function () { toggle('menu'); });
+
+  // Étapes de la fin du temps
+  function step(name) {
+    var end = document.getElementById('m-end');
+    end.querySelector('[data-step-part="chat"]').hidden = (name === 'ended');
+    end.querySelector('[data-step-part="ended"]').hidden = (name !== 'ended');
+    end.querySelector('.notice[data-step-part="ask"]').hidden = (name !== 'ask');
+    end.querySelector('.notice[data-step-part="wait"]').hidden = (name !== 'wait');
+    end.querySelector('.notice[data-step-part="no"]').hidden = (name !== 'no');
+    end.querySelectorAll('[data-step]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-step') === name)); });
+  }
+  document.querySelectorAll('[data-step]').forEach(function (b) { b.addEventListener('click', function () { step(b.getAttribute('data-step')); }); });
+  document.querySelectorAll('[data-step-go]').forEach(function (b) { b.addEventListener('click', function () { step(b.getAttribute('data-step-go')); }); });
+
+  // Boutons à bascule (catégories, retour anonyme)
+  document.querySelectorAll('.chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      document.querySelectorAll('.chip').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      c.setAttribute('aria-pressed', 'true');
+    });
+  });
+  document.querySelectorAll('.thanks button').forEach(function (c) {
+    c.addEventListener('click', function () {
+      document.querySelectorAll('.thanks button').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      c.setAttribute('aria-pressed', 'true');
+    });
+  });
+})();
+</script>
+</body>
+</html>
