@@ -1,6 +1,6 @@
 # Éphémère
 
-> Une vraie discussion, le temps d'une veillée.
+> Parler à quelqu'un, pas à quelque chose.
 
 Éphémère est une application de discussion **éphémère et anonyme** entre deux inconnus.
 Une personne lance un sujet (une actualité, quelque chose de personnel, ou juste l'envie de parler),

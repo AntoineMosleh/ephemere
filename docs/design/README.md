@@ -12,7 +12,7 @@ Pistes validées (D3) :
 - **Texte :** crème.
 - **Aide :** bleu clair, pour l'encart 3114 de l'accueil uniquement.
 - **Thème :** sombre uniquement.
-- **Style :** « sentier et gravure » (scène dessinée, panneaux de bois, formes découpées). Pas d'émojis décoratifs ni de pilules.
+- **Style :** « sentier et gravure » (scène dessinée, formes découpées) ; sur le mur, les appels sont des **fragments de papier** épinglés, comme des pensées laissées par des inconnus. Pas d'émojis décoratifs ni de pilules.
 - **Polices :** IM Fell English (titres), Alegreya Sans (texte).
 - **Contraste :** WCAG AA vérifié.
 

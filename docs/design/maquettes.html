@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-palette="prune">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,6 +19,15 @@
   --surface-2: #22402F;   /* bulles de l'autre, champs */
   --border: #2F5240;
   --border-strong: #6F9480; /* contour des champs, contraste >= 3:1 */
+  --accent-shadow: #8C5A16;
+  --field-bg: var(--bg-elev); --field-text: var(--text); --field-muted: var(--text-muted); --field-scheme: dark;
+  --bubble-them: var(--surface-2); --bubble-text: var(--text); --bubble-muted: var(--text-muted);
+  --bubble-me-text: var(--text); --bubble-me-muted: var(--text-muted);
+  --btn: var(--accent); --btn-hover: var(--accent-hover); --on-btn: var(--on-accent); --btn-shadow: var(--accent-shadow);
+  --accent-glow: rgba(233,162,59,.18);
+  --on-wood-muted: #D9CDB8;
+  --scene-sky: #14281D; --scene-trees: #1F3F2D; --scene-ground: #0F1F17; --scene-front: #0A150F;
+  --scene-moon: #F3EBDD; --scene-wood: #7A5A33; --scene-people: #5A3E16;
   --text: #F3EBDD;        /* crème */
   --text-muted: #B7C2B0;
   --accent: #E9A23B;      /* ambre / braise */
@@ -29,7 +38,7 @@
   --danger-bg: #3A2019;
   --help: #8CC8EA;        /* bleu clair, aide 3114 */
   --help-bg: #15303C;
-  --glow: 0 0 40px rgba(233,162,59,.18);
+  --glow: 0 0 40px var(--accent-glow);
   --font-title: "Fraunces", Georgia, serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius-s: 10px; --radius-m: 16px; --radius-l: 24px; --radius-pill: 999px;
@@ -83,8 +92,8 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
   border-radius: var(--radius-pill); padding: 14px 20px; min-height: 48px;
   transition: background .3s var(--ease), transform .3s var(--ease);
 }
-.btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--glow); }
-.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary { background: var(--btn); color: var(--on-btn); box-shadow: var(--glow); }
+.btn-primary:hover { background: var(--btn-hover); }
 .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
 .btn-block { width: 100%; display: block; }
 /* Statut du créneau : croissant de lune plutôt qu'un point */
@@ -97,7 +106,7 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
   width: 100%; font: inherit; color: var(--text); background: var(--surface-2);
   border: 1px solid var(--border-strong); border-radius: var(--radius-m); padding: 14px 16px; min-height: 48px;
 }
-.field::placeholder { color: var(--text-muted); }
+.field::placeholder { color: var(--field-muted); }
 .help-link {
   display: flex; gap: var(--space-2); align-items: flex-start; font-size: 13px; color: var(--help);
   background: var(--help-bg); border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); text-decoration: none;
@@ -107,7 +116,7 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
 .hero { text-align: center; padding: var(--space-6) var(--space-2) var(--space-4); }
 .campfire {
   width: 96px; height: 96px; margin: 0 auto var(--space-4); border-radius: 50%; display: grid; place-items: center; font-size: 44px;
-  background: radial-gradient(circle, rgba(233,162,59,.35), transparent 70%); animation: breathe 6s var(--ease) infinite;
+  background: radial-gradient(circle, var(--accent-glow), transparent 70%); animation: breathe 6s var(--ease) infinite;
 }
 @keyframes breathe { 50% { transform: scale(1.06); opacity: .85; } }
 @media (prefers-reduced-motion: reduce) { .campfire { animation: none; } }
@@ -148,10 +157,11 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
 .timer.soon b { color: var(--accent); }
 .topic { font-size: 13px; color: var(--text-muted); text-align: center; margin: var(--space-2) var(--space-4) var(--space-4); }
 .topic b { color: var(--text); font-weight: 500; }
-.msg { max-width: 80%; padding: 10px 14px; border-radius: 18px; margin-bottom: var(--space-2); font-size: 14px; }
-.msg.them { background: var(--surface-2); border-bottom-left-radius: 6px; }
-.msg.me { background: var(--bubble-me); margin-left: auto; border-bottom-right-radius: 6px; }
-.msg time { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.msg { color: var(--bubble-text); max-width: 80%; padding: 10px 14px; border-radius: 18px; margin-bottom: var(--space-2); font-size: 14px; }
+.msg.them { background: var(--bubble-them); border-bottom-left-radius: 6px; }
+.msg.me { background: var(--bubble-me); color: var(--bubble-me-text); margin-left: auto; border-bottom-right-radius: 6px; }
+.msg.me time { color: var(--bubble-me-muted); }
+.msg time { display: block; font-size: 11px; color: var(--bubble-muted); margin-top: 2px; }
 .typing { font-size: 12px; color: var(--text-muted); font-style: italic; margin: var(--space-1) 0 var(--space-3); }
 .notice { border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); font-size: 13px; margin: var(--space-3) 0; }
 .notice.blocked { background: var(--danger-bg); border-left: 3px solid var(--danger); }
@@ -162,7 +172,7 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
 .notice .waiting { color: var(--text-muted); font-style: italic; margin-top: var(--space-2); }
 .composer { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); }
 .composer .field { border-radius: var(--radius-pill); padding: 10px 16px; min-height: 44px; }
-.send { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); font-size: 18px; cursor: pointer; flex: none; }
+.send { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--btn); color: var(--on-btn); font-size: 18px; cursor: pointer; flex: none; }
 .menu {
   position: absolute; top: 64px; right: var(--space-4); z-index: 2; width: 240px; background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius-m); box-shadow: 0 12px 30px rgba(0,0,0,.35); padding: var(--space-2);
@@ -176,7 +186,7 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
 .ended { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: var(--space-6) var(--space-5); gap: var(--space-3); }
 .embers {
   width: 88px; height: 88px; margin: 0 auto var(--space-2); border-radius: 50%; display: grid; place-items: center; font-size: 38px;
-  background: radial-gradient(circle, rgba(233,162,59,.18), transparent 70%); filter: saturate(.7);
+  background: radial-gradient(circle, var(--accent-glow), transparent 70%); filter: saturate(.7);
 }
 .ended h2 { font-family: var(--font-title); font-weight: 600; font-size: 24px; margin: 0; }
 .ended p { color: var(--text-muted); margin: 0; font-size: 14px; }
@@ -198,13 +208,25 @@ body { background: var(--bg-elev); color: var(--text); font-family: var(--font-b
   --font-title: "IM Fell English", Georgia, serif; --font-body: "Alegreya Sans", "Trebuchet MS", sans-serif;
   --title-spacing: 0; --title-scale: 1;
   --wood: #3D2B17; --wood-line: #4A361F; --bark: #7A5A33;
+}
+:root[data-palette="prune"] {
+  --bg: #170E1C; --bg-elev: #170E1C; --field-bg: #A69BD8; --field-text: #170E1C; --field-muted: #3D2948; --field-scheme: light;
+  --bubble-them: #A69BD8; --bubble-text: #170E1C; --bubble-muted: #3D2948; --surface: #3D2948; --surface-2: #4A3355;
+  --border: #5E4266; --border-strong: #A383A8;
+  --text: #F8EEEA; --text-muted: #DAC7D2;
+  --accent: #F19A83; --accent-hover: #F6B4A2; --on-accent: #2B1521; --accent-shadow: #B0605A; --accent-glow: rgba(241,154,131,.2);
+  --bubble-me: #69435F; --danger: #FFB877; --danger-bg: #4B2B33;
+  --help: #F4C4D1; --help-bg: #4A2A45;
+  --wood: #4F3352; --wood-line: #5B3D5F; --bark: #C77B91; --on-wood-muted: #EAD8E1;
+  --scene-sky: #3B2746; --scene-trees: #533760; --scene-ground: #170E1C; --scene-front: #3A2745;
+  --scene-moon: #F8EEEA; --scene-wood: #C77B91; --scene-people: #69435F;
   --cut: 14px 5px 16px 4px / 5px 15px 4px 14px;
 }
 body { font-size: 16px; }
 .brand, .hero h2, .call h3, .ended h2, .form-title { font-family: var(--font-title); font-weight: 400; letter-spacing: var(--title-spacing); }
 .brand { font-size: calc(25px * var(--title-scale)); }
 .hero { padding: 0 0 var(--space-4); text-align: left; }
-.hero h2 { font-size: calc(35px * var(--title-scale)); line-height: 1.08; margin-top: var(--space-4); text-wrap: balance; }
+.hero h2 { font-size: calc(30px * var(--title-scale)); line-height: 1.08; margin-top: var(--space-4); text-wrap: balance; }
 .hero p { font-size: 17px; }
 .scene { display: block; width: calc(100% + 32px); margin: -16px -16px 0; }
 .phone { background-color: var(--bg); }
@@ -215,10 +237,10 @@ body { font-size: 16px; }
 .icon-btn { background: none; border: 0; flex: none; }
 .icon-btn svg, .send svg { width: 24px; height: 24px; }
 .btn { border-radius: var(--cut); font-size: 17px; font-weight: 700; box-shadow: none; }
-.btn-primary { box-shadow: 0 4px 0 #8C5A16; }
-.btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #8C5A16; }
+.btn-primary { box-shadow: 0 4px 0 var(--btn-shadow); }
+.btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--btn-shadow); }
 .btn-ghost { border: 2px solid var(--border-strong); }
-.field { border-radius: var(--cut); border-width: 2px; background: var(--bg-elev); }
+.field { border-radius: var(--cut); border-width: 2px; background: var(--field-bg); color: var(--field-text); color-scheme: var(--field-scheme); }
 .composer .field { border-radius: var(--cut); min-width: 0; }
 .manifesto { background: none; border: 0; border-top: 2px dashed var(--border); border-radius: 0; padding: var(--space-4) 0 0; font-size: 16px; }
 .help-link { border-radius: var(--cut); font-size: 15px; }
@@ -237,8 +259,8 @@ body { font-size: 16px; }
 .call:hover { transform: translateX(4px); }
 .call:focus-visible { outline: 3px solid var(--accent); clip-path: none; }
 .call h3 { font-size: calc(21px * var(--title-scale)); line-height: 1.15; }
-.call p { color: #D9CDB8; font-size: 15px; margin-bottom: var(--space-2); }
-.call-meta, .call-foot { color: #D9CDB8; font-size: 14px; }
+.call p { color: var(--on-wood-muted); font-size: 15px; margin-bottom: var(--space-2); }
+.call-meta, .call-foot { color: var(--on-wood-muted); font-size: 14px; }
 .tag { background: none; padding: 0; color: var(--accent); font-weight: 700; overflow-wrap: anywhere; }
 .join { font-size: 15px; font-weight: 700; }
 /* Discussion */
@@ -289,6 +311,93 @@ body { font-size: 16px; }
 .case-body .msg { max-width: 480px; margin-left: 0; }
 .case-body .form { margin-top: 18px; max-width: 520px; }
 @media (max-width: 760px) { .admin { grid-template-columns: 1fr; grid-template-rows: max-content max-content; overflow-y: auto; } .cases { border-right: 0; border-bottom: 2px dashed var(--border); overflow: visible; } .case-body { overflow: visible; } }
+/* Flamme vivante de l'accueil */
+:root { --flame-mid: #F6C177; --flame-core: #FFF3DC; --flame-glow: #FFC78A; }
+:root[data-palette="prune"] { --flame-mid: #FFC2A6; --flame-core: #FFF4EC; --flame-glow: #FFB59C; }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; }
+.flame-outer { animation: flicker 2.6s ease-in-out infinite; filter: drop-shadow(0 0 6px var(--flame-glow)); }
+.flame-mid { animation: flicker 1.9s ease-in-out infinite reverse; }
+.flame-core { animation: flicker 1.3s ease-in-out infinite; }
+.fire-glow { transform-box: fill-box; transform-origin: 50% 60%; animation: glow 3.2s ease-in-out infinite; }
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  25% { transform: scale(.96, 1.06) skewX(-3deg); }
+  50% { transform: scale(1.03, .95) skewX(2deg); }
+  75% { transform: scale(.98, 1.04) skewX(-1.5deg); }
+}
+@keyframes glow { 0%, 100% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .flame, .fire-glow { animation: none; } }
+/* Variante : appels en fragments de papier, comme des pensées laissées par des inconnus */
+:root { --paper-1: #F5EBE3; --paper-2: #F3D9D6; --paper-3: #DDD7F3; --paper-ink: #2B1521; --paper-muted: #5A4652; --paper-accent: #9B3F33; --paper-pin: var(--accent); }
+[data-cards="paper"] .trail { padding-left: 0; }
+[data-cards="paper"] .trail::before { display: none; }
+[data-cards="paper"] .call {
+  position: relative; isolation: isolate; background: none; clip-path: none;
+  margin: 6px 4px 22px; padding: 22px 20px 16px; color: var(--paper-ink);
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.45));
+  transform: rotate(-1.4deg);
+}
+[data-cards="paper"] .call::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(43,21,33,.07) 25px 26px),
+    var(--paper-1);
+  clip-path: polygon(0 4%, 6% 1%, 13% 3%, 21% 0, 30% 2%, 38% 0, 47% 3%, 55% 1%, 64% 3%, 72% 0, 81% 2%, 89% 0, 95% 3%, 100% 1%,
+    99% 22%, 100% 46%, 98% 71%, 100% 97%, 93% 99%, 85% 96%, 76% 100%, 67% 97%, 58% 100%, 49% 97%, 40% 99%, 31% 96%,
+    22% 100%, 13% 97%, 5% 100%, 0 96%, 2% 70%, 0 44%, 1% 20%);
+}
+[data-cards="paper"] .call:nth-of-type(3n+2) { transform: rotate(1.6deg) translateX(8px); }
+[data-cards="paper"] .call:nth-of-type(3n+2)::before { background-color: var(--paper-2); }
+[data-cards="paper"] .call:nth-of-type(3n) { transform: rotate(-.6deg) translateX(-6px); }
+[data-cards="paper"] .call:nth-of-type(3n)::before { background-color: var(--paper-3); }
+[data-cards="paper"] .call::after {
+  content: ""; position: absolute; top: 6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff8 0 2px, transparent 3px), var(--paper-pin);
+  box-shadow: 0 2px 3px rgba(0,0,0,.35);
+}
+[data-cards="paper"] .call:hover { transform: rotate(0deg) scale(1.02); }
+[data-cards="paper"] .call h3 { color: var(--paper-ink); }
+[data-cards="paper"] .call p, [data-cards="paper"] .call-meta, [data-cards="paper"] .call-foot { color: var(--paper-muted); }
+[data-cards="paper"] .tag, [data-cards="paper"] .join { color: var(--paper-accent); }
+@media (prefers-reduced-motion: reduce) { [data-cards="paper"] .call:hover { transform: none; } }
+/* Extinction du feu, à la fin d'une discussion. Sans la classe is-dying : état final (feu éteint). */
+:root { --smoke: #A9B5AC; }
+:root[data-palette="prune"] { --smoke: #C2B3CC; }
+.dying { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.dying-glow { transform-origin: 50% 60%; }
+.ember { opacity: .55; }
+.smoke { fill: none; stroke: var(--smoke); stroke-width: 3; stroke-linecap: round; opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.is-dying .dying-outer { animation: die-flame 2.2s cubic-bezier(.5,0,.8,.4) both; }
+.is-dying .dying-mid { animation: die-flame 1.8s cubic-bezier(.5,0,.8,.4) .1s both; }
+.is-dying .dying-core { animation: die-flame 1.4s cubic-bezier(.5,0,.8,.4) .2s both; }
+.is-dying .dying-glow { animation: die-glow 2.6s ease-in both; }
+.is-dying .ember { animation: ember 3s ease-in-out 1.2s both; }
+.is-dying .smoke-1 { animation: smoke 3.2s ease-out 1.5s both; }
+.is-dying .smoke-2 { animation: smoke 3.4s ease-out 1.9s both; }
+.is-dying .smoke-3 { animation: smoke 3s ease-out 2.2s both; }
+.is-dying .ended > :not(.scene) { animation: appear .9s ease-out 2.4s both; }
+@keyframes die-flame {
+  0% { opacity: 1; transform: scale(1, 1); }
+  20% { opacity: 1; transform: scale(1.06, 1.12) skewX(-3deg); }
+  45% { opacity: .95; transform: scale(.9, .7) skewX(2deg); }
+  70% { opacity: .7; transform: scale(.7, .4); }
+  100% { opacity: 0; transform: scale(.4, .05); }
+}
+@keyframes die-glow { 0% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(.6); } }
+@keyframes ember { 0% { opacity: 1; } 25% { opacity: .45; } 45% { opacity: .9; } 70% { opacity: .5; } 85% { opacity: .75; } 100% { opacity: .55; } }
+@keyframes smoke {
+  0% { opacity: 0; stroke-dashoffset: 1; transform: translateY(0); }
+  25% { opacity: .55; }
+  100% { opacity: 0; stroke-dashoffset: 0; transform: translateY(-34px); }
+}
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .is-dying * { animation: none !important; } }
+/* Promesses de l'accueil, au-dessus de l'inscription */
+.promises { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: flex; flex-direction: column; gap: var(--space-3); font-size: 16px; }
+.promises li { position: relative; padding-left: 22px; }
+.promises li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.night-note { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text-muted); margin: 0 0 var(--space-4); }
+.night-note svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
@@ -304,6 +413,7 @@ body { font-size: 16px; }
 
 <header class="doc-bar">
   <h1>Éphémère · maquettes <small>itérations 1 à 3</small></h1>
+  <div class="doc-tools" role="group" aria-label="Palette"><button type="button" data-palette-set="prune" aria-pressed="true">Palette Prune</button><button type="button" data-palette-set="foret" aria-pressed="false">Palette Forêt</button></div>
 </header>
 
 <main class="stage">
@@ -321,20 +431,27 @@ body { font-size: 16px; }
         <div class="scroll">
           <div class="hero">
 <svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
-  <rect width="360" height="190" fill="#14281D"/>
-  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
-  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
-  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
-  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
-  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
-  <g fill="#E9A23B"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
-  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#F3EBDD"/>
-  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
-  <g fill="#5A3E16"><circle cx="118" cy="118" r="9"/><path d="M106 162c-3-18 1-32 11-33 10 0 14 8 15 15l12 4-2 6-14-2 2 10Z"/><circle cx="243" cy="118" r="9"/><path d="M255 162c3-18-1-32-11-33-10 0-14 8-15 15l-12 4 2 6 14-2-2 10Z"/></g>
+  <rect width="360" height="190" style="fill:var(--scene-sky)"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" style="fill:var(--scene-moon)"/>
+  <g style="fill:var(--scene-moon)"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g style="fill:var(--scene-trees)"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" style="fill:var(--scene-ground)"/>
+  <g style="fill:var(--scene-front)"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <defs><radialGradient id="fire-glow"><stop offset="0" style="stop-color:var(--flame-glow);stop-opacity:.75"/><stop offset=".45" style="stop-color:var(--accent);stop-opacity:.25"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient></defs>
+  <ellipse class="fire-glow" cx="180" cy="138" rx="78" ry="58" fill="url(#fire-glow)"/>
+  <g class="flame flame-outer"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z" style="fill:var(--accent)"/></g>
+  <path class="flame flame-mid" d="M180 114c3 10 13 15 13 28 0 9-6 14-13 14s-13-5-13-14c0-7 4-10 6-15 2 3 3 5 4 6 1-6 1-12 3-19Z" style="fill:var(--flame-mid)"/>
+  <path class="flame flame-core" d="M181 128c2 6 7 9 7 16 0 6-4 10-8 10s-8-4-8-10c0-5 4-8 9-16Z" style="fill:var(--flame-core)"/>
+  <path d="m154 162 54-9M154 153l54 10" style="stroke:var(--scene-wood)" stroke-width="7" stroke-linecap="round"/>
+  <g style="fill:var(--scene-people)"><circle cx="118" cy="118" r="9"/><path d="M106 162c-3-18 1-32 11-33 10 0 14 8 15 15l12 4-2 6-14-2 2 10Z"/><circle cx="243" cy="118" r="9"/><path d="M255 162c3-18-1-32-11-33-10 0-14 8-15 15l-12 4 2 6 14-2-2 10Z"/></g>
 </svg>
-            <h2>Une vraie discussion,<br>le temps d'une veillée.</h2>
+            <h2>Parler à quelqu'un,<br>pas à quelque&nbsp;chose.</h2>
             <p>Lance un sujet. Quelqu'un te rejoint.<br>Vous discutez, puis tout s'efface.</p>
           </div>
+          <ul class="promises">
+            <li><b>Ici, pas de robot.</b> Seulement des humains, avec leur vécu, leurs avis et leurs conseils.</li>
+            <li><b>Anonyme :</b> tu choisis ce que tu montres. <b>Éphémère :</b> nous ne gardons jamais vos conversations.</li>
+          </ul>
           <div class="stack">
             <label for="email" class="greeting">Ton e-mail, pour recevoir ton lien de connexion</label>
             <input id="email" class="field" type="email" placeholder="toi@exemple.fr" autocomplete="email">
@@ -342,8 +459,6 @@ body { font-size: 16px; }
             <p class="fine">Pas de mot de passe. Ton e-mail n'est jamais montré à personne.</p>
           </div>
           <div class="manifesto">
-            <p><b>Ici, pas de robot.</b> Seulement des humains, avec leur vécu, leurs avis et leurs conseils.</p>
-            <p>Anonyme : tu choisis ce que tu montres. Éphémère : nous ne gardons jamais vos conversations.</p>
             <p>Un espace de discussion entre pairs, pas un service d'écoute professionnel.</p>
           </div>
           <a class="help-link" href="tel:3114"><span><b>Besoin d'aide maintenant ?</b> Appelle le 3114, 24h/24, gratuit et confidentiel.</span></a>
@@ -354,8 +469,8 @@ body { font-size: 16px; }
   </section>
 
   <!-- ============ 2. MUR ============ -->
-  <section class="mock" id="m-board" aria-labelledby="t-board">
-    <p class="mock-title" id="t-board"><strong>2. Le mur d'appels</strong>Connecté. Ni le sexe ni le public choisi n'apparaissent.</p>
+  <section class="mock" id="m-board" data-cards="paper" aria-labelledby="t-board">
+    <p class="mock-title" id="t-board"><strong>2. Le mur d'appels</strong>Connecté. Appels en fragments de papier. Ni le sexe ni le public choisi n'apparaissent.</p>
     <div class="phone">
       <div class="screen">
         <div class="topbar">
@@ -375,6 +490,7 @@ body { font-size: 16px; }
         </nav>
         <div class="scroll">
           <p class="greeting">Bonsoir. <b>4 personnes</b> attendent quelqu'un ce soir.</p>
+          <p class="night-note"><svg aria-hidden="true"><use href="#moon"/></svg><span>Le mur ferme à 2h, mais une discussion commencée peut continuer après, tant que vous le voulez tous les deux.</span></p>
           <div class="trail">
           <article class="call" data-goto="m-join" tabindex="0">
             <div class="call-meta"><span class="tag">Envie de parler</span><span>34 ans</span></div>
@@ -483,6 +599,7 @@ body { font-size: 16px; }
       <button type="button" data-step="wait" aria-pressed="false">J'ai dit oui</button>
       <button type="button" data-step="no" aria-pressed="false">J'ai dit non</button>
       <button type="button" data-step="ended" aria-pressed="false">Terminée (lanceur)</button>
+      <button type="button" data-replay-fire>Rejouer l'extinction</button>
     </div>
     <div class="phone">
       <div class="screen" data-step-part="chat">
@@ -523,15 +640,22 @@ body { font-size: 16px; }
       <div class="screen" data-step-part="ended" hidden>
         <div class="ended">
 <svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
-  <rect width="360" height="190" fill="#14281D"/>
-  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
-  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
-  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
-  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
-  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
-  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
-  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
-  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+  <rect width="360" height="190" style="fill:var(--scene-sky)"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" style="fill:var(--scene-moon)"/>
+  <g style="fill:var(--scene-moon)"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g style="fill:var(--scene-trees)"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" style="fill:var(--scene-ground)"/>
+  <g style="fill:var(--scene-front)"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <defs><radialGradient id="fire-glow-end"><stop offset="0" style="stop-color:var(--flame-glow);stop-opacity:.75"/><stop offset=".45" style="stop-color:var(--accent);stop-opacity:.25"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient></defs>
+  <ellipse class="dying dying-glow" cx="180" cy="138" rx="78" ry="58" fill="url(#fire-glow-end)"/>
+  <path class="dying dying-outer" d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z" style="fill:var(--accent)"/>
+  <path class="dying dying-mid" d="M180 114c3 10 13 15 13 28 0 9-6 14-13 14s-13-5-13-14c0-7 4-10 6-15 2 3 3 5 4 6 1-6 1-12 3-19Z" style="fill:var(--flame-mid)"/>
+  <path class="dying dying-core" d="M181 128c2 6 7 9 7 16 0 6-4 10-8 10s-8-4-8-10c0-5 4-8 9-16Z" style="fill:var(--flame-core)"/>
+  <path class="ember" d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" style="fill:var(--accent)"/>
+  <path class="smoke smoke-1" d="M180 140c-7-9 7-17 0-26s7-17 0-26" pathLength="1"/>
+  <path class="smoke smoke-2" d="M186 142c6-8-6-15 1-23s-5-15 1-22" pathLength="1"/>
+  <path class="smoke smoke-3" d="M174 142c-5-8 5-14-1-21s4-13-1-20" pathLength="1"/>
+  <path d="m154 162 54-9M154 153l54 10" style="stroke:var(--scene-wood)" stroke-width="7" stroke-linecap="round"/>
 </svg>
           <h2>La veillée est terminée</h2>
           <p>Merci pour ce moment. Les messages ont été effacés, il n'en reste rien.</p>
@@ -576,15 +700,15 @@ body { font-size: 16px; }
   <button class="btn btn-primary btn-block" type="button" data-tab-go="report:done">Signaler et quitter</button>
   <button class="btn btn-ghost btn-block" type="button" data-goto="m-chat">Revenir à la discussion</button></div></div></div>
   <div class="screen" data-panel="report:done" hidden><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
-  <rect width="360" height="190" fill="#14281D"/>
-  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
-  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
-  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
-  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
-  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
-  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
-  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
-  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+  <rect width="360" height="190" style="fill:var(--scene-sky)"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" style="fill:var(--scene-moon)"/>
+  <g style="fill:var(--scene-moon)"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g style="fill:var(--scene-trees)"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" style="fill:var(--scene-ground)"/>
+  <g style="fill:var(--scene-front)"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g style="fill:var(--accent)" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" style="fill:var(--accent)" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" style="stroke:var(--scene-wood)" stroke-width="7" stroke-linecap="round"/>
 </svg><h2>C'est signalé</h2><p>La discussion est fermée. Un humain va lire ton signalement.</p>
   <div class="stack"><button class="btn btn-primary btn-block" type="button" data-goto="m-board">Revenir au mur</button></div></div></div></div>
   </section>
@@ -593,15 +717,15 @@ body { font-size: 16px; }
   <section class="mock" id="m-joiner" aria-labelledby="t-m-joiner">
     <p class="mock-title" id="t-m-joiner"><strong>8. Fin, côté rejoignant</strong>Il ne peut pas reproposer le sujet.</p>
     <div class="phone"><div class="screen"><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
-  <rect width="360" height="190" fill="#14281D"/>
-  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
-  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
-  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
-  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
-  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
-  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
-  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
-  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+  <rect width="360" height="190" style="fill:var(--scene-sky)"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" style="fill:var(--scene-moon)"/>
+  <g style="fill:var(--scene-moon)"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g style="fill:var(--scene-trees)"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" style="fill:var(--scene-ground)"/>
+  <g style="fill:var(--scene-front)"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g style="fill:var(--accent)" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" style="fill:var(--accent)" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" style="stroke:var(--scene-wood)" stroke-width="7" stroke-linecap="round"/>
 </svg><h2>La veillée est terminée</h2><p>Merci d'avoir pris ce temps. Les messages ont été effacés, il n'en reste rien.</p><p>Cette discussion t'a fait du bien&nbsp;?</p>
   <div class="thanks" role="group" aria-label="Retour anonyme"><button type="button" aria-pressed="false">Oui</button><button type="button" aria-pressed="false">Pas vraiment</button></div>
   <div class="stack"><button class="btn btn-primary btn-block" type="button" data-goto="m-board">Revenir au mur</button></div></div></div></div>
@@ -611,26 +735,26 @@ body { font-size: 16px; }
   <section class="mock" id="m-stop" aria-labelledby="t-m-stop">
     <p class="mock-title" id="t-m-stop"><strong>9. Accès suspendu</strong>Motif, durée et recours.</p><div class="doc-tools" role="group" aria-label="États"><button type="button" data-tab="stop:wall" aria-pressed="true">3 blocages sur le mur</button><button type="button" data-tab="stop:reported" aria-pressed="false">Signalement</button></div>
     <div class="phone"><div class="screen" data-panel="stop:wall"><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
-  <rect width="360" height="190" fill="#14281D"/>
-  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
-  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
-  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
-  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
-  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
-  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
-  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
-  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+  <rect width="360" height="190" style="fill:var(--scene-sky)"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" style="fill:var(--scene-moon)"/>
+  <g style="fill:var(--scene-moon)"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g style="fill:var(--scene-trees)"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" style="fill:var(--scene-ground)"/>
+  <g style="fill:var(--scene-front)"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g style="fill:var(--accent)" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" style="fill:var(--accent)" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" style="stroke:var(--scene-wood)" stroke-width="7" stroke-linecap="round"/>
 </svg><h2>Pause d'un jour</h2><p><b>Pourquoi&nbsp;:</b> trois de tes textes ont été bloqués avant publication sur le mur.</p><p><b>Jusqu'à&nbsp;:</b> demain, 21h14.</p>
   <div class="stack"><button class="btn btn-primary btn-block" type="button">Contester cette décision</button></div><p class="fine">Ta contestation est lue par un humain.</p></div></div><div class="screen" data-panel="stop:reported" hidden><div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
-  <rect width="360" height="190" fill="#14281D"/>
-  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
-  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
-  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
-  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
-  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
-  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
-  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
-  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+  <rect width="360" height="190" style="fill:var(--scene-sky)"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" style="fill:var(--scene-moon)"/>
+  <g style="fill:var(--scene-moon)"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g style="fill:var(--scene-trees)"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" style="fill:var(--scene-ground)"/>
+  <g style="fill:var(--scene-front)"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g style="fill:var(--accent)" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" style="fill:var(--accent)" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" style="stroke:var(--scene-wood)" stroke-width="7" stroke-linecap="round"/>
 </svg><h2>Pause jusqu'à la fin de la soirée</h2><p><b>Pourquoi&nbsp;:</b> une personne a signalé votre discussion. Un modérateur humain va l'examiner.</p><p><b>Jusqu'à&nbsp;:</b> 2h du matin.</p>
   <div class="stack"><button class="btn btn-primary btn-block" type="button">Contester cette décision</button></div><p class="fine">Ta contestation est lue par un humain.</p></div></div></div>
   </section>
@@ -662,15 +786,15 @@ body { font-size: 16px; }
     <p class="mock-title" id="t-m-closed"><strong>11. Service fermé</strong>Entre 2h et 18h.</p>
     <div class="phone"><div class="screen"><div class="topbar"><span class="brand">Éph<span class="ember">é</span>mère</span><span class="spacer"></span><button class="icon-btn" type="button" aria-label="Mon compte" data-goto="m-profile"><svg aria-hidden="true"><use href="#user"/></svg></button></div>
   <div class="ended"><svg class="scene" viewBox="0 0 360 190" aria-hidden="true">
-  <rect width="360" height="190" fill="#14281D"/>
-  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" fill="#F3EBDD"/>
-  <g fill="#F3EBDD"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
-  <g fill="#1F3F2D"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
-  <path d="M0 150q90-16 180-6t180-2v48H0Z" fill="#0F1F17"/>
-  <g fill="#0A150F"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
-  <g fill="#E9A23B" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
-  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" fill="#E9A23B" opacity=".55"/>
-  <path d="m154 162 54-9M154 153l54 10" stroke="#7A5A33" stroke-width="7" stroke-linecap="round"/>
+  <rect width="360" height="190" style="fill:var(--scene-sky)"/>
+  <path d="M290 30a22 22 0 1 0 16 36 27 27 0 0 1-16-36Z" style="fill:var(--scene-moon)"/>
+  <g style="fill:var(--scene-moon)"><path d="m60 34 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m150 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="m232 58 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+  <g style="fill:var(--scene-trees)"><path d="m30 60-34 52h14l-22 34h84l-22-34h14zM92 78 64 122h11l-18 30h70l-18-30h11zM262 80l-28 44h11l-18 30h70l-18-30h11zM336 56l-34 56h14l-22 36h84l-22-36h14z"/></g>
+  <path d="M0 150q90-16 180-6t180-2v48H0Z" style="fill:var(--scene-ground)"/>
+  <g style="fill:var(--scene-front)"><path d="m4 88-26 46h12l-18 40h62l-18-40h12zM356 84l-26 48h12l-18 42h64l-18-42h12z"/></g>
+  <g style="fill:var(--accent)" opacity=".0"><path d="M180 100c4 14 18 20 18 38 0 12-8 19-18 19s-18-7-18-19c0-9 5-13 8-20 2 5 4 7 6 8 2-8 1-17 4-26Z"/></g>
+  <path d="M181 126c2 7 8 10 8 18 0 7-4 11-9 11s-9-4-9-11c0-6 5-9 10-18Z" style="fill:var(--accent)" opacity=".55"/>
+  <path d="m154 162 54-9M154 153l54 10" style="stroke:var(--scene-wood)" stroke-width="7" stroke-linecap="round"/>
 </svg><h2>Le feu se rallume à 18h</h2><p>On se retrouve chaque soir, de 18h à 2h.</p><p>Encore <b>3 h 12</b> à attendre.</p>
   <div class="stack"><button class="btn btn-primary btn-block" type="button">Me prévenir à l'ouverture</button></div></div></div></div>
   </section>
@@ -704,7 +828,7 @@ body { font-size: 16px; }
     <fieldset data-pseudo><legend>Ton pseudo pour cette discussion</legend><div class="pair">
   <label><span class="hint">Qui</span><select class="field"><optgroup label="Animaux"><option>Renard</option><option>Chevreuil</option><option>Hérisson</option><option>Loutre</option><option>Hibou</option></optgroup><optgroup label="Films et séries"><option>Dark Vador</option><option>Sherlock Holmes</option><option>Hermione</option><option>Indiana Jones</option></optgroup></select></label>
   <label><span class="hint">Comment</span><select class="field"><option>timide</option><option>tranquille</option><option>espiègle</option><option>sage</option><option>nocturne</option></select></label></div>
-  <p class="preview" aria-live="polite"></p></fieldset><p class="hint">La discussion dure 45 minutes, puis les messages s'effacent.</p>
+  <p class="preview" aria-live="polite"></p></fieldset><p class="hint">La discussion dure 45 minutes, prolongeable à deux, même après 2h du matin. Ensuite, les messages s'effacent.</p>
     <button class="btn btn-primary btn-block" type="button" data-goto="m-chat">Commencer à discuter</button></div></div></div></div>
   </section>
 
@@ -735,6 +859,14 @@ body { font-size: 16px; }
 
 <script>
 (function () {
+  document.querySelectorAll('[data-cards-set]').forEach(function (b) { b.addEventListener('click', function () {
+    document.getElementById('m-board').dataset.cards = b.dataset.cardsSet;
+    document.querySelectorAll('[data-cards-set]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+  }); });
+  document.querySelectorAll('[data-palette-set]').forEach(function (b) { b.addEventListener('click', function () {
+    document.documentElement.dataset.palette = b.dataset.paletteSet;
+    document.querySelectorAll('[data-palette-set]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+  }); });
   var cat = document.getElementById('cat');
   function count() { document.getElementById('cat-count').textContent = cat.value.length + ' / 50'; }
   cat.addEventListener('input', count); count();
@@ -782,7 +914,13 @@ body { font-size: 16px; }
     end.querySelector('.notice[data-step-part="wait"]').hidden = (name !== 'wait');
     end.querySelector('.notice[data-step-part="no"]').hidden = (name !== 'no');
     end.querySelectorAll('[data-step]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-step') === name)); });
+    if (name === 'ended') extinguish();
   }
+  function extinguish() {
+    var panel = document.querySelector('#m-end [data-step-part="ended"]');
+    panel.classList.remove('is-dying'); void panel.offsetWidth; panel.classList.add('is-dying');
+  }
+  document.querySelector('[data-replay-fire]').addEventListener('click', function () { step('ended'); });
   document.querySelectorAll('[data-step]').forEach(function (b) { b.addEventListener('click', function () { step(b.getAttribute('data-step')); }); });
   document.querySelectorAll('[data-step-go]').forEach(function (b) { b.addEventListener('click', function () { step(b.getAttribute('data-step-go')); }); });
 
