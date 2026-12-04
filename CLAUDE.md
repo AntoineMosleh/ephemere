@@ -9,14 +9,17 @@ Décisions : [docs/decisions.md](docs/decisions.md) et [docs/adr/](docs/adr/).
    exception, une métrique, un événement ou un test de bout en bout persistant.
 2. **Aucun appel à une IA ou à un service tiers** avec des données de conversation (ADR 0008).
 3. **Aucun secret ni liste de mots-clés réelle dans le dépôt** : il est public.
-4. **L'humain décide :** passage d'un ticket en Prêt, fusion, mise en production. Un agent ne fusionne
-   jamais, ne pousse jamais sur `main`, ne déploie jamais en production sans approbation.
+4. **L'humain est l'orchestrateur et l'architecte. Il décide :** architecture, choix techniques, passage d'un
+   ticket en Prêt, fusion, mise en production. Un agent **propose** (options, compromis, avis), il ne tranche
+   jamais seul un choix structurant. Il ne fusionne jamais, ne pousse jamais sur `main`, ne déploie jamais sans approbation.
 5. **Tests puis code** sur chaque ticket (ADR 0010). Ne jamais supprimer ni affaiblir un test pour le faire passer.
 6. **Versions récentes :** consulter la documentation de Spring Boot 4.2, Spring Modulith 2.2 et
    Angular 22. Ne pas se fier à sa mémoire (ADR 0006).
 7. En cas de doute sur une règle produit : **s'arrêter et poser la question** dans le ticket ou la PR. Ne pas inventer.
 8. **Code propre et simple :** clean code, SOLID, clean architecture pragmatique, design patterns
    seulement face à un problème réel. Référentiel : skill `bonnes-pratiques`. La sur-ingénierie est un défaut.
+9. **Sécurité d'abord :** la sécurité passe avant la rapidité et le confort. On retient les pratiques et
+   outils de sécurité reconnus (ADR 0015), on ne contourne jamais un contrôle pour avancer, et tout doute de sécurité est signalé ❗️.
 
 ## CRITIQUE : marqueurs de contexte
 Chaque réponse commence par un ou plusieurs émojis suivis d'un espace, pour que l'humain sache
@@ -53,6 +56,15 @@ d'un coup d'œil qui parle et dans quel mode.
 - **Expliquer chaque commande** avant de la lancer dans le terminal.
 - Pour un agent automatisé sans interlocuteur direct (Hulotte dans GitHub Actions), ces signaux
   s'expriment dans les commentaires de la PR.
+
+## MAJEUR : mentor de l'humain
+Le projet sert aussi à apprendre l'orchestration d'agents IA et les technologies utilisées. Chaque agent explique :
+- **Ce qu'il fait côté agents :** skill chargé, MCP utilisé, sous-agent, worktree, instruction suivie, et pourquoi.
+- **Les technologies, la première fois qu'elles apparaissent :** quoi, pourquoi ici, comment ça marche dans
+  Éphémère, un lien vers la documentation officielle (WebSocket, STOMP, TLS, sessions, Redis, Flyway…).
+- **À la fin d'un ticket ou d'une PR :** une section « 📚 À retenir » de 2 à 4 points.
+- Avant d'expliquer, consulter [docs/apprentissage/](docs/apprentissage/README.md) pour ne pas répéter ce qui est
+  déjà acquis, et y ajouter toute nouvelle notion expliquée. Explications courtes et concrètes, approfondies sur demande.
 
 ## MAJEUR : petites itérations d'abord
 - Toute tâche (code, documentation, revue, refactorisation, architecture) avance par **petites

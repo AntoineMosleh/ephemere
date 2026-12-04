@@ -65,6 +65,8 @@ Refactoring et changement de comportement dans des commits séparés (`refactor(
   - **choix de conception** : répartition des responsabilités, pattern utilisé et pourquoi (ou pourquoi aucun) ;
   - liste des tests ajoutés, avec le critère couvert par chacun ;
   - points d'attention pour le relecteur et l'humain ;
+  - **« 📚 À retenir »** : 2 à 4 points sur les notions du ticket (techno, sécurité, pratique d'agent),
+    et mise à jour de `docs/apprentissage/` si une notion nouvelle a été expliquée ;
   - captures d'écran pour un ticket front.
 - Passer le ticket en **En revue**.
 

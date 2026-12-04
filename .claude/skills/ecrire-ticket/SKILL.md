@@ -31,6 +31,9 @@ En tant que <rôle>, je veux <action> afin de <bénéfice>.
 ## Confidentialité et sécurité
 <Données manipulées. Confirmer qu'aucun contenu de message n'est persisté ni journalisé.>
 
+## Notions abordées
+<Technologies ou pratiques que ce ticket fera découvrir à l'humain (pour la section « 📚 À retenir »).>
+
 ## Hors périmètre
 <Ce que ce ticket ne fait pas.>
 
