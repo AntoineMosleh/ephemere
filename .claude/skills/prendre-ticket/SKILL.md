@@ -7,7 +7,8 @@ description: Prend un ticket GitHub « Prêt » d'Éphémère et le réalise en 
 
 ## 1. Choisir
 - `gh issue list --label <back|front|contrat> --state open` et vérifier la colonne **Prêt** du projet.
-- Prendre le ticket prioritaire **non bloqué** (ses dépendances sont fusionnées).
+- Prendre le ticket prioritaire **non bloqué** (ses dépendances sont fusionnées), en colonne **Prêt** du tableau
+  [Éphémère](https://github.com/users/AntoineMosleh/projects/2) (`gh project item-list 2 --owner AntoineMosleh`).
 - S'assigner le ticket (`gh issue edit <n> --add-assignee @me`) et le passer en **En cours**.
 
 ## 2. Isoler
