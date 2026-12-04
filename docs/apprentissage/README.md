@@ -27,4 +27,8 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 
 | Notion | En une phrase | Expliquée |
 |---|---|---|
+| SAST (CodeQL) | Analyse le code sans l'exécuter pour y trouver des failles. | PR n° 3 (2026-12-04) |
+| DAST (OWASP ZAP) | Attaque l'application en fonctionnement, comme le ferait un pirate. | PR n° 3 |
+| SCA (Dependabot, Trivy) | Repère les failles connues dans les bibliothèques utilisées. | PR n° 3 |
+| IaC (KICS) | Vérifie la configuration : Dockerfile, Compose, workflows. | PR n° 3 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |

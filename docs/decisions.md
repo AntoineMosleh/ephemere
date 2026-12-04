@@ -88,6 +88,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | C1 | Trunk-based, une branche courte par ticket, squash merge après CI, relecteur et validation humaine. | 0011 |
 | C2 | Dépôt GitHub public. Mots-clés du filtre et secrets hors du dépôt. | 0011 |
 | C3 | Recette automatique à chaque fusion, production après approbation humaine dans GitHub. | 0011 |
+| C4 | CI en étapes : build, tests unitaires et d'intégration, architecture et contrat, mutation, bout en bout, SAST **CodeQL**, IaC **KICS**, dépendances et image (Trivy), secrets, DAST ZAP. Ajoutée le 2026-12-04. | 0011 |
 
 ## Hébergement
 

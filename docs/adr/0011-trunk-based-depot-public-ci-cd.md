@@ -32,6 +32,25 @@ publics**, sauf avec l'offre Enterprise.
 | Recette | Fusion sur `main` | Déploiement automatique sur l'environnement `staging` |
 | Production | Lancement manuel (agent déployeur) | Promotion de **la même image**, après **approbation humaine** sur l'environnement `production` |
 
+**Étapes de la CI** (précisé le 2026-12-04, avec le socle de sécurité de l'ADR 0015) :
+
+| Étape | Outil | Bloquante |
+|---|---|---|
+| Build | Maven, Angular CLI | Oui |
+| Tests unitaires | JUnit, Vitest | Oui |
+| Tests d'intégration | Testcontainers (PostgreSQL, Redis) | Oui |
+| Architecture et contrat | Spring Modulith, validation OpenAPI/AsyncAPI | Oui |
+| Mutation et couverture | PIT, seuils ciblés (ADR 0010) | Oui |
+| Bout en bout | Playwright | Oui |
+| Analyse statique du code (SAST) | **CodeQL** (Java, TypeScript) | Oui |
+| Analyse de configuration (IaC) | **KICS** (Checkmarx, open source) : Dockerfile, Compose, workflows | Oui si gravité haute |
+| Dépendances (SCA) | Dependabot, Trivy | Oui si faille critique |
+| Image Docker | Trivy, inventaire des composants (SBOM) | Oui si faille critique |
+| Secrets | Détection GitHub avec blocage à l'envoi | Oui |
+| Analyse dynamique (DAST) | OWASP ZAP en mode passif, sur la recette | Non au début |
+
+Checkmarx One (SAST payant) a été écarté : CodeQL est gratuit pour un dépôt public et intégré à GitHub.
+
 **Règles de production :**
 - Pas de déploiement entre **18h et 2h** (heure de Paris), sauf si l'entrée « correctif urgent » est cochée.
 - Les secrets de production existent **uniquement** dans l'environnement GitHub `production`.
