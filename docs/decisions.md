@@ -16,7 +16,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | P7 | Majorité déclarative (date de naissance et case de certification). | — |
 | P8 | Aucune fermeture pour inactivité. Fin : un participant termine, temps écoulé sans prolongation acceptée, ou signalement. | — |
 | P9 | À la fin, le lanceur choisit « Terminer et reproposer » ou « Terminer ». Un sujet reproposé n'est pas joignable par la même personne. | — |
-| P10 | Créneau 18h–2h (heure de Paris). Appel expiré après 2 h ou à 2h du matin. Une discussion commencée peut dépasser 2h. | — |
+| P10 | Créneau 18h–2h (heure de Paris). Une discussion commencée peut dépasser 2h. Révisée le 2026-12-04 : plus d'expiration après 2 h, un appel reste jusqu'à 2h du matin ; le mur indique qu'une discussion peut continuer après 2h. | — |
 | P11 | Une seule activité à la fois : un appel ouvert ou une discussion en cours. | — |
 | P12 | Catégorie d'un appel : une suggestion ou un texte libre de 50 caractères maximum. Ajoutée le 2026-12-03. | — |
 | P14 | Notification « Me prévenir à l'ouverture », désactivable dans le compte. Ajoutée le 2026-12-03. | — |
@@ -36,8 +36,17 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | S8 | Signalement : fermeture, blocage, messages conservés chiffrés 30 jours maximum. | 0009 |
 | S9 | Anti-robots auto-hébergé (de type ALTCHA) et limites de fréquence. Pas de CAPTCHA tiers. | 0008 |
 | S10 | Back-office : lien magique et second facteur, consultations journalisées sans contenu. Ajoutée le 2026-12-03. | 0004 |
+| S11 | Socle de sécurité aligné sur OWASP ASVS niveau 2 (version à confirmer). Acceptée le 2026-12-04. | 0015 |
 
-**À faire avant l'ouverture :** choisir les mots et motifs du filtre, au moment où l'on code le filtre (avec une liste d'exemple dans le dépôt). La liste réelle reste hors du dépôt public (C2).
+**À faire avant l'ouverture au public** (ne bloque pas le développement) :
+- choisir les mots et motifs du filtre, au moment où l'on code le filtre (liste d'exemple dans le dépôt, vraie liste hors du dépôt) ;
+- analyse d'impact (AIPD), probablement obligatoire : données sensibles possibles et décisions automatiques ;
+- politique de confidentialité, CGU et mentions légales ;
+- registre des traitements ;
+- contrat de traitement (DPA) avec le service d'e-mails ;
+- liste exacte des données de connexion à conserver (Légifrance) ;
+- obligations DSA formalisées (point de contact, motivation, traitement des signalements) ;
+- relecture juridique de l'ensemble, et relecture des noms de personnages (P13).
 
 ## Architecture et stack
 
@@ -58,6 +67,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | T4 | Les agents consultent la documentation de la version utilisée. | 0006 |
 | A10 | Un événement ne transporte que des identifiants et des faits techniques, jamais un contenu de message. Ajoutée le 2026-12-03. | 0001 |
 | A11 | Angular : noms sans suffixe de rôle. Ajoutée le 2026-12-03. | — |
+| G6 | L'humain est l'orchestrateur et l'architecte : les agents proposent, il décide. Les agents expliquent leurs pratiques et les technologies (journal `docs/apprentissage/`). Ajoutée le 2026-12-04. | 0013 |
 | A12 | Skills externes copiés, relus et figés, jamais installés ; nos règles priment. Ajoutée le 2026-12-03. | 0013 |
 
 ## Design
@@ -66,7 +76,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 |---|---|---|
 | D1 | Angular Material avec un thème entièrement personnalisé. | 0007 |
 | D2 | Les maquettes d'abord, dans `docs/design/`. | — |
-| D3 | Ambiance « veillée en forêt » : vert forêt profond, accent ambre, texte crème. Style « sentier et gravure », titres en IM Fell English, texte en Alegreya Sans. Thème sombre uniquement (révisée le 2026-12-03 : le thème clair est abandonné). | — |
+| D3 | Ambiance « veillée en forêt » : vert forêt profond, accent ambre, texte crème. Style « gravure », appels du mur en fragments de papier épinglés (2026-12-04), titres en IM Fell English, texte en Alegreya Sans. Thème sombre uniquement (révisée le 2026-12-03 : le thème clair est abandonné). | — |
 
 ## Qualité et livraison
 

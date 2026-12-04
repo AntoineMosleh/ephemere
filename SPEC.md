@@ -60,7 +60,8 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
    Un appel à public restreint n'est **visible et joignable** que par les personnes concernées ; la règle
    est appliquée côté serveur. Une personne sans sexe renseigné ne voit que les appels ouverts à tous.
    Le sexe est **déclaratif** : l'interface ne présente jamais ce choix comme une garantie.
-4. Un appel sans réponse **expire après 2 h**, et au plus tard **à 2h du matin**.
+4. Un appel reste sur le mur jusqu'à ce que quelqu'un le rejoigne, que le lanceur le retire, ou
+   jusqu'à **2h du matin**, fermeture du mur. Il n'y a pas d'autre délai d'expiration.
 5. Une personne ne peut avoir **qu'une seule activité à la fois** : un appel ouvert *ou* une discussion en cours.
 
 ### 4.3 Rejoindre un appel
@@ -80,6 +81,8 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
   à l'autre qui a refusé. Le nombre de prolongations n'est pas plafonné.
 - Il n'y a **aucune fermeture pour inactivité** : chacun prend le temps qu'il veut pour répondre.
 - Le décompte du temps restant est affiché discrètement, sans pression.
+- Le mur affiche que **le mur ferme à 2h mais qu'une discussion commencée peut continuer après**, tant que les
+  deux acceptent les prolongations.
 - Une discussion commencée avant 2h peut se poursuivre au-delà de 2h jusqu'à la fin de sa durée
   (prolongations comprises).
 - En cas de perte de connexion, le participant retrouve l'historique de la discussion en cours.
@@ -93,8 +96,7 @@ Une discussion se termine dans trois cas :
 À la fin :
 - le lanceur choisit **« Terminer et reproposer le sujet »** ou **« Terminer »** ;
   c'est aussi le cas quand le rejoignant est parti ;
-- un sujet reproposé **ne peut pas être rejoint par la même personne**, et son délai d'expiration
-  repart à zéro (toujours limité à 2h du matin) ;
+- un sujet reproposé **ne peut pas être rejoint par la même personne**, et reste sur le mur jusqu'à 2h du matin au plus tard ;
 - chacun peut laisser un retour anonyme du type « cette discussion m'a fait du bien 👍 » ;
 - **tous les messages sont effacés** immédiatement ;
 - il est **impossible de se recontacter**. La discussion est strictement éphémère.
