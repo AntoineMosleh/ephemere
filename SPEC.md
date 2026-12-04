@@ -19,8 +19,8 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
 - Éphémère est un **espace de discussion entre pairs**. Ce n'est **pas** un service d'écoute
   psychologique ni un service d'urgence. Ce point est dit clairement dans l'accueil et les CGU.
 - Le ton reste celui d'une *safe place* : bienveillant, tutoiement, sans pression.
-- Les numéros d'aide sont **toujours accessibles** : **3114** (prévention du suicide, 24h/24),
-  **119** (enfance en danger), **112** (urgences).
+- Un **unique encart 3114** figure sur la page d'accueil. Aucun autre numéro ni message d'aide n'apparaît
+  dans l'application (ADR 0014).
 - Réservé aux **personnes majeures** (18 ans et plus).
 
 ## 3. Glossaire
@@ -41,33 +41,48 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
 1. La personne saisit son e-mail et reçoit un **lien magique** (pas de mot de passe).
 2. À la première connexion : date de naissance (obligatoire, refus si moins de 18 ans), case
    « je certifie avoir 18 ans ou plus », acceptation des CGU.
-3. Facultatif : sexe, département. Ces informations peuvent être modifiées ou retirées à tout moment.
+   Elle choisit aussi son sexe : **homme, femme, ou ne souhaite pas le dire**. Ce choix n'est
+   **pas modifiable dans l'application**. Une correction se demande au modérateur, qui la traite lui-même.
+   Une case, décochée au départ et modifiable ensuite, permet d'**afficher son sexe à son interlocuteur**.
+3. Facultatif : département, modifiable ou retirable à tout moment.
 4. L'e-mail n'est **jamais** affiché aux autres utilisateurs.
 5. Une protection anti-robot auto-hébergée (défi de calcul invisible) s'applique à l'inscription.
 
 ### 4.2 Lancer un appel
 1. Possible uniquement **pendant le créneau** (18h–2h).
-2. Le lanceur saisit un sujet (titre court et, si besoin, quelques lignes) et choisit une catégorie
-   (par exemple : actualité, vie quotidienne, envie de parler, relations, travail…).
-   La liste exacte des catégories sera fixée avec les maquettes.
+2. Le lanceur saisit un sujet (titre court et, si besoin, quelques lignes) et indique une catégorie :
+   soit une **suggestion** (envie de parler, actualité, vie quotidienne, relations, travail et études),
+   soit une **catégorie libre de 50 caractères maximum**.
+   Il choisit aussi **à qui il veut parler** : tout le monde (par défaut) ou
+   **les personnes du même sexe que lui**. Cibler un autre sexe est impossible. Ce choix est réservé aux personnes ayant renseigné leur sexe.
 3. L'appel apparaît sur le mur avec : **sujet, catégorie, âge** (si le lanceur l'a choisi).
-   **Le sexe n'apparaît jamais sur le mur.**
-4. Un appel sans réponse **expire après 2 h**, et au plus tard **à 2h du matin**.
+   **Le sexe n'apparaît jamais sur le mur**, et le public choisi non plus.
+   Un appel à public restreint n'est **visible et joignable** que par les personnes concernées ; la règle
+   est appliquée côté serveur. Une personne sans sexe renseigné ne voit que les appels ouverts à tous.
+   Le sexe est **déclaratif** : l'interface ne présente jamais ce choix comme une garantie.
+4. Un appel reste sur le mur jusqu'à ce que quelqu'un le rejoigne, que le lanceur le retire, ou
+   jusqu'à **2h du matin**, fermeture du mur. Il n'y a pas d'autre délai d'expiration.
 5. Une personne ne peut avoir **qu'une seule activité à la fois** : un appel ouvert *ou* une discussion en cours.
 
 ### 4.3 Rejoindre un appel
 1. Depuis le mur, la personne choisit un appel et le rejoint.
 2. La discussion démarre. Chaque participant voit alors les détails que l'autre a choisi de
-   partager : **pseudo aléatoire** (régénéré à chaque discussion), âge, sexe, département.
+   partager : **pseudo**, choisi à chaque discussion en lançant ou en rejoignant un appel (animal, ou personnage
+   connu de film ou de série, puis adjectif, pris dans les listes de l'équipe ; aucun texte libre ; le rejoignant ne peut pas prendre le même que le lanceur), âge, sexe, département.
 3. Le lanceur reçoit une **notification push** (« quelqu'un a rejoint ton appel »).
+4. Hors créneau, chacun peut demander une **notification à l'ouverture**. Les notifications se coupent dans le compte.
 
 ### 4.4 Discussion
 - **Texte et émojis uniquement.** Pas de photos, vidéos, fichiers, liens ni coordonnées.
 - Durée initiale : **45 minutes**.
-- Avant la fin, chacun peut demander une **prolongation de 30 minutes**. Elle n'est accordée
-  que si **les deux acceptent**. Le nombre de prolongations n'est pas plafonné.
+- À **5 minutes de la fin**, un encart non bloquant dans la discussion propose aux deux une
+  **prolongation de 30 minutes**, sans pop-up. Elle n'est accordée que si **les deux acceptent**.
+  Un refus ou une absence de réponse laisse la discussion aller au bout du temps, sans indiquer
+  à l'autre qui a refusé. Le nombre de prolongations n'est pas plafonné.
 - Il n'y a **aucune fermeture pour inactivité** : chacun prend le temps qu'il veut pour répondre.
 - Le décompte du temps restant est affiché discrètement, sans pression.
+- Le mur affiche que **le mur ferme à 2h mais qu'une discussion commencée peut continuer après**, tant que les
+  deux acceptent les prolongations.
 - Une discussion commencée avant 2h peut se poursuivre au-delà de 2h jusqu'à la fin de sa durée
   (prolongations comprises).
 - En cas de perte de connexion, le participant retrouve l'historique de la discussion en cours.
@@ -81,8 +96,7 @@ Une discussion se termine dans trois cas :
 À la fin :
 - le lanceur choisit **« Terminer et reproposer le sujet »** ou **« Terminer »** ;
   c'est aussi le cas quand le rejoignant est parti ;
-- un sujet reproposé **ne peut pas être rejoint par la même personne**, et son délai d'expiration
-  repart à zéro (toujours limité à 2h du matin) ;
+- un sujet reproposé **ne peut pas être rejoint par la même personne**, et reste sur le mur jusqu'à 2h du matin au plus tard ;
 - chacun peut laisser un retour anonyme du type « cette discussion m'a fait du bien 👍 » ;
 - **tous les messages sont effacés** immédiatement ;
 - il est **impossible de se recontacter**. La discussion est strictement éphémère.
@@ -92,16 +106,19 @@ Une discussion se termine dans trois cas :
 ### 5.1 Filtre local (sans IA, sans tiers)
 - Chaque message passe par un **filtre local** côté serveur, à base de mots-clés et de motifs :
   coordonnées (numéros, e-mails, pseudos de réseaux sociaux), liens, insultes, contenu sexuel.
+- Le filtre s'applique aussi à **tous les textes du mur** (sujet, description, catégorie libre),
+  avant publication.
 - Un message interdit est **bloqué avant l'envoi** : l'auteur voit pourquoi, l'autre ne reçoit rien.
-- Au **3e blocage** dans une même discussion, celle-ci est fermée et un **signalement automatique** est créé.
+- Au **3e texte du mur bloqué**, l'accès à l'application est **interdit pendant 1 jour**, automatiquement
+  (compteur remis à zéro à chaque soirée). La règle des discussions, ci-dessous, reste distincte.
+- Au **3e blocage** dans une même discussion, celle-ci est fermée et un **signalement automatique** est créé
+  (donc une suspension jusqu'à 2h).
 - La liste des mots-clés est **hors du dépôt public**, chargée depuis la configuration de production.
 - **Aucun message n'est jamais envoyé à une IA ni à un service tiers.**
 
-### 5.2 Détresse
-- Si le filtre détecte des mots de détresse (par exemple « en finir », « me tuer »), un **encart
-  discret et bienveillant** propose le 3114 **à l'auteur uniquement**. Le message part normalement.
-- Un lien « Ton interlocuteur semble en danger ? Voici quoi faire » est visible en permanence
-  pour les deux participants.
+### 5.2 Personnes en difficulté
+- Éphémère est un **lieu de discussion**. L'application ne détecte pas la détresse, n'oriente pas vers un
+  numéro pendant une discussion et ne demande pas aux participants de veiller l'un sur l'autre (ADR 0014).
 
 ### 5.3 Signalement et blocage
 - Un signalement **ferme immédiatement** la discussion et **bloque** l'autre personne pour le signalant.
@@ -116,9 +133,10 @@ Une discussion se termine dans trois cas :
     Au 2e, il perd le droit de signaler, puis il est suspendu.
 
 ### 5.4 Modération humaine
-- **Toute décision au-delà de la suspension de soirée est prise par un humain** (le modérateur).
+- **Toute décision au-delà de la suspension de soirée et de l'interdiction d'un jour (5.1) est prise par un humain** (le modérateur).
 - Sanctions : avertissement, suspension de 7 jours, bannissement définitif.
 - Chaque décision est **motivée** auprès de la personne concernée (motif, durée, recours), comme l'exige le DSA.
+- Accès au back-office : lien magique **et second facteur** (code ou clé d'accès). Chaque consultation est journalisée, sans contenu.
 - Back-office : file des signalements triée par gravité, « mineur présumé » en tête.
 - Un compte banni ne peut pas se réinscrire (empreinte salée de l'e-mail conservée).
 
@@ -137,10 +155,11 @@ Une discussion se termine dans trois cas :
 | Messages d'une discussion signalée | PostgreSQL, chiffrés | 30 jours maximum |
 | Signalements et sanctions | PostgreSQL | Durée nécessaire à la modération |
 | Journal d'identification (compte, date, IP si exigée) | PostgreSQL, table séparée | 1 an (obligation légale d'hébergeur) |
-| Empreinte de l'e-mail d'un compte banni | PostgreSQL | Durée du bannissement |
+| Empreinte de l'e-mail d'un compte banni, ou supprimé pendant une sanction | PostgreSQL | Durée de la sanction |
 
 - **Promesse publique : « on ne garde jamais vos conversations. »**
-- Suppression du compte **immédiate**, par l'utilisateur lui-même.
+- Suppression du compte **immédiate**, par l'utilisateur lui-même. Si une sanction est en cours, une
+  **empreinte salée de l'e-mail** est gardée jusqu'à sa fin, et l'écran de suppression l'annonce.
 - Purge automatique des comptes inactifs depuis **12 mois**.
 - Hébergement exclusivement **en France** (OVHcloud).
 - Seul sous-traitant : le service d'envoi des e-mails de connexion, qui ne voit que l'adresse e-mail.
@@ -153,8 +172,8 @@ Une discussion se termine dans trois cas :
 ## 7. Design
 
 - Interface **en français**, tutoiement, accessibilité **WCAG AA**.
-- Ambiance **« veillée en forêt »** : thème sombre par défaut (vert forêt profond, accent ambre ou
-  braise, texte crème), thème clair disponible.
+- Ambiance **« veillée en forêt »** : thème sombre uniquement (vert forêt profond, accent ambre ou
+  braise, texte crème).
 - Angular Material avec un thème entièrement personnalisé.
 - **Les maquettes d'abord :** les écrans clés sont maquettés et validés dans `docs/design/` avant
   tout ticket d'interface.

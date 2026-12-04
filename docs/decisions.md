@@ -7,17 +7,20 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 
 | # | Décision | ADR |
 |---|---|---|
-| P1 | Mur d'appels : sujet, catégorie, âge (facultatif). Le sexe n'apparaît jamais sur le mur. Le détail n'est visible qu'une fois la discussion lancée. | — |
+| P1 | Mur d'appels : sujet, catégorie, âge (facultatif). Le sexe n'apparaît jamais sur le mur. Le détail n'est visible qu'une fois la discussion lancée. Révisée le 2026-12-03 : le lanceur choisit son public (tout le monde, ou les personnes du même sexe que lui s'il a renseigné le sien ; sexe choisi à la création du compte : homme, femme, ne souhaite pas le dire ; non modifiable, correction sur demande traitée par le modérateur ; affiché en discussion seulement si la personne coche la case) ; seules les personnes concernées voient l'appel. | — |
 | P2 | Compte obligatoire avec un lien magique par e-mail. L'e-mail n'est jamais visible des autres. | 0004 |
-| P3 | Manifeste : une alternative humaine aux IA confidentes. Juridiquement, un espace entre pairs, pas un service d'écoute. Dans le ton, une *safe place*. 3114 et 119 toujours accessibles. | — |
+| P3 | Manifeste : une alternative humaine aux IA confidentes. Juridiquement, un espace entre pairs, pas un service d'écoute. Dans le ton, une *safe place*. Révisée le 2026-12-03 : seul l'encart 3114 de la page d'accueil est conservé. | — |
 | P4 | Aucun message n'est envoyé à une IA ou à un tiers. Modération par filtre local. | 0008 |
-| P5 | Discussion de 45 min, prolongeable de 30 min si les deux acceptent, sans plafond. | — |
+| P5 | Discussion de 45 min, prolongeable de 30 min si les deux acceptent, sans plafond. Précisée le 2026-12-03 : encart non bloquant à 5 min de la fin, pas de pop-up, refus non attribué. | — |
 | P6 | Strictement éphémère : aucun recontact. Texte et émojis uniquement. | — |
 | P7 | Majorité déclarative (date de naissance et case de certification). | — |
 | P8 | Aucune fermeture pour inactivité. Fin : un participant termine, temps écoulé sans prolongation acceptée, ou signalement. | — |
 | P9 | À la fin, le lanceur choisit « Terminer et reproposer » ou « Terminer ». Un sujet reproposé n'est pas joignable par la même personne. | — |
-| P10 | Créneau 18h–2h (heure de Paris). Appel expiré après 2 h ou à 2h du matin. Une discussion commencée peut dépasser 2h. | — |
+| P10 | Créneau 18h–2h (heure de Paris). Une discussion commencée peut dépasser 2h. Révisée le 2026-12-04 : plus d'expiration après 2 h, un appel reste jusqu'à 2h du matin ; le mur indique qu'une discussion peut continuer après 2h. | — |
 | P11 | Une seule activité à la fois : un appel ouvert ou une discussion en cours. | — |
+| P12 | Catégorie d'un appel : une suggestion ou un texte libre de 50 caractères maximum. Ajoutée le 2026-12-03. | — |
+| P14 | Notification « Me prévenir à l'ouverture », désactivable dans le compte. Ajoutée le 2026-12-03. | — |
+| P13 | Pseudo : animal, ou personnage connu de film ou de série, suivi d'un adjectif, choisi par la personne à chaque discussion dans les listes de l'équipe ; le rejoignant ne peut pas prendre celui du lanceur. Risque signalé et accepté : noms potentiellement protégés (droit d'auteur, marques), à faire relire avec les CGU. Ajoutée le 2026-12-03. | — |
 
 ## Sécurité et RGPD
 
@@ -26,12 +29,24 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | S1 | Éditeur : particulier, éditeur non professionnel (anonymat LCEN via l'hébergeur). | 0009 |
 | S2 | Messages protégés en transit (TLS) et gardés uniquement en mémoire (Redis sans persistance). Le chiffrement de bout en bout n'est pas exclu à terme. | 0003, 0009 |
 | S3 | Journal d'identification minimal conservé 1 an, sans contenu de message. | 0009 |
-| S4 | Données de compte minimales, suppression immédiate, purge après 12 mois d'inactivité, empreinte salée des e-mails bannis. | 0009 |
-| S5 | Message interdit bloqué avant l'envoi. 3 blocages : fermeture et signalement automatique. | 0008 |
-| S6 | Mots de détresse : encart 3114 pour l'auteur seulement, le message part. | 0008 |
+| S4 | Données de compte minimales, suppression immédiate, purge après 12 mois d'inactivité, empreinte salée des e-mails bannis, et des comptes supprimés pendant une sanction jusqu'à la fin de celle-ci (2026-12-03). | 0009 |
+| S5 | Message interdit bloqué avant l'envoi. Étendue le 2026-12-03 à tous les textes du mur : 3 blocages sur le mur dans la même soirée interdisent l'application pendant 1 jour ; en discussion, suspension jusqu'à 2h. 3 blocages : fermeture et signalement automatique. | 0008 |
+| S6 | Retirée le 2026-12-03 : ni détection de détresse, ni orientation vers un numéro dans l'application, hors encart d'accueil. | 0014 |
 | S7 | Suspension jusqu'à 2h dès le premier signalement. Décisions définitives prises par un humain. Garde-fous anti-abus. | 0008 |
 | S8 | Signalement : fermeture, blocage, messages conservés chiffrés 30 jours maximum. | 0009 |
 | S9 | Anti-robots auto-hébergé (de type ALTCHA) et limites de fréquence. Pas de CAPTCHA tiers. | 0008 |
+| S10 | Back-office : lien magique et second facteur, consultations journalisées sans contenu. Ajoutée le 2026-12-03. | 0004 |
+| S11 | Socle de sécurité aligné sur OWASP ASVS niveau 2 (version à confirmer). Acceptée le 2026-12-04. | 0015 |
+
+**À faire avant l'ouverture au public** (ne bloque pas le développement) :
+- choisir les mots et motifs du filtre, au moment où l'on code le filtre (liste d'exemple dans le dépôt, vraie liste hors du dépôt) ;
+- analyse d'impact (AIPD), probablement obligatoire : données sensibles possibles et décisions automatiques ;
+- politique de confidentialité, CGU et mentions légales ;
+- registre des traitements ;
+- contrat de traitement (DPA) avec le service d'e-mails ;
+- liste exacte des données de connexion à conserver (Légifrance) ;
+- obligations DSA formalisées (point de contact, motivation, traitement des signalements) ;
+- relecture juridique de l'ensemble, et relecture des noms de personnages (P13).
 
 ## Architecture et stack
 
@@ -50,6 +65,10 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | T2 | Angular 22, PWA mobile-first, sans store en V1. | 0007 |
 | T3 | PostgreSQL 19, Redis 8. | 0006 |
 | T4 | Les agents consultent la documentation de la version utilisée. | 0006 |
+| A10 | Un événement ne transporte que des identifiants et des faits techniques, jamais un contenu de message. Ajoutée le 2026-12-03. | 0001 |
+| A11 | Angular : noms sans suffixe de rôle. Ajoutée le 2026-12-03. | — |
+| G6 | L'humain est l'orchestrateur et l'architecte : les agents proposent, il décide. Les agents expliquent leurs pratiques et les technologies (journal `docs/apprentissage/`). Ajoutée le 2026-12-04. | 0013 |
+| A12 | Skills externes copiés, relus et figés, jamais installés ; nos règles priment. Ajoutée le 2026-12-03. | 0013 |
 
 ## Design
 
@@ -57,7 +76,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 |---|---|---|
 | D1 | Angular Material avec un thème entièrement personnalisé. | 0007 |
 | D2 | Les maquettes d'abord, dans `docs/design/`. | — |
-| D3 | Ambiance « veillée en forêt » : vert forêt profond, accent ambre, texte crème. Thème sombre par défaut. | — |
+| D3 | Ambiance « veillée en forêt » : vert forêt profond, accent ambre, texte crème. Style « gravure », appels du mur en fragments de papier épinglés (2026-12-04), titres en IM Fell English, texte en Alegreya Sans. Thème sombre uniquement (révisée le 2026-12-03 : le thème clair est abandonné). | — |
 
 ## Qualité et livraison
 

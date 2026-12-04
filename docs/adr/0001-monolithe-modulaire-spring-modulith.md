@@ -23,7 +23,7 @@ Modules (packages de premier niveau sous `fr.ephemere`) :
 | `identity` | Comptes, lien magique, profil facultatif, sessions, suppression de compte |
 | `calls` | Appels, mur, créneau horaire, expiration, reproposition |
 | `chat` | Discussions en temps réel, durée, prolongations, fin, messages éphémères |
-| `moderation` | Filtre local, détresse, signalements, suspensions, sanctions |
+| `moderation` | Filtre local, signalements, suspensions, sanctions |
 | `admin` | Back-office de modération |
 | `shared` | Types transverses minimaux (horloge, identifiants). À garder petit. |
 

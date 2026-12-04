@@ -25,7 +25,7 @@ Un module CRUD simple garde `web/`, `service/`, `repository/`.
 ## Java moderne
 - `record` pour les objets valeur, les DTO internes et les événements.
 - `sealed` interfaces et `switch` avec *pattern matching* pour les résultats métier fermés
-  (par exemple `FilterResult` = `Allowed | Blocked(reason) | AllowedWithDistressHint`).
+  (par exemple `FilterResult` = `Allowed | Blocked(reason)`).
 - `var` seulement quand le type est évident à la lecture.
 - `Optional` en retour uniquement, jamais en paramètre ni en champ.
 - Collections immuables (`List.of`, `List.copyOf`) aux frontières.

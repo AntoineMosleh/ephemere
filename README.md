@@ -1,6 +1,6 @@
 # Éphémère
 
-> Parle à un humain. Pas à une IA.
+> Parler à quelqu'un, pas à quelque chose.
 
 Éphémère est une application de discussion **éphémère et anonyme** entre deux inconnus.
 Une personne lance un sujet (une actualité, quelque chose de personnel, ou juste l'envie de parler),
@@ -13,7 +13,7 @@ rien ne remplace l'avis, le vécu et l'écoute d'un autre être humain.
 - **Humain :** aucune IA dans les conversations, aucune donnée de conversation envoyée à un tiers.
 - **Éphémère :** les messages vivent en mémoire et disparaissent à la fin de la discussion.
 - **Anonyme :** seuls l'âge, le sexe et le département s'affichent, et seulement si tu le souhaites.
-- **Sûr :** filtre local, signalement, modération humaine, numéros d'aide toujours accessibles (3114).
+- **Sûr :** filtre local, signalement, modération humaine.
 - **Le soir :** ouvert de 18h à 2h.
 
 ## Statut

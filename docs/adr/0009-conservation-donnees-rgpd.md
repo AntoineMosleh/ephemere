@@ -22,6 +22,7 @@ d'identification s'appliquent (décrets du 20 octobre 2021). Le porteur est un p
 - **Compte :** e-mail, date de naissance, sexe et département facultatifs.
   - Suppression immédiate par l'utilisateur.
   - Purge automatique après 12 mois d'inactivité.
+  - Compte supprimé pendant une sanction : empreinte salée de l'e-mail gardée jusqu'à la fin de la sanction (précisé le 2026-12-03).
   - Compte banni : seule une empreinte salée de l'e-mail est conservée, pour bloquer la réinscription.
 - **Appels :** supprimés après expiration ou fin.
 - **Sous-traitant unique :** le service d'envoi d'e-mails (Brevo envisagé), qui ne voit que l'adresse e-mail. Un DPA est signé.

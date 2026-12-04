@@ -1,0 +1,30 @@
+# Journal d'apprentissage
+
+Ce projet sert aussi à apprendre l'orchestration d'agents IA et les technologies d'Éphémère.
+Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute notion nouvelle qu'il explique
+(règle « mentor » de CLAUDE.md). Une ligne par notion : courte définition, où elle a été expliquée.
+
+## Orchestration d'agents IA
+
+| Notion | En une phrase | Expliquée |
+|---|---|---|
+| Persona / sous-agent | Un agent spécialisé, défini dans `.claude/agents/`, avec son rôle, ses outils et ses limites. | Cadrage (2026-12-01) |
+| Skill | Une procédure ou un référentiel que l'agent charge quand la tâche le demande (`.claude/skills/`). | Cadrage |
+| CLAUDE.md | Les règles chargées dans chaque session de chaque agent. | Cadrage |
+| Worktree git | Une copie de travail séparée sur sa propre branche, pour que plusieurs agents codent en parallèle. | Cadrage |
+| Relecteur au contexte vierge | Un agent qui découvre le code sans avoir participé à son écriture, donc sans biais. | Cadrage |
+
+## Méthode et architecture
+
+| Notion | En une phrase | Expliquée |
+|---|---|---|
+| ADR | Une fiche qui consigne une décision structurante, ses options et ses conséquences. | Cadrage |
+| Contrat d'abord (OpenAPI) | On écrit l'API d'abord, puis on génère le code back et front. | Cadrage |
+| TDD, tests de mutation | Le test avant le code ; la mutation vérifie que les tests détectent vraiment les erreurs. | Cadrage |
+| PWA | Un site installable sur l'écran d'accueil, qui se comporte comme une application. | Cadrage |
+
+## Technologies
+
+| Notion | En une phrase | Expliquée |
+|---|---|---|
+| *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |

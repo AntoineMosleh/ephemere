@@ -1,0 +1,114 @@
+# Flyway Migrations
+
+## Dependencies
+
+Boot's modular starters do NOT pull Flyway in transitively — `spring-boot-starter-data-jpa`
+alone means migrations silently never run. Add the Flyway starter plus your database's module:
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-flyway</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.flywaydb</groupId>
+    <artifactId>flyway-database-postgresql</artifactId> <!-- DB-specific module is required -->
+</dependency>
+```
+
+## File Naming Convention
+
+```
+src/main/resources/db/migration/
+
+V{version}__{description}.sql       ← versioned (run once)
+R__{description}.sql                ← repeatable (run when checksum changes)
+U{version}__{description}.sql       ← undo (requires Flyway Teams)
+
+Examples:
+V20260414_1__create_call_table.sql
+V20260415_1__add_call_expiry_index.sql
+R__create_reporting_views.sql
+```
+
+Rules:
+- Double underscore `__` between version and description
+- Underscore `_` for spaces in description
+- Timestamp versions, never reused
+- Never modify a migration that has already run in any environment
+
+## Safe Migration Patterns
+
+```sql
+-- Safe: add nullable column
+ALTER TABLE orders ADD COLUMN notes TEXT;
+
+-- Safe: add column with default
+ALTER TABLE orders ADD COLUMN priority INT NOT NULL DEFAULT 0;
+
+-- Safe: rename via expand → migrate → contract, spread across deploys
+-- Step 1 (V5): add new column (nullable — old instances keep inserting without it)
+ALTER TABLE orders ADD COLUMN customer_email VARCHAR(255);
+-- Step 2 (V5): backfill
+UPDATE orders SET customer_email = (SELECT email FROM users WHERE users.id = orders.user_id);
+-- Step 3 (V7, only after EVERY writer populates customer_email): add the check as NOT VALID —
+-- instant, no table scan, but new rows are already enforced
+ALTER TABLE orders ADD CONSTRAINT orders_customer_email_nn CHECK (customer_email IS NOT NULL) NOT VALID;
+-- Step 4 (V8 — a SEPARATE migration, so the V7 lock is already released): validate without
+-- blocking writes, then SET NOT NULL reuses the validated check and skips the scan (PG 12+)
+ALTER TABLE orders VALIDATE CONSTRAINT orders_customer_email_nn;
+ALTER TABLE orders ALTER COLUMN customer_email SET NOT NULL;
+-- Step 5 (V9, after no deployed code reads user_id): drop old column
+ALTER TABLE orders DROP COLUMN user_id;
+
+-- Safe: add index CONCURRENTLY (no table lock in Postgres) — TWO rules, both required:
+-- 1. Put it ALONE in its own migration file. Flyway detects CONCURRENTLY as
+--    non-transactional; mixed with any other statement the migration is rejected:
+--    "Detected both transactional and non-transactional statements".
+-- 2. Set spring.flyway.postgresql.transactional-lock=false. Flyway's default
+--    advisory lock holds an open transaction on a second connection, and
+--    CONCURRENTLY waits for every open transaction — including Flyway's own.
+--    The migration hangs forever. Session-level locks still block concurrent migrators.
+-- V6__index_orders_email.sql (after V5 adds the column)
+CREATE INDEX CONCURRENTLY idx_orders_email ON orders(customer_email);
+
+-- Dangerous: rename column directly (breaks running app)
+ALTER TABLE orders RENAME COLUMN user_id TO customer_id;
+
+-- Dangerous: NOT NULL without default on large table (locks table)
+ALTER TABLE orders ADD COLUMN priority INT NOT NULL; -- will fail on existing rows
+```
+
+## application.yml
+
+```yaml
+spring:
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false  # reject non-empty schemas without migration history
+    validate-on-migrate: true
+    out-of-order: false         # enforce sequential execution
+    postgresql:
+      transactional-lock: false # required for CREATE INDEX CONCURRENTLY (see above)
+```
+
+## Team Workflow: Concurrent Migrations
+- Multiple developers creating migrations simultaneously will cause version conflicts
+- Use timestamp-based versions (`V20260414_1__`): agents work in parallel worktrees
+- Run `flyway info` before committing to check for version gaps or duplicates
+- In CI/CD: run `flyway validate` as a pre-deploy step to catch conflicts early
+- Never set `out-of-order: true` in production — it masks migration ordering bugs
+
+## Gotchas
+- Agent names files `V1_create_users.sql` (single underscore) — must be double `__`
+- Agent modifies existing migration files — never edit a migration that has run
+- Agent adds `NOT NULL` column without default — use nullable or provide default
+- Agent renames columns directly — use multi-step add/backfill/drop across deploys
+- Agent seeds data in Flyway migrations — keep seed data in test builders; never a default account or password
+- Agent mixes `CREATE INDEX CONCURRENTLY` with other statements in one migration — Flyway rejects it ("both transactional and non-transactional statements"); give it its own file
+- Agent ships a `CONCURRENTLY` migration without `spring.flyway.postgresql.transactional-lock=false` — the index build waits on Flyway's own advisory-lock transaction and deploys hang
+- Agent skips indexes — always index foreign keys and columns used in WHERE/ORDER BY
+- Agent creates migration with `DROP TABLE` or `DROP COLUMN` as first step — always add new column, deploy code, then drop old in a later migration
+- Agent adds only `flyway-core` — database support lives in `flyway-database-<db>` modules; without it startup fails with "Unsupported Database"
+- Migrating from Boot 3: `flyway-core` alone used to activate migrations because the auto-configuration lived in `spring-boot-autoconfigure`; Boot 4 moved it to `spring-boot-flyway`, so without `spring-boot-starter-flyway` migrations silently never run

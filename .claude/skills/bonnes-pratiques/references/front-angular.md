@@ -15,6 +15,8 @@ src/app/
 └── api/             client généré depuis le contrat (ne jamais modifier)
 ```
 
+Noms de fichiers et de classes **sans suffixe de rôle** (`call-board.ts`, classe `CallBoard`), sauf `.model.ts` et `.spec.ts`.
+
 Une feature n'importe pas une autre feature. Ce qui est partagé va dans `shared/` ou `core/`.
 
 ## Composants
