@@ -48,7 +48,9 @@ Bloqué par #<n> (le cas échéant).
 - Titre court à l'impératif : `[chat] Demander une prolongation de 30 minutes`.
 - Étiquettes : un module (`identity`, `calls`, `chat`, `moderation`, `admin`, `infra`), un rôle
   (`contrat`, `back`, `front`) et un type (`feature`, `bug`, `chore`).
-- Créer avec `gh issue create`, puis l'ajouter au projet GitHub dans la colonne **Backlog**.
+- Créer avec `gh issue create`, puis l'ajouter au tableau [Éphémère](https://github.com/users/AntoineMosleh/projects/2) :
+  `gh project item-add 2 --owner AntoineMosleh --url <url du ticket>`, et régler son statut sur **Backlog**
+  (`gh project item-edit`, champ « Status »).
 - **Ne jamais** le passer en « Prêt ».
 
 ## 4. Rendre compte

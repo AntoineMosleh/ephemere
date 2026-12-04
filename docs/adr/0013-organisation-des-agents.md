@@ -27,7 +27,7 @@ pour qu'on sache qui a fait quoi dans l'historique public du dépôt.
 `preparer-version`, `rediger-adr`, et le référentiel `bonnes-pratiques` (clean code, SOLID,
 clean architecture pragmatique, design patterns, tests propres), commun aux développeurs et au relecteur.
 
-**Flux d'un ticket** (GitHub Projects) :
+**Flux d'un ticket** (tableau GitHub Projects [Éphémère](https://github.com/users/AntoineMosleh/projects/2), champ « Status ») :
 
 ```
 Backlog ──(validation humaine)──► Prêt ──► En cours ──► En revue ──► Terminé
