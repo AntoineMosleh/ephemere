@@ -47,6 +47,10 @@ class LoggingConfigurationTests {
     @Test
     void should_never_log_http_request_details() {
         assertThat(environment.getProperty("spring.mvc.log-request-details", Boolean.class)).isFalse();
+    }
+
+    @Test
+    void should_keep_spring_web_logs_above_debug() {
         assertThat(loggingSystem.getLoggerConfiguration("org.springframework.web").getEffectiveLevel())
                 .isNotIn(LogLevel.TRACE, LogLevel.DEBUG);
     }

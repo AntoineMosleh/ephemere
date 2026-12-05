@@ -33,7 +33,8 @@ class ActuatorDefenceInDepthTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"info", "env", "beans", "metrics", "loggers", "configprops", "mappings", "heapdump"})
+    @ValueSource(strings = {
+            "info", "env", "beans", "metrics", "loggers", "configprops", "mappings", "heapdump", "threaddump"})
     void should_keep_other_endpoints_unreachable_even_when_exposed_by_mistake(String endpoint) {
         client.get().uri("/actuator/" + endpoint)
                 .exchange()

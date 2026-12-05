@@ -31,7 +31,8 @@ class ActuatorExposureTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"info", "env", "beans", "metrics", "loggers", "configprops", "mappings"})
+    @ValueSource(strings = {
+            "info", "env", "beans", "metrics", "loggers", "configprops", "mappings", "heapdump", "threaddump"})
     void should_not_expose_other_endpoints_over_http(String endpoint) {
         client.get().uri("/actuator/" + endpoint)
                 .exchange()
