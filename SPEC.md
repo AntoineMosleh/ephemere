@@ -172,8 +172,8 @@ Une discussion se termine dans trois cas :
 ## 7. Design
 
 - Interface **en français**, tutoiement, accessibilité **WCAG AA**.
-- Ambiance **« veillée en forêt »** : thème sombre uniquement (vert forêt profond, accent ambre ou
-  braise, texte crème).
+- Ambiance **« veillée »**, palette **Prune** : thème sombre uniquement (fond prune quasi noir, accent corail,
+  champs et bulles lavande, texte crème rosé). Jetons officiels : [docs/design/tokens.md](docs/design/tokens.md).
 - Angular Material avec un thème entièrement personnalisé.
 - **Les maquettes d'abord :** les écrans clés sont maquettés et validés dans `docs/design/` avant
   tout ticket d'interface.
