@@ -18,6 +18,6 @@ class ModularityTests {
     @Test
     void should_detect_the_six_modules_of_adr_0001() {
         assertThat(modules.stream().map(ApplicationModule::getIdentifier).map(Object::toString))
-                .containsExactlyInAnyOrder("identity", "calls", "chat", "moderation", "admin", "shared");
+                .containsExactlyInAnyOrder("identity", "calls", "chat", "moderation", "admin", "shared", "billing");
     }
 }
