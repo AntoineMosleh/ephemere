@@ -76,7 +76,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 |---|---|---|
 | D1 | Angular Material avec un thème entièrement personnalisé. | 0007 |
 | D2 | Les maquettes d'abord, dans `docs/design/`. | — |
-| D3 | Ambiance « veillée en forêt » : vert forêt profond, accent ambre, texte crème. Style « gravure », appels du mur en fragments de papier épinglés (2026-12-04), titres en IM Fell English, texte en Alegreya Sans. Thème sombre uniquement (révisée le 2026-12-03 : le thème clair est abandonné). | — |
+| D3 | Ambiance « veillée », **palette Prune** (décidée le 2026-12-05, Forêt abandonnée) : fond `#170E1C`, accent corail `#F19A83`, champs et bulles de l'autre lavande `#A69BD8`, mes bulles `#69435F`, rose poudré `#C77B91`. Style « gravure », appels en fragments de papier, flamme animée et extinction. Titres IM Fell English, texte Alegreya Sans. Thème sombre uniquement. Jetons : `docs/design/tokens.md`. | — |
 
 ## Qualité et livraison
 

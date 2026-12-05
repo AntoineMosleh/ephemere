@@ -98,7 +98,7 @@ WebSocket/STOMP, Angular 22 (PWA, Angular Material), Docker Compose, Caddy.
 - Schéma de base modifié uniquement par migration Flyway.
 
 ## Front (`frontend/`)
-- Composants standalone, `OnPush`, signals, Angular Material avec le thème « veillée en forêt » (jetons dans `docs/design/`).
+- Composants standalone, `OnPush`, signals, Angular Material avec le thème « veillée », palette Prune (jetons dans `docs/design/tokens.md`).
 - Composants conteneur et présentation séparés ; état dans des stores légers à base de signals ; TypeScript `strict`, aucun `any`.
 - Client d'API généré depuis le contrat. Aucun appel HTTP écrit à la main.
 - Textes en français, tutoiement, accessibilité WCAG AA.
