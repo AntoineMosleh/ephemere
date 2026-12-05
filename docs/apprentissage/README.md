@@ -31,4 +31,9 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | DAST (OWASP ZAP) | Attaque l'application en fonctionnement, comme le ferait un pirate. | PR n° 3 |
 | SCA (Dependabot, Trivy) | Repère les failles connues dans les bibliothèques utilisées. | PR n° 3 |
 | IaC (KICS) | Vérifie la configuration : Dockerfile, Compose, workflows. | PR n° 3 |
+| Spring Modulith | Chaque sous-package direct de `fr.ephemere` est un module ; `verify()` échoue si un module touche l'interne d'un autre. | PR du ticket n° 7 |
+| Wrapper Maven (`mvnw`) | Script versionné qui télécharge la version exacte de Maven : même build partout, sans installation. | PR du ticket n° 7 |
+| Threads virtuels | Threads légers gérés par la JVM (Java 21+), adaptés aux nombreuses connexions qui attendent. | PR du ticket n° 7 |
+| Actuator | Points techniques de Spring Boot (santé, métriques…) ; seul `health` est ouvert, tout le reste est refusé. | PR du ticket n° 7 |
+| Journaux structurés (ECS) | Chaque ligne de journal est un objet JSON au schéma Elastic Common Schema, lisible par les outils. | PR du ticket n° 7 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
