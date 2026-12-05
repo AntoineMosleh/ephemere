@@ -1,7 +1,7 @@
 /**
  * Moderation back office.
  */
-@ApplicationModule(displayName = "Admin")
+@ApplicationModule
 package fr.ephemere.admin;
 
 import org.springframework.modulith.ApplicationModule;

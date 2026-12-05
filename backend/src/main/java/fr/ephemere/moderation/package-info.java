@@ -1,7 +1,7 @@
 /**
  * Local message filter, reports, suspensions and sanctions.
  */
-@ApplicationModule(displayName = "Moderation")
+@ApplicationModule
 package fr.ephemere.moderation;
 
 import org.springframework.modulith.ApplicationModule;
