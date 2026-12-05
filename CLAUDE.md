@@ -116,6 +116,13 @@ Back, depuis `backend/`, avec un JDK 25 (`JAVA_HOME`) ; le wrapper télécharge 
 - Tests seuls : `./mvnw test` ; une classe : `./mvnw test -Dtest=ModularityTests`
 - Lancement local : `./mvnw spring-boot:run`, santé sur `http://localhost:8080/actuator/health`
 
+Front, depuis `frontend/` (Node 24 LTS, voir `.nvmrc`) :
+- `npm ci` : installer les dépendances à partir du fichier de verrouillage.
+- `npm start` : serveur de développement sur `http://localhost:4200`.
+- `npm test` : tests unitaires (Vitest, mode surveillance ; `CI=true` pour un seul passage).
+- `npm run lint` : linter (angular-eslint).
+- `npm run test:build` : build de production puis vérifications du build (PWA, `lang`, titre, absence de script en ligne) et des règles du linter.
+
 Lancement local avec PostgreSQL et Redis via Docker Compose : à compléter (#8).
 
 ## Agents et skills

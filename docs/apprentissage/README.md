@@ -36,4 +36,9 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | Threads virtuels | Threads légers gérés par la JVM (Java 21+), adaptés aux nombreuses connexions qui attendent. | PR n° 17 |
 | Actuator | Points techniques de Spring Boot (santé, métriques…) ; seul `health` est ouvert, tout le reste est refusé. | PR n° 17 |
 | Journaux structurés (ECS) | Chaque ligne de journal est un objet JSON au schéma Elastic Common Schema, lisible par les outils. | PR n° 17 |
+| Manifeste et service worker | Le manifeste décrit l'appli installable (nom, icônes, couleurs) ; le service worker, script d'arrière-plan, met ses fichiers en cache. | PR du ticket n° 9 (2026-12-05) |
+| Zoneless et `OnPush` | Angular 22 se passe de zone.js et ne revérifie un composant que si ses entrées ou ses signals changent : c'est le défaut. | PR du ticket n° 9 |
+| Vitest | Lanceur de tests unitaires par défaut d'Angular 22, avec jsdom pour simuler le navigateur. | PR du ticket n° 9 |
+| angular-eslint | ESLint et ses règles Angular (code et templates) ; `no-explicit-any` interdit `any`. | PR du ticket n° 9 |
+| `node --test`, `.nvmrc`, `engines` | Lanceur de tests intégré à Node ; fichier qui fixe la version de Node ; champ de `package.json` qui déclare les versions compatibles. | PR du ticket n° 9 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
