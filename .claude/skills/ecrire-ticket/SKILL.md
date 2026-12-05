@@ -46,6 +46,8 @@ Bloqué par #<n> (le cas échéant).
 
 ## 3. Créer
 - Titre court à l'impératif : `[chat] Demander une prolongation de 30 minutes`.
+- Jalon : le lot du ticket, `--milestone "Lot 1 — Fondations"`, `"Lot 2 — Cœur de la veillée"` ou
+  `"Lot 3 — Sûreté et ouverture"`. On n'écrit que les tickets du lot en cours, sauf demande de l'humain.
 - Étiquettes : un module (`identity`, `calls`, `chat`, `moderation`, `admin`, `infra`), un rôle
   (`contrat`, `back`, `front`) et un type (`feature`, `bug`, `chore`).
 - Créer avec `gh issue create`, puis l'ajouter au tableau [Éphémère](https://github.com/users/AntoineMosleh/projects/2) :
