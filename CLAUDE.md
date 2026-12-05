@@ -111,7 +111,14 @@ WebSocket/STOMP, Angular 22 (PWA, Angular Material), Docker Compose, Caddy.
 - PR liée au ticket (`Closes #n`), avec un résumé, les tests ajoutés et les points d'attention.
 
 ## Commandes
-À compléter au premier ticket de squelette (build, tests, lancement local via Docker Compose).
+Back et lancement local via Docker Compose : à compléter aux tickets de squelette correspondants.
+
+Front, depuis `frontend/` (Node 24 LTS, voir `.nvmrc`) :
+- `npm ci` : installer les dépendances à partir du fichier de verrouillage.
+- `npm start` : serveur de développement sur `http://localhost:4200`.
+- `npm test` : tests unitaires (Vitest, mode surveillance ; `CI=true` pour un seul passage).
+- `npm run lint` : linter (angular-eslint).
+- `npm run test:build` : build de production puis vérifications du build (PWA, `lang`, titre, absence de script en ligne) et des règles du linter.
 
 ## Agents et skills
 Personas dans `.claude/agents/`, procédures dans `.claude/skills/`. Voir l'ADR 0013.
