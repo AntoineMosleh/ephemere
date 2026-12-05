@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: ephemere
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    # Request details may contain user data: never log them (CLAUDE.md rule 1).
+    log-request-details: false
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+management:
+  endpoints:
+    # Deny every endpoint by default, so that a widened exposure cannot leak anything.
+    access:
+      default: none
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      access: read-only
+      show-details: never

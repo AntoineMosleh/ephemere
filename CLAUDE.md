@@ -111,7 +111,10 @@ WebSocket/STOMP, Angular 22 (PWA, Angular Material), Docker Compose, Caddy.
 - PR liée au ticket (`Closes #n`), avec un résumé, les tests ajoutés et les points d'attention.
 
 ## Commandes
-Back et lancement local via Docker Compose : à compléter aux tickets de squelette correspondants.
+Back, depuis `backend/`, avec un JDK 25 (`JAVA_HOME`) ; le wrapper télécharge Maven 3.9.16 :
+- Build et tests (dont le test Spring Modulith) : `./mvnw verify`
+- Tests seuls : `./mvnw test` ; une classe : `./mvnw test -Dtest=ModularityTests`
+- Lancement local : `./mvnw spring-boot:run`, santé sur `http://localhost:8080/actuator/health`
 
 Front, depuis `frontend/` (Node 24 LTS, voir `.nvmrc`) :
 - `npm ci` : installer les dépendances à partir du fichier de verrouillage.
@@ -119,6 +122,8 @@ Front, depuis `frontend/` (Node 24 LTS, voir `.nvmrc`) :
 - `npm test` : tests unitaires (Vitest, mode surveillance ; `CI=true` pour un seul passage).
 - `npm run lint` : linter (angular-eslint).
 - `npm run test:build` : build de production puis vérifications du build (PWA, `lang`, titre, absence de script en ligne) et des règles du linter.
+
+Lancement local avec PostgreSQL et Redis via Docker Compose : à compléter (#8).
 
 ## Agents et skills
 Personas dans `.claude/agents/`, procédures dans `.claude/skills/`. Voir l'ADR 0013.

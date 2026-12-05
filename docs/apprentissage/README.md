@@ -31,6 +31,11 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | DAST (OWASP ZAP) | Attaque l'application en fonctionnement, comme le ferait un pirate. | PR n° 3 |
 | SCA (Dependabot, Trivy) | Repère les failles connues dans les bibliothèques utilisées. | PR n° 3 |
 | IaC (KICS) | Vérifie la configuration : Dockerfile, Compose, workflows. | PR n° 3 |
+| Spring Modulith | Chaque sous-package direct de `fr.ephemere` est un module ; `verify()` échoue si un module touche l'interne d'un autre. | PR n° 17 |
+| Wrapper Maven (`mvnw`) | Script versionné qui télécharge la version exacte de Maven, vérifiée par son empreinte SHA-256 : même build partout, sans installation. | PR n° 17 |
+| Threads virtuels | Threads légers gérés par la JVM (Java 21+), adaptés aux nombreuses connexions qui attendent. | PR n° 17 |
+| Actuator | Points techniques de Spring Boot (santé, métriques…) ; seul `health` est ouvert, tout le reste est refusé. | PR n° 17 |
+| Journaux structurés (ECS) | Chaque ligne de journal est un objet JSON au schéma Elastic Common Schema, lisible par les outils. | PR n° 17 |
 | Manifeste et service worker | Le manifeste décrit l'appli installable (nom, icônes, couleurs) ; le service worker, script d'arrière-plan, met ses fichiers en cache. | PR du ticket n° 9 (2026-12-05) |
 | Zoneless et `OnPush` | Angular 22 se passe de zone.js et ne revérifie un composant que si ses entrées ou ses signals changent : c'est le défaut. | PR du ticket n° 9 |
 | Vitest | Lanceur de tests unitaires par défaut d'Angular 22, avec jsdom pour simuler le navigateur. | PR du ticket n° 9 |
