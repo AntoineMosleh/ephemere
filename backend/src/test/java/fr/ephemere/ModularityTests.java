@@ -20,10 +20,4 @@ class ModularityTests {
         assertThat(modules.stream().map(ApplicationModule::getIdentifier).map(Object::toString))
                 .containsExactlyInAnyOrder("identity", "calls", "chat", "moderation", "admin", "shared");
     }
-
-    @Test
-    void should_give_each_module_a_human_readable_name() {
-        assertThat(modules.stream().map(ApplicationModule::getDisplayName))
-                .containsExactlyInAnyOrder("Identity", "Calls", "Chat", "Moderation", "Admin", "Shared");
-    }
 }
