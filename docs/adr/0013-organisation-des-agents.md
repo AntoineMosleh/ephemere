@@ -12,13 +12,19 @@ travailler en parallèle sur des branches différentes.
 ## Décision
 **Rôles** (personas dans `.claude/agents/`) :
 
-| Agent | Nom | Rôle | Lancement |
-|---|---|---|---|
-| `po` | 🧭 **Orée** | Écrit les tickets GitHub dans le Backlog | Session manuelle |
-| `dev-back` | 🌳 **Racine** | Développe les tickets back, **propriétaire du contrat d'API** | Session manuelle, worktree dédié |
-| `dev-front` | 🍃 **Canopée** | Développe les tickets front | Session manuelle, worktree dédié |
-| `relecteur` | 🦉 **Hulotte** | Relit chaque PR, avec un contexte vierge | **Automatique** (GitHub Actions), ou manuel en local |
-| `deployeur` | 🔥 **Braise** | Prépare la version et lance le déploiement | Session manuelle |
+| Agent | Nom | Rôle | Lancement | Modèle |
+|---|---|---|---|---|
+| `po` | 🧭 **Orée** | Écrit les tickets GitHub dans le Backlog | Session manuelle | Haiku 5.5 |
+| `dev-back` | 🌳 **Racine** | Développe les tickets back, **propriétaire du contrat d'API** | Session manuelle, worktree dédié | Opus 5.5 |
+| `dev-front` | 🍃 **Canopée** | Développe les tickets front | Session manuelle, worktree dédié | Opus 5.5 |
+| `relecteur` | 🦉 **Hulotte** | Relit chaque PR, avec un contexte vierge | **Automatique** (GitHub Actions), ou manuel en local | Opus 5.5 |
+| `deployeur` | 🔥 **Braise** | Prépare la version et lance le déploiement | Session manuelle | Haiku 5.5 |
+
+**Modèles** (décidé le 2026-12-05) : Opus 5.5 pour le code et la relecture, qui portent la qualité et la sécurité ;
+Haiku 5.5 pour les tickets et la livraison, relus ou approuvés par l'humain. Le modèle est déclaré dans l'en-tête
+de chaque persona (`model: opus` ou `model: haiku`). Il s'applique quand l'agent est lancé **comme sous-agent** ;
+dans une session ouverte à la main, choisir le même modèle dans l'application. Pour Hulotte dans GitHub Actions,
+le workflow fixe le modèle avec l'option `--model claude-opus-5-5`.
 
 Chaque agent signe ses tickets, PR, revues et comptes rendus (par exemple `— 🦉 Hulotte (relecteur)`),
 pour qu'on sache qui a fait quoi dans l'historique public du dépôt.
