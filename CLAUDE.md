@@ -121,7 +121,7 @@ Front, depuis `frontend/` (Node 24 LTS, voir `.nvmrc`) :
 - `npm start` : serveur de développement sur `http://localhost:4200`.
 - `npm test` : tests unitaires (Vitest, mode surveillance ; `CI=true` pour un seul passage).
 - `npm run lint` : linter (angular-eslint).
-- `npm run test:build` : build de production puis vérifications du build (PWA, `lang`, titre, absence de script en ligne) et des règles du linter.
+- `npm run test:build` : build de production puis vérifications du build (PWA, `lang`, titre, absence de script en ligne, thème « veillée » comparé à `docs/design/tokens.md`) et des règles du linter.
 
 Lancement local avec PostgreSQL et Redis via Docker Compose : à compléter (#8).
 

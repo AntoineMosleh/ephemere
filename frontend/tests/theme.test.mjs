@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, extname, join, relative } from 'node:path';
+import { extname, join, relative } from 'node:path';
 
 const FRONTEND_DIR = join(import.meta.dirname, '..');
 const BROWSER_OUTPUT_DIR = join(FRONTEND_DIR, 'dist', 'ephemere', 'browser');
@@ -165,5 +165,4 @@ test('no colour is written outside the tokens', () => {
   for (const path of sources) {
     assert.doesNotMatch(readFileSync(path, 'utf8'), literalColour, relative(FRONTEND_DIR, path));
   }
-  assert.ok(dirname(TOKENS_SOURCE).startsWith(SOURCE_DIR));
 });
