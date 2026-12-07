@@ -84,12 +84,14 @@ test('the primary button is coral with dark text', () => {
   assert.ok(declares(css, '--mat-button-filled-label-text-color', 'var(--on-accent)'));
 });
 
-test('form fields are lavender with a strong outline', () => {
+test('form fields are lavender with a strong outline, through the official API only', () => {
   const css = builtStylesheet();
 
-  assert.ok(declares(css, '--mat-form-field-outlined-outline-color', 'var(--border-strong)'));
-  assert.match(css, /\.mdc-text-field--outlined[^{]*\{[^}]*background(-color)?:\s*var\(--field-bg\)/);
-  assert.ok(declares(css, '--mat-form-field-outlined-input-text-color', 'var(--field-text)'));
+  assert.ok(declares(css, '--mat-form-field-filled-container-color', 'var(--field-bg)'));
+  assert.ok(declares(css, '--mat-form-field-filled-active-indicator-color', 'var(--border-strong)'));
+  assert.ok(declares(css, '--mat-form-field-filled-input-text-color', 'var(--field-text)'));
+  assert.ok(declares(css, '--mat-form-field-filled-label-text-color', 'var(--field-muted)'));
+  assert.doesNotMatch(css, /\.mdc-text-field--outlined[^{]*\{[^}]*var\(--field-bg\)/, 'no internal selector');
 });
 
 test('the page uses the night background and the cream text', () => {
