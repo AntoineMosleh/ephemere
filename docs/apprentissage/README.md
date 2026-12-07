@@ -41,4 +41,8 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | Vitest | Lanceur de tests unitaires par défaut d'Angular 22, avec jsdom pour simuler le navigateur. | PR du ticket n° 9 |
 | angular-eslint | ESLint et ses règles Angular (code et templates) ; `no-explicit-any` interdit `any`. | PR du ticket n° 9 |
 | `node --test`, `.nvmrc`, `engines` | Lanceur de tests intégré à Node ; fichier qui fixe la version de Node ; champ de `package.json` qui déclare les versions compatibles. | PR du ticket n° 9 |
+| Jetons système de Material 3 | Material lit des variables CSS (`--mat-sys-primary`, `--mat-sys-surface`…) ; on les fait pointer vers nos jetons (`var(--accent)`) avec `mat.theme` et ses `overrides`. | PR du ticket n° 10 (2026-12-07) |
+| CSS critique en ligne | Optimisation du build qui place le CSS du premier affichage dans le HTML avec un petit script : désactivée ici, car incompatible avec la CSP stricte. | PR du ticket n° 10 |
+| `prefers-reduced-motion` | Préférence du système de la personne pour réduire les animations ; une requête média CSS coupe alors transitions et animations. | PR du ticket n° 10 |
+| Contraste WCAG | Rapport de luminance entre deux couleurs : au moins 4,5:1 pour le texte, 3:1 pour un contour ou un indicateur de focus. | PR du ticket n° 10 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
