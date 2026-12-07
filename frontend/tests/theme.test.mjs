@@ -122,7 +122,7 @@ test('both fonts are served by the application itself, never by a third party', 
   for (const family of ['IM Fell English', 'Alegreya Sans']) {
     const faces = fontFaces.filter((face) => face.includes(family));
     assert.ok(faces.length > 0, `${family} has a @font-face`);
-    for (const url of faces.flatMap((face) => [...face.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]))) {
+    for (const url of faces.flatMap((face) => [...face.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map((m) => m[1]))) {
       assert.doesNotMatch(url, /^(https?:)?\/\//, `${family} is not loaded from another host`);
       assert.ok(existsSync(join(BROWSER_OUTPUT_DIR, url.replace(/^\.?\//, ''))), `${url} is built`);
     }
