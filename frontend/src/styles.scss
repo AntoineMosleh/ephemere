@@ -54,15 +54,16 @@ html {
 
   @include mat.form-field-overrides(
     (
-      outlined-outline-color: var(--border-strong),
-      outlined-hover-outline-color: var(--border-strong),
-      outlined-focus-outline-color: var(--accent),
-      outlined-input-text-color: var(--field-text),
-      outlined-input-text-placeholder-color: var(--field-muted),
-      outlined-caret-color: var(--field-text),
-      outlined-label-text-color: var(--field-muted),
-      outlined-hover-label-text-color: var(--field-text),
-      outlined-focus-label-text-color: var(--field-text),
+      filled-container-color: var(--field-bg),
+      filled-active-indicator-color: var(--border-strong),
+      filled-hover-active-indicator-color: var(--border-strong),
+      filled-focus-active-indicator-color: var(--field-text),
+      filled-input-text-color: var(--field-text),
+      filled-input-text-placeholder-color: var(--field-muted),
+      filled-caret-color: var(--field-text),
+      filled-label-text-color: var(--field-muted),
+      filled-hover-label-text-color: var(--field-text),
+      filled-focus-label-text-color: var(--field-text),
     )
   );
 
@@ -92,14 +93,6 @@ h6 {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
-}
-
-// Material offers no lavender outlined field: its outlined appearance has no container
-// colour token. This targets Material's internal DOM, which the docs discourage
-// (human decision on ticket 10): check it after each Material upgrade.
-.mat-mdc-text-field-wrapper.mdc-text-field--outlined {
-  background-color: var(--field-bg);
-  border-radius: var(--mat-form-field-outlined-container-shape, 4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
