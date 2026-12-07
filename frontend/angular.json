@@ -31,7 +31,13 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "@fontsource/im-fell-english/latin-400.css",
+              "@fontsource/alegreya-sans/latin-400.css",
+              "@fontsource/alegreya-sans/latin-500.css",
+              "@fontsource/alegreya-sans/latin-700.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {

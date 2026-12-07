@@ -1,0 +1,25 @@
+// Palette Prune: the only place where colours are written.
+// Source of truth: docs/design/tokens.md (decision D3). Names and values must stay identical.
+:root {
+  --bg: #170E1C;
+  --surface: #3D2948;
+  --surface-2: #4A3355;
+  --border: #5E4266;
+  --border-strong: #A383A8;
+  --text: #F8EEEA;
+  --text-muted: #DAC7D2;
+  --accent: #F19A83;
+  --accent-hover: #F6B4A2;
+  --on-accent: #2B1521;
+  --accent-shadow: #B0605A;
+  --rose: #C77B91;
+  --field-bg: #A69BD8;
+  --field-text: #170E1C;
+  --field-muted: #3D2948;
+  --bubble-them: #A69BD8;
+  --bubble-me: #69435F;
+  --danger: #FFB877;
+  --danger-bg: #4B2B33;
+  --help: #F4C4D1;
+  --help-bg: #4A2A45;
+}
