@@ -52,4 +52,9 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | CSS critique en ligne | Optimisation du build qui place le CSS du premier affichage dans le HTML avec un petit script : désactivée ici, car incompatible avec la CSP stricte. | PR du ticket n° 10 |
 | `prefers-reduced-motion` | Préférence du système de la personne pour réduire les animations ; une requête média CSS coupe alors transitions et animations. | PR du ticket n° 10 |
 | Contraste WCAG | Rapport de luminance entre deux couleurs : au moins 4,5:1 pour le texte, 3:1 pour un contour ou un indicateur de focus. | PR du ticket n° 10 |
+| Options par défaut d'un composant Material | Un jeton d'injection (`MAT_FORM_FIELD_DEFAULT_OPTIONS`) fourni dans `app.config.ts` change le réglage par défaut de tous les champs, par exemple `subscriptSizing: 'dynamic'`. | PR du ticket n° 10 |
+| `pull_request` et `pull_request_target` | `pull_request` exécute le workflow de la PR sans secrets si elle vient d'un fork ; `pull_request_target` lui donne les secrets du dépôt : dangereux sur du code externe. | PR n° 25 (2026-12-08) |
+| Permissions du `GITHUB_TOKEN` | Jeton créé par GitHub pour chaque exécution, limité aux droits déclarés dans `permissions:` et expiré à la fin du job. | PR n° 25 |
+| Job sauté et contrôle obligatoire | Un job dont le `if:` est faux compte comme « réussi » : pour un contrôle obligatoire, on fait échouer plutôt que sauter. | PR n° 25 |
+| claude-code-action, sortie structurée | Action qui lance Claude Code dans la CI ; `--json-schema` lui fait rendre un JSON (le verdict) que les étapes suivantes lisent. | PR n° 25 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
