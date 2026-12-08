@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(UnexpectedErrorTests.FailingController.class)
+@Import({TestcontainersConfiguration.class, UnexpectedErrorTests.FailingController.class})
 class UnexpectedErrorTests {
 
     private static final String INTERNAL_DETAIL = "internal detail that must never reach the client";
