@@ -71,4 +71,12 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Signal | Valeur qui prévient Angular quand elle change, pour ne redessiner que ce qui en dépend. | [Fiche Angular](angular-pour-dev-java.md) |
 | SCSS, mixin, variable CSS | CSS enrichi traduit au build ; `@include` appelle un mixin qui produit du CSS ; `$x` disparaît au build, `--x` vit dans le navigateur. | [Fiche Angular](angular-pour-dev-java.md) |
 | CSP | En-tête HTTP qui n'autorise que les scripts venant de fichiers du site : un script injecté (XSS) est refusé. | [Fiche Angular](angular-pour-dev-java.md) |
+| OpenAPI | Format YAML qui décrit une API REST (chemins, paramètres, réponses, schémas JSON). `contracts/openapi.yaml` fait foi : le code Java et TypeScript en est généré. | PR du ticket n° 11 (2026-12-08) |
+| AsyncAPI | Équivalent d'OpenAPI pour les échanges par messages (ici STOMP sur WebSocket) : serveurs, canaux, messages. | PR du ticket n° 11 |
+| STOMP et ses destinations | Protocole de messagerie texte au-dessus de WebSocket. Le client envoie vers `/app/…`, s'abonne à `/topic/…` (diffusion) ou `/user/queue/…` (privé). | PR du ticket n° 11 |
+| Spectral | Linter de contrats OpenAPI et AsyncAPI : règles de validité et de style, contrôle `contract-lint` en CI. | PR du ticket n° 11 |
+| OpenAPI Generator | Plugin Maven qui génère, à chaque build, l'interface Java (`SystemApi`) et les DTO depuis le contrat ; le contrôleur écrit à la main l'implémente. | PR du ticket n° 11 |
+| Problem Details (RFC 9457) | Format JSON standard des erreurs HTTP (`type`, `title`, `status`, `detail`, `instance`), servi en `application/problem+json`, activé par `spring.mvc.problemdetails.enabled`. | PR du ticket n° 11 |
+| Validation par le contrat | Le test vérifie la vraie réponse HTTP contre `openapi.yaml` (`openapi-request-validator-mockmvc`) : un écart entre code et contrat fait échouer le build. | PR du ticket n° 11 |
+| Fichier de verrouillage npm | `package-lock.json` fige toutes les dépendances, même indirectes, avec leur empreinte ; `npm ci` installe exactement celles-là. | PR du ticket n° 11 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |

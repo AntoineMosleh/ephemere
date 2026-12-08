@@ -1,0 +1,37 @@
+asyncapi: 3.0.0
+info:
+  title: Éphémère temps réel
+  version: 0.1.0
+  description: |
+    Contrat du temps réel d'Éphémère (ADR 0002, 0005) : STOMP sur WebSocket sécurisé (`wss`).
+    Squelette sans canal métier : les canaux arrivent avec les tickets du Lot 2.
+
+    ## Conventions de nommage des destinations STOMP
+    - **Envoi du client vers le serveur :** `/app/{module}.{action}`, par exemple `/app/chat.send-message`.
+    - **Réception privée** (une seule personne) : `/user/queue/{module}.{event}`, par exemple `/user/queue/chat.message-received`.
+    - **Diffusion à tous les connectés :** `/topic/{module}.{event}`, par exemple `/topic/calls.board-updated`.
+    - `{module}` est un module du back (`calls`, `chat`, `moderation`…) ; actions et événements en kebab-case.
+    - Un participant ne peut s'abonner qu'aux destinations de sa discussion : vérifié côté serveur.
+    - Authentification au handshake par le cookie de session (ADR 0004) ; aucun contenu de message n'est journalisé.
+  contact:
+    name: Tickets du projet
+    url: https://github.com/AntoineMosleh/ephemere/issues
+  license:
+    name: Code source public
+    url: https://github.com/AntoineMosleh/ephemere
+  tags:
+    - name: stomp
+      description: Messages STOMP sur WebSocket.
+defaultContentType: application/json
+servers:
+  production:
+    host: '{host}'
+    pathname: /ws
+    protocol: wss
+    description: Point de connexion WebSocket, sur lequel le client parle STOMP. Même origine que l'application.
+    variables:
+      host:
+        description: Domaine de l'application.
+        default: localhost:8080
+channels: {}
+operations: {}
