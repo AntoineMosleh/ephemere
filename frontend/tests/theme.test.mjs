@@ -13,6 +13,34 @@ const TOKENS_SOURCE = join(SOURCE_DIR, 'styles', 'tokens.scss');
 // The meta theme-color must be a literal colour: the browser reads it before any CSS.
 const LITERAL_COLOUR_ALLOWED = [TOKENS_SOURCE, join(SOURCE_DIR, 'index.html')];
 const WCAG_NON_TEXT_CONTRAST = 3;
+const WCAG_TEXT_CONTRAST = 4.5;
+// Every colour Material paints inside a filled field, i.e. on --field-bg.
+const TEXT_ON_FIELD = [
+  '--mat-form-field-filled-label-text-color',
+  '--mat-form-field-filled-hover-label-text-color',
+  '--mat-form-field-filled-focus-label-text-color',
+  '--mat-form-field-filled-input-text-color',
+  '--mat-form-field-filled-input-text-placeholder-color',
+  '--mat-form-field-filled-error-label-text-color',
+  '--mat-form-field-filled-error-hover-label-text-color',
+  '--mat-form-field-filled-error-focus-label-text-color',
+];
+const NON_TEXT_ON_FIELD = [
+  '--mat-form-field-filled-caret-color',
+  '--mat-form-field-filled-error-caret-color',
+  '--mat-form-field-filled-focus-active-indicator-color',
+  '--mat-form-field-filled-error-active-indicator-color',
+  '--mat-form-field-filled-error-hover-active-indicator-color',
+  '--mat-form-field-filled-error-focus-active-indicator-color',
+  '--mat-form-field-leading-icon-color',
+  '--mat-form-field-trailing-icon-color',
+  '--mat-form-field-error-trailing-icon-color',
+  '--mat-form-field-error-hover-trailing-icon-color',
+  '--mat-form-field-error-focus-trailing-icon-color',
+  '--mat-select-enabled-arrow-color',
+  '--mat-select-focused-arrow-color',
+  '--mat-select-invalid-arrow-color',
+];
 
 function documentedColourTokens() {
   const doc = readFileSync(TOKENS_DOC, 'utf8');
@@ -84,7 +112,33 @@ test('the primary button is coral with dark text', () => {
   assert.ok(declares(css, '--mat-button-filled-label-text-color', 'var(--on-accent)'));
 });
 
-test('form fields are lavender with a strong outline, through the official API only', () => {
+function tokenOf(css, property) {
+  return css.match(new RegExp(`${property}:\\s*var\\((--[a-z0-9-]+)\\)`))?.[1];
+}
+
+function assertContrastOn(css, properties, background, minimum) {
+  const tokens = documentedColourTokens();
+  for (const property of properties) {
+    const token = tokenOf(css, property);
+    assert.ok(token, `${property} is set from a token`);
+    const ratio = contrastRatio(tokens.get(token), tokens.get(background));
+    assert.ok(ratio >= minimum, `${property} (${token}) contrasts ${ratio.toFixed(2)}:1 on ${background}`);
+  }
+}
+
+test('text inside a field, error states included, contrasts at least 4.5:1 with the lavender', () => {
+  assertContrastOn(builtStylesheet(), TEXT_ON_FIELD, '--field-bg', WCAG_TEXT_CONTRAST);
+});
+
+test('carets, indicator lines, icons and arrows inside a field contrast at least 3:1 with the lavender', () => {
+  assertContrastOn(builtStylesheet(), NON_TEXT_ON_FIELD, '--field-bg', WCAG_NON_TEXT_CONTRAST);
+});
+
+test('the error message under a field contrasts at least 4.5:1 with the night background', () => {
+  assertContrastOn(builtStylesheet(), ['--mat-form-field-error-text-color'], '--bg', WCAG_TEXT_CONTRAST);
+});
+
+test('form fields are lavender with a strong indicator line, through the official API only', () => {
   const css = builtStylesheet();
 
   assert.ok(declares(css, '--mat-form-field-filled-container-color', 'var(--field-bg)'));
