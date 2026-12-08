@@ -16,8 +16,11 @@ const WCAG_NON_TEXT_CONTRAST = 3;
 const WCAG_TEXT_CONTRAST = 4.5;
 // Every colour Material paints inside a filled field, i.e. on --field-bg, compared with
 // form-field/_m3-form-field.scss and select/_m3-select.scss (disabled states are exempt in WCAG).
-// The resting and hover indicator line is left out: the field is found by its lavender on --bg
-// (WCAG 1.4.11), and that line borders --bg at 5.7:1.
+// Left out: the resting and hover indicator line (the field is found by its lavender on --bg,
+// WCAG 1.4.11, and that line borders --bg at 5.7:1), the state layer, native select options and
+// the mat-select panel (drawn on --surface, not on the lavender).
+// The focus line touches both the lavender and --bg, so no single colour reaches 3:1 on both:
+// a focused field gets a ring on --bg instead (see the focus test).
 const TEXT_ON_FIELD = [
   '--mat-form-field-filled-label-text-color',
   '--mat-form-field-filled-hover-label-text-color',
@@ -209,6 +212,7 @@ test('the keyboard focus indicator contrasts at least 3:1 with the background', 
   const focusTokens = [
     css.match(/:focus-visible\{[^}]*outline:[^;}]*var\((--[a-z0-9-]+)\)/)?.[1],
     css.match(/--mat-focus-indicator-border-color:\s*var\((--[a-z0-9-]+)\)/)?.[1],
+    css.match(/mat-form-field:focus-within\{[^}]*outline:[^;}]*var\((--[a-z0-9-]+)\)/)?.[1],
   ];
 
   for (const token of focusTokens) {
