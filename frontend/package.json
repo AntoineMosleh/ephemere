@@ -8,7 +8,12 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
-    "test:build": "ng build && node --test \"tests/*.test.mjs\""
+    "test:build": "npm run build && node --test \"tests/*.test.mjs\"",
+    "generate:api": "ng-openapi-gen",
+    "prestart": "npm run generate:api",
+    "prebuild": "npm run generate:api",
+    "pretest": "npm run generate:api",
+    "prewatch": "npm run generate:api"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -35,6 +40,7 @@
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
     "jsdom": "^31.0.0",
+    "ng-openapi-gen": "1.1.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.74.0",
