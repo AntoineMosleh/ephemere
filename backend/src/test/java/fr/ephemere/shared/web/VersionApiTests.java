@@ -43,7 +43,8 @@ class VersionApiTests {
         mockMvc.perform(post("/api/version"))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.type").value("about:blank"))
+                // RFC 9457: an absent type means "about:blank", the contract's default; Spring omits it.
+                .andExpect(jsonPath("$.type").doesNotExist())
                 .andExpect(jsonPath("$.status").value(405))
                 .andExpect(jsonPath("$.title").exists())
                 .andExpect(jsonPath("$.trace").doesNotExist())
