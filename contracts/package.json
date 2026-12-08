@@ -1,0 +1,11 @@
+{
+  "name": "ephemere-contracts",
+  "private": true,
+  "description": "Lint of the API contracts (ADR 0005).",
+  "scripts": {
+    "lint": "spectral lint openapi.yaml asyncapi.yaml --ruleset .spectral.yaml --fail-severity warn"
+  },
+  "devDependencies": {
+    "@stoplight/spectral-cli": "6.17.1"
+  }
+}

@@ -1,0 +1,13 @@
+# Style rules for the API contracts (ADR 0005), checked by the `contract-lint` CI job.
+extends:
+  - spectral:oas
+  - spectral:asyncapi
+rules:
+  # Every operation is generated into a Java method and a TypeScript function: it must have a stable name.
+  operation-operationId: error
+  operation-description: error
+  operation-tags: error
+  # AsyncAPI 3.0.0 is a deliberate choice: Spectral 6.17.1 validates the 3.0 schema, not 3.1.
+  asyncapi-latest-version: off
+  # No email address in a public repository: the contact is the issue tracker only.
+  asyncapi-info-contact-properties: off

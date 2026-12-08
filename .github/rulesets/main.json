@@ -33,6 +33,7 @@
         "required_status_checks": [
           { "context": "Revue Hulotte", "integration_id": 15368 },
           { "context": "back-verify", "integration_id": 15368 },
+          { "context": "contract-lint", "integration_id": 15368 },
           { "context": "front-lint", "integration_id": 15368 },
           { "context": "front-test", "integration_id": 15368 },
           { "context": "front-build", "integration_id": 15368 }
