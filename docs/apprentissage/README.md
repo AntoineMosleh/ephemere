@@ -61,4 +61,12 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | Source d'un contrôle requis | Exiger qu'un contrôle vienne d'une application précise (GitHub Actions) empêche de le simuler en publiant un statut par l'API. | PR du ticket n° 6 |
 | Push protection | Blocage à l'envoi : GitHub refuse un `git push` qui contient un secret au format reconnu. | PR du ticket n° 6 |
 | Fusion par squash | Les commits d'une PR sont réunis en un seul commit sur `main` : historique linéaire, une PR = un commit. | PR du ticket n° 6 |
+| OpenAPI | Format YAML qui décrit une API REST (chemins, paramètres, réponses, schémas JSON). `contracts/openapi.yaml` fait foi : le code Java et TypeScript en est généré. | PR du ticket n° 11 (2026-12-08) |
+| AsyncAPI | Équivalent d'OpenAPI pour les échanges par messages (ici STOMP sur WebSocket) : serveurs, canaux, messages. | PR du ticket n° 11 |
+| STOMP et ses destinations | Protocole de messagerie texte au-dessus de WebSocket. Le client envoie vers `/app/…`, s'abonne à `/topic/…` (diffusion) ou `/user/queue/…` (privé). | PR du ticket n° 11 |
+| Spectral | Linter de contrats OpenAPI et AsyncAPI : règles de validité et de style, contrôle `contract-lint` en CI. | PR du ticket n° 11 |
+| OpenAPI Generator | Plugin Maven qui génère, à chaque build, l'interface Java (`SystemApi`) et les DTO depuis le contrat ; le contrôleur écrit à la main l'implémente. | PR du ticket n° 11 |
+| Problem Details (RFC 9457) | Format JSON standard des erreurs HTTP (`type`, `title`, `status`, `detail`, `instance`), servi en `application/problem+json`, activé par `spring.mvc.problemdetails.enabled`. | PR du ticket n° 11 |
+| Validation par le contrat | Le test vérifie la vraie réponse HTTP contre `openapi.yaml` (`openapi-request-validator-mockmvc`) : un écart entre code et contrat fait échouer le build. | PR du ticket n° 11 |
+| Fichier de verrouillage npm | `package-lock.json` fige toutes les dépendances, même indirectes, avec leur empreinte ; `npm ci` installe exactement celles-là. | PR du ticket n° 11 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
