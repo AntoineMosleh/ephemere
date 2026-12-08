@@ -48,4 +48,8 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | Cache de la CI | Dépendances Maven et npm gardées entre deux exécutions, avec une clé calculée sur `pom.xml` et `package-lock.json`. | PR n° 21 |
 | Action épinglée par empreinte | `uses: action@<empreinte de commit>` plutôt que `@v7` : un tag peut être déplacé vers du code malveillant, une empreinte non. | PR n° 21 |
 | Contrôle obligatoire | Contrôle de CI que les règles de protection de `main` exigent au vert avant toute fusion (#6). | PR n° 21 |
+| `pull_request` et `pull_request_target` | `pull_request` exécute le workflow de la PR sans secrets si elle vient d'un fork ; `pull_request_target` lui donne les secrets du dépôt : dangereux sur du code externe. | PR du ticket n° 5 (2026-12-08) |
+| Permissions du `GITHUB_TOKEN` | Jeton créé par GitHub pour chaque exécution, limité aux droits déclarés dans `permissions:` et expiré à la fin du job. | PR du ticket n° 5 |
+| Job sauté et contrôle obligatoire | Un job dont le `if:` est faux compte comme « réussi » : pour un contrôle obligatoire, on fait échouer plutôt que sauter. | PR du ticket n° 5 |
+| claude-code-action, sortie structurée | Action qui lance Claude Code dans la CI ; `--json-schema` lui fait rendre un JSON (le verdict) que les étapes suivantes lisent. | PR du ticket n° 5 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
