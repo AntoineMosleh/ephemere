@@ -43,10 +43,13 @@ class VersionApiTests {
         mockMvc.perform(post("/api/version"))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("about:blank"))
                 .andExpect(jsonPath("$.status").value(405))
                 .andExpect(jsonPath("$.title").exists())
                 .andExpect(jsonPath("$.trace").doesNotExist())
                 .andExpect(jsonPath("$.exception").doesNotExist())
-                .andExpect(jsonPath("$.message").doesNotExist());
+                .andExpect(jsonPath("$.message").doesNotExist())
+                .andExpect(jsonPath("$.path").doesNotExist())
+                .andExpect(jsonPath("$.timestamp").doesNotExist());
     }
 }
