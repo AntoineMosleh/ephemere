@@ -57,4 +57,8 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | Permissions du `GITHUB_TOKEN` | Jeton créé par GitHub pour chaque exécution, limité aux droits déclarés dans `permissions:` et expiré à la fin du job. | PR n° 25 |
 | Job sauté et contrôle obligatoire | Un job dont le `if:` est faux compte comme « réussi » : pour un contrôle obligatoire, on fait échouer plutôt que sauter. | PR n° 25 |
 | claude-code-action, sortie structurée | Action qui lance Claude Code dans la CI ; `--json-schema` lui fait rendre un JSON (le verdict) que les étapes suivantes lisent. | PR n° 25 |
+| Ruleset GitHub | Ensemble de règles sur des branches (PR obligatoire, contrôles requis…), décrit en JSON et versionnable ; successeur de la protection de branche « classique ». | PR du ticket n° 6 (2026-12-08) |
+| Source d'un contrôle requis | Exiger qu'un contrôle vienne d'une application précise (GitHub Actions) empêche de le simuler en publiant un statut par l'API. | PR du ticket n° 6 |
+| Push protection | Blocage à l'envoi : GitHub refuse un `git push` qui contient un secret au format reconnu. | PR du ticket n° 6 |
+| Fusion par squash | Les commits d'une PR sont réunis en un seul commit sur `main` : historique linéaire, une PR = un commit. | PR du ticket n° 6 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
