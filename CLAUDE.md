@@ -123,6 +123,9 @@ Front, depuis `frontend/` (Node 24 LTS, voir `.nvmrc`) :
 - `npm run lint` : linter (angular-eslint).
 - `npm run test:build` : build de production puis vérifications du build (PWA, `lang`, titre, absence de script en ligne, thème « veillée » comparé à `docs/design/tokens.md`) et des règles du linter.
 
+Contrats, depuis `contracts/` : `npm ci` puis `npm run lint` (Spectral sur OpenAPI et AsyncAPI, comme le job `contract-lint`).
+Le build Maven valide aussi `openapi.yaml` en générant le code, mais pas `asyncapi.yaml`.
+
 Lancement local avec PostgreSQL et Redis via Docker Compose : à compléter (#8).
 
 ## Agents et skills
