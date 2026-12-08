@@ -79,4 +79,13 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Problem Details (RFC 9457) | Format JSON standard des erreurs HTTP (`type`, `title`, `status`, `detail`, `instance`), servi en `application/problem+json`, activé par `spring.mvc.problemdetails.enabled`. | PR du ticket n° 11 |
 | Validation par le contrat | Le test vérifie la vraie réponse HTTP contre `openapi.yaml` (`openapi-request-validator-mockmvc`) : un écart entre code et contrat fait échouer le build. | PR du ticket n° 11 |
 | Fichier de verrouillage npm | `package-lock.json` fige toutes les dépendances, même indirectes, avec leur empreinte ; `npm ci` installe exactement celles-là. | PR du ticket n° 11 |
+| Docker Compose | Fichier `compose.yaml` qui décrit plusieurs conteneurs (ici PostgreSQL et Redis) et leur configuration ; `docker compose up` les démarre ensemble. | PR du ticket n° 8 (2026-12-08) |
+| Empreinte d'image (*digest*) | `image:tag@sha256:…` : identifie l'image à l'octet près, même si le tag est republié ; même principe que les actions figées par SHA. | PR du ticket n° 8 |
+| Testcontainers | Bibliothèque de test qui démarre un vrai PostgreSQL ou Redis dans Docker pendant les tests, puis le jette : jamais de base imitée (H2). | PR du ticket n° 8 |
+| Flyway | Applique au démarrage les scripts SQL versionnés de `db/migration` et note ceux déjà joués dans `flyway_schema_history`. | PR du ticket n° 8 |
+| Moindre privilège PostgreSQL | Deux comptes : `ephemere_migration` possède le schéma (Flyway), `ephemere_app` ne fait que lire et écrire (`ALTER DEFAULT PRIVILEGES`). Une injection SQL ne peut rien supprimer. | PR du ticket n° 8 |
+| Persistance Redis (RDB, AOF) | Redis peut écrire des instantanés (`save`) ou un journal de chaque écriture (`appendonly`) ; on coupe les deux : rien sur disque. | PR du ticket n° 8 |
+| ACL Redis | Utilisateurs Redis avec mot de passe et droits ; `default` désactivé, l'application n'a pas les commandes `@dangerous` (`CONFIG`, `FLUSHALL`…). | PR du ticket n° 8 |
+| Conteneur durci | Système de fichiers en lecture seule, utilisateur non root, aucune capacité Linux (`cap_drop: ALL`), `no-new-privileges`, port lié à `127.0.0.1`. | PR du ticket n° 8 |
+| Contre-épreuve | Casser volontairement la configuration pour vérifier qu'un test échoue vraiment ; attention aux fichiers restés dans `target/`. | PR du ticket n° 8 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
