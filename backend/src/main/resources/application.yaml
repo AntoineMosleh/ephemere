@@ -7,6 +7,9 @@ spring:
   mvc:
     # Request details may contain user data: never log them (CLAUDE.md rule 1).
     log-request-details: false
+    # Errors are answered with Problem Details (RFC 9457), as declared in contracts/openapi.yaml.
+    problemdetails:
+      enabled: true
 
 logging:
   structured:
