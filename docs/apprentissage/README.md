@@ -88,4 +88,11 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | ACL Redis | Utilisateurs Redis avec mot de passe et droits ; `default` désactivé, l'application n'a pas les commandes `@dangerous` (`CONFIG`, `FLUSHALL`…). | PR du ticket n° 8 |
 | Conteneur durci | Système de fichiers en lecture seule, utilisateur non root, aucune capacité Linux (`cap_drop: ALL`), `no-new-privileges`, port lié à `127.0.0.1`. | PR du ticket n° 8 |
 | Contre-épreuve | Casser volontairement la configuration pour vérifier qu'un test échoue vraiment ; attention aux fichiers restés dans `target/`. | PR du ticket n° 8 |
+| Image et conteneur Docker | L'image est un modèle figé (système minimal et logiciel installé), le conteneur est une image qui tourne, isolée ; comme une classe et son instance. | PR du ticket n° 30 (2026-12-08) |
+| Dockerfile multi-étapes | Une étape compile avec le JDK, une autre n'embarque que le JRE et le jar : l'image finale n'a ni compilateur ni code source. | PR du ticket n° 30 |
+| Contexte de construction et `.dockerignore` | Fichiers envoyés à Docker pour construire l'image ; une liste blanche évite d'y envoyer `.env` ou `.git`. | PR du ticket n° 30 |
+| Profil Compose | `profiles: [app]` : un service ne démarre qu'avec `--profile app`. | PR du ticket n° 30 |
+| Réseau Compose | Les services d'un même fichier se joignent par leur nom (`postgres`, `redis`), sans passer par la machine hôte. | PR du ticket n° 30 |
+| `HEALTHCHECK` et `depends_on` | L'image déclare comment vérifier sa santé ; Compose attend qu'un service soit sain (`service_healthy`) avant de lancer ceux qui en dépendent. | PR du ticket n° 30 |
+| Test de fumée | Vérification rapide qu'un système assemblé démarre et répond, sans tester chaque règle. | PR du ticket n° 30 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |

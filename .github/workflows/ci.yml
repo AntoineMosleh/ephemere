@@ -35,6 +35,17 @@ jobs:
       - name: Build and test (unit, integration, Modulith, contract)
         run: ./mvnw --batch-mode --no-transfer-progress verify
 
+  app-image:
+    name: app-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the application image and smoke-test the Compose stack
+        run: bash docker/smoke-test.sh
+
   contract-lint:
     name: contract-lint
     runs-on: ubuntu-24.04
