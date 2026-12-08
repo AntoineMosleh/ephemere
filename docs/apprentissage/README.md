@@ -41,6 +41,13 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | Vitest | Lanceur de tests unitaires par défaut d'Angular 22, avec jsdom pour simuler le navigateur. | PR du ticket n° 9 |
 | angular-eslint | ESLint et ses règles Angular (code et templates) ; `no-explicit-any` interdit `any`. | PR du ticket n° 9 |
 | `node --test`, `.nvmrc`, `engines` | Lanceur de tests intégré à Node ; fichier qui fixe la version de Node ; champ de `package.json` qui déclare les versions compatibles. | PR du ticket n° 9 |
+| CI/CD | CI : un robot construit et teste chaque PR sur une machine neuve ; CD : un robot livre le code fusionné (recette, puis production après approbation). | PR n° 21 (2026-12-08) |
+| GitHub Actions, workflow | Service de CI de GitHub ; un workflow est un fichier de `.github/workflows/`, déclenché par des événements (`on:`). | PR n° 21 |
+| Runner | Machine virtuelle neuve fournie par GitHub (ici `ubuntu-24.04`) qui exécute un job, puis est détruite. | PR n° 21 |
+| Job, étape (step) | Un job est une tâche indépendante sur son propre runner, en parallèle des autres, et devient un contrôle sur la PR ; il enchaîne des étapes (`uses:` une action, `run:` une commande). | PR n° 21 |
+| Cache de la CI | Dépendances Maven et npm gardées entre deux exécutions, avec une clé calculée sur `pom.xml` et `package-lock.json`. | PR n° 21 |
+| Action épinglée par empreinte | `uses: action@<empreinte de commit>` plutôt que `@v7` : un tag peut être déplacé vers du code malveillant, une empreinte non. | PR n° 21 |
+| Contrôle obligatoire | Contrôle de CI que les règles de protection de `main` exigent au vert avant toute fusion (#6). | PR n° 21 |
 | Jetons système de Material 3 | Material lit des variables CSS (`--mat-sys-primary`, `--mat-sys-surface`…) ; on les fait pointer vers nos jetons (`var(--accent)`) avec `mat.theme` et ses `overrides`. | PR du ticket n° 10 (2026-12-07) |
 | CSS critique en ligne | Optimisation du build qui place le CSS du premier affichage dans le HTML avec un petit script : désactivée ici, car incompatible avec la CSP stricte. | PR du ticket n° 10 |
 | `prefers-reduced-motion` | Préférence du système de la personne pour réduire les animations ; une requête média CSS coupe alors transitions et animations. | PR du ticket n° 10 |
