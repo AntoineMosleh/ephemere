@@ -4,6 +4,8 @@ Ce projet sert aussi à apprendre l'orchestration d'agents IA et les technologie
 Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute notion nouvelle qu'il explique
 (règle « mentor » de CLAUDE.md). Une ligne par notion : courte définition, où elle a été expliquée.
 
+Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-dev-java.md).
+
 ## Orchestration d'agents IA
 
 | Notion | En une phrase | Expliquée |
@@ -61,4 +63,12 @@ Chaque agent consulte ce journal avant d'expliquer une notion, et y ajoute toute
 | Source d'un contrôle requis | Exiger qu'un contrôle vienne d'une application précise (GitHub Actions) empêche de le simuler en publiant un statut par l'API. | PR du ticket n° 6 |
 | Push protection | Blocage à l'envoi : GitHub refuse un `git push` qui contient un secret au format reconnu. | PR du ticket n° 6 |
 | Fusion par squash | Les commits d'une PR sont réunis en un seul commit sur `main` : historique linéaire, une PR = un commit. | PR du ticket n° 6 |
+| SPA et routeur Angular | Une seule page HTML ; le routeur affiche dans `<router-outlet>` le composant associé à l'URL, sans recharger la page. | [Fiche Angular](angular-pour-dev-java.md) (2026-12-08) |
+| Composant, `@Component`, template | Une classe et son morceau de HTML ; le décorateur (≈ annotation) donne la balise (`selector`), le template, les styles et les `imports`. | [Fiche Angular](angular-pour-dev-java.md) |
+| Directive | Comportement ajouté à un élément HTML existant, comme `matInput` sur un `<input>`. | [Fiche Angular](angular-pour-dev-java.md) |
+| `providers` et injection Angular | `app.config.ts` ≈ `@Configuration` : chaque provider déclare un « bean », un jeton d'injection joue le rôle d'un `@Qualifier`. | [Fiche Angular](angular-pour-dev-java.md) |
+| `TestBed`, `fixture` | Mini conteneur d'injection pour un test (≈ `@SpringBootTest`) ; la fixture donne la classe du composant et son HTML. | [Fiche Angular](angular-pour-dev-java.md) |
+| Signal | Valeur qui prévient Angular quand elle change, pour ne redessiner que ce qui en dépend. | [Fiche Angular](angular-pour-dev-java.md) |
+| SCSS, mixin, variable CSS | CSS enrichi traduit au build ; `@include` appelle un mixin qui produit du CSS ; `$x` disparaît au build, `--x` vit dans le navigateur. | [Fiche Angular](angular-pour-dev-java.md) |
+| CSP | En-tête HTTP qui n'autorise que les scripts venant de fichiers du site : un script injecté (XSS) est refusé. | [Fiche Angular](angular-pour-dev-java.md) |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
