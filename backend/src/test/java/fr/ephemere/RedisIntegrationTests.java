@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.lettuce.core.RedisClient;
 import io.lettuce.core.RedisCommandExecutionException;
+import io.lettuce.core.RedisConnectionException;
 import io.lettuce.core.RedisURI;
 import io.lettuce.core.api.StatefulRedisConnection;
 import java.time.Duration;
@@ -50,18 +51,13 @@ class RedisIntegrationTests {
     }
 
     @Test
-    void should_refuse_anonymous_connections_and_the_default_user() {
-        RedisClient anonymous = RedisClient.create(uri().build());
-        try (StatefulRedisConnection<String, String> connection = anonymous.connect()) {
-            assertThatThrownBy(() -> connection.sync().ping())
-                    .isInstanceOf(RedisCommandExecutionException.class)
-                    .hasMessageContaining("NOAUTH");
-            assertThatThrownBy(() -> connection.sync().auth("default", "any-password"))
-                    .isInstanceOf(RedisCommandExecutionException.class)
-                    .hasMessageContaining("WRONGPASS");
-        } finally {
-            anonymous.shutdown();
-        }
+    void should_refuse_anonymous_connections() {
+        assertConnectionRefused(uri().build(), "NOAUTH");
+    }
+
+    @Test
+    void should_refuse_the_default_user() {
+        assertConnectionRefused(uri().withAuthentication("default", "any-password").build(), "WRONGPASS");
     }
 
     @Test
@@ -71,7 +67,22 @@ class RedisIntegrationTests {
             return null;
         }, true))
                 .isInstanceOf(DataAccessException.class)
+                .rootCause()
                 .hasMessageContaining("NOPERM");
+    }
+
+    /** Lettuce authenticates while connecting (HELLO): a refused user fails at connection time. */
+    private static void assertConnectionRefused(RedisURI uri, String expectedError) {
+        RedisClient client = RedisClient.create(uri);
+        try {
+            assertThatThrownBy(client::connect)
+                    .isInstanceOf(RedisConnectionException.class)
+                    .rootCause()
+                    .isInstanceOf(RedisCommandExecutionException.class)
+                    .hasMessageContaining(expectedError);
+        } finally {
+            client.shutdown();
+        }
     }
 
     private static RedisURI.Builder uri() {

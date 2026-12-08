@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import org.junit.jupiter.api.Test;
@@ -35,13 +36,17 @@ class DatabaseIntegrationTests {
     }
 
     @Test
-    void should_apply_the_flyway_migrations_at_startup() {
-        assertThat(jdbc.queryForObject(
-                "select count(*) from ephemere.flyway_schema_history where success", Integer.class))
-                .isPositive();
-        assertThat(jdbc.queryForObject(
-                "select count(*) from ephemere.flyway_schema_history where not success", Integer.class))
-                .isZero();
+    void should_apply_the_flyway_migrations_at_startup() throws SQLException {
+        // The history table belongs to the migration account: the application account cannot read it.
+        try (Connection migration = migrationConnection();
+             Statement statement = migration.createStatement();
+             ResultSet history = statement.executeQuery("""
+                     select count(*) filter (where success), count(*) filter (where not success)
+                     from ephemere.flyway_schema_history""")) {
+            history.next();
+            assertThat(history.getInt(1)).isPositive();
+            assertThat(history.getInt(2)).isZero();
+        }
     }
 
     @Test
@@ -55,8 +60,7 @@ class DatabaseIntegrationTests {
 
     @Test
     void should_let_the_application_account_read_and_write_tables_created_by_migrations() throws SQLException {
-        try (Connection migration = DriverManager.getConnection(TestcontainersConfiguration.postgresUrl(),
-                "ephemere_migration", TestcontainersConfiguration.MIGRATION_PASSWORD);
+        try (Connection migration = migrationConnection();
              Statement statement = migration.createStatement()) {
             statement.execute("create table ephemere.privilege_probe (id int primary key)");
             try {
@@ -67,5 +71,10 @@ class DatabaseIntegrationTests {
                 statement.execute("drop table ephemere.privilege_probe");
             }
         }
+    }
+
+    private static Connection migrationConnection() throws SQLException {
+        return DriverManager.getConnection(TestcontainersConfiguration.postgresUrl(),
+                "ephemere_migration", TestcontainersConfiguration.MIGRATION_PASSWORD);
     }
 }
