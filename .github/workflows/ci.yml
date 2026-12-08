@@ -35,6 +35,27 @@ jobs:
       - name: Build and test (unit, integration, Modulith, contract)
         run: ./mvnw --batch-mode --no-transfer-progress verify
 
+  contract-lint:
+    name: contract-lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+      - name: Install Spectral from the lockfile
+        run: npm ci --ignore-scripts
+      - name: Lint the OpenAPI and AsyncAPI contracts
+        run: npm run lint
+
   front-lint:
     name: front-lint
     runs-on: ubuntu-24.04

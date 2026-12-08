@@ -11,7 +11,7 @@ Défini dans [`.github/rulesets/main.json`](../.github/rulesets/main.json).
 |---|---|
 | Aucun contournement (`bypass_actors` vide) | S'applique **à tout le monde, administrateurs compris** : aucun push direct, même en urgence (décision validée). |
 | `pull_request` | Toute modification de `main` passe par une PR. Fils de discussion à résoudre avant fusion. Fusion par **squash** uniquement. |
-| `required_status_checks` | Contrôles obligatoires, verts et **à jour avec `main`** (`strict`) : `Revue Hulotte`, `back-verify`, `front-lint`, `front-test`, `front-build`. |
+| `required_status_checks` | Contrôles obligatoires, verts et **à jour avec `main`** (`strict`) : `Revue Hulotte`, `back-verify`, `contract-lint`, `front-lint`, `front-test`, `front-build`. |
 | Source des contrôles (`integration_id: 15368`) | Les contrôles doivent venir de **l'application GitHub Actions**. Un statut publié à la main par l'API (par exemple avec le jeton d'un agent) ne compte pas. |
 | `required_linear_history` | Historique linéaire, sans commit de fusion. |
 | `non_fast_forward`, `deletion` | Pas de réécriture forcée de l'historique, pas de suppression de `main`. |
