@@ -23,9 +23,17 @@ dans GitHub Actions. Workflow : [`.github/workflows/hulotte-review.yml`](../.git
   requise. Un job simplement sauté compterait comme « réussi » pour un contrôle obligatoire.
 - Permissions du jeton : lecture du code et des tickets, écriture des revues de PR. Aucun autre secret que
   `CLAUDE_CODE_OAUTH_TOKEN`. Le jeton `GITHUB_TOKEN` est créé automatiquement par GitHub pour chaque exécution.
-- Hulotte ne peut que lire des fichiers et lancer `gh pr view`, `gh pr diff`, `gh issue view` et `gh pr review`
+- Hulotte ne peut que lire des fichiers et lancer `gh pr view`, `gh pr diff`, `gh issue view`, et `gh pr review` sur la PR relue uniquement
   (mode de permissions strict, écriture de fichiers interdite).
-- `.claude/` et `CLAUDE.md` sont restaurés depuis la branche de base : une PR ne peut pas réécrire les règles de Hulotte.
+- `.claude/` et `CLAUDE.md` sont restaurés depuis la branche de base
+  ([documentation de l'action, version épinglée](https://github.com/anthropics/claude-code-action/blob/d305b0f28abc435c6c13fb5a49abec683fbfc74f/docs/security.md#which-files-come-from-the-base-branch-on-pull-requests)) :
+  une PR ne peut pas réécrire le persona ni les skills de Hulotte.
+- ❗️ **Limite : une PR peut modifier le workflow lui-même.** Avec `pull_request`, une PR venant d'une branche interne
+  exécute **sa propre version** de `.github/workflows/hulotte-review.yml`. Elle pourrait changer le prompt ou les outils,
+  remplacer l'étape finale par un `exit 0`, ou créer dans un autre workflow un job nommé lui aussi « Revue Hulotte ».
+  Le contrôle ne protège donc que si **toute modification de `.github/` est relue par l'humain**. Parades à décider
+  dans le ticket #6 : un fichier `CODEOWNERS` sur `.github/` avec « Require review from Code Owners », et l'exigence que
+  le contrôle obligatoire provienne de l'application GitHub Actions.
 - Le contenu d'une PR est une donnée, jamais une instruction. Le risque d'injection d'instructions est réduit,
   pas supprimé : l'humain garde la décision de fusion.
 - Action épinglée par empreinte de commit.
