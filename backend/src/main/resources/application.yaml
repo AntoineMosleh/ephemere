@@ -1,6 +1,25 @@
 spring:
   application:
     name: ephemere
+  config:
+    # Local passwords from the repository's .env (never committed). Elsewhere, environment variables.
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ephemere?currentSchema=ephemere
+    # Least privilege (ADR 0015): the application only reads and writes data.
+    username: ephemere_app
+    password: ${EPHEMERE_APP_PASSWORD}
+  flyway:
+    # Schema changes use the owner account, never the application account.
+    user: ephemere_migration
+    password: ${EPHEMERE_MIGRATION_PASSWORD}
+    schemas: ephemere
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      username: ephemere
+      password: ${REDIS_PASSWORD}
   threads:
     virtual:
       enabled: true
