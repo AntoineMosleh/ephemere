@@ -14,7 +14,10 @@ const TOKENS_SOURCE = join(SOURCE_DIR, 'styles', 'tokens.scss');
 const LITERAL_COLOUR_ALLOWED = [TOKENS_SOURCE, join(SOURCE_DIR, 'index.html')];
 const WCAG_NON_TEXT_CONTRAST = 3;
 const WCAG_TEXT_CONTRAST = 4.5;
-// Every colour Material paints inside a filled field, i.e. on --field-bg.
+// Every colour Material paints inside a filled field, i.e. on --field-bg, compared with
+// form-field/_m3-form-field.scss and select/_m3-select.scss (disabled states are exempt in WCAG).
+// The resting and hover indicator line is left out: the field is found by its lavender on --bg
+// (WCAG 1.4.11), and that line borders --bg at 5.7:1.
 const TEXT_ON_FIELD = [
   '--mat-form-field-filled-label-text-color',
   '--mat-form-field-filled-hover-label-text-color',
@@ -39,6 +42,8 @@ const NON_TEXT_ON_FIELD = [
   '--mat-form-field-error-trailing-icon-color',
   '--mat-form-field-error-hover-trailing-icon-color',
   '--mat-form-field-error-focus-trailing-icon-color',
+  '--mat-form-field-enabled-select-arrow-color',
+  '--mat-form-field-focus-select-arrow-color',
   '--mat-select-enabled-arrow-color',
   '--mat-select-focused-arrow-color',
   '--mat-select-invalid-arrow-color',
