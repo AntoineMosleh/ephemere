@@ -64,6 +64,29 @@ html {
       filled-label-text-color: var(--field-muted),
       filled-hover-label-text-color: var(--field-text),
       filled-focus-label-text-color: var(--field-text),
+      // Inside the lavender, --danger would be unreadable: the field keeps its dark text
+      // and the error message under it, on the night background, carries the error.
+      filled-error-label-text-color: var(--field-text),
+      filled-error-hover-label-text-color: var(--field-text),
+      filled-error-focus-label-text-color: var(--field-text),
+      filled-error-caret-color: var(--field-text),
+      filled-error-active-indicator-color: var(--field-text),
+      filled-error-hover-active-indicator-color: var(--field-text),
+      filled-error-focus-active-indicator-color: var(--field-text),
+      leading-icon-color: var(--field-muted),
+      trailing-icon-color: var(--field-muted),
+      error-trailing-icon-color: var(--field-text),
+      error-hover-trailing-icon-color: var(--field-text),
+      error-focus-trailing-icon-color: var(--field-text),
+      error-text-color: var(--danger),
+    )
+  );
+
+  @include mat.select-overrides(
+    (
+      enabled-arrow-color: var(--field-muted),
+      focused-arrow-color: var(--field-text),
+      invalid-arrow-color: var(--field-text),
     )
   );
 
