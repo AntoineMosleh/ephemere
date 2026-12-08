@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Smoke test of the application image (ticket #30): builds it, runs the full Compose stack,
+# then checks health, non-root user, read-only file system and loopback-only port.
+# Uses its own Compose project and throwaway passwords: never touches the developer's .env or data.
+# Usage, from the repository root (stop your own `docker compose` first: same ports):
+#   bash docker/smoke-test.sh
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+project=ephemere-smoke
+env_file=$(mktemp)
+compose=(docker compose --project-name "$project" --env-file "$env_file" --profile app)
+
+cleanup() {
+  "${compose[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true
+  rm -f "$env_file"
+}
+trap cleanup EXIT
+
+random_password() { head -c 32 /dev/urandom | base64 | tr -d '/+=\n'; }
+for name in POSTGRES_PASSWORD EPHEMERE_MIGRATION_PASSWORD EPHEMERE_APP_PASSWORD REDIS_PASSWORD; do
+  echo "$name=$(random_password)" >> "$env_file"
+done
+
+fail() { echo "ÉCHEC : $*" >&2; "${compose[@]}" logs app >&2 || true; exit 1; }
+
+echo "Construction de l'image et démarrage de la pile complète…"
+"${compose[@]}" up --detach --build --wait --wait-timeout 180 || fail "la pile ne devient pas saine"
+
+health=$(curl --silent --fail http://127.0.0.1:8080/actuator/health) || fail "point de santé injoignable"
+[[ "$health" == *'"status":"UP"'* ]] || fail "santé inattendue : $health"
+echo "OK  santé UP"
+
+uid=$("${compose[@]}" exec -T app id -u)
+[[ "$uid" != "0" ]] || fail "le conteneur tourne en root"
+echo "OK  utilisateur non root (uid $uid)"
+
+if "${compose[@]}" exec -T app sh -c 'touch /app/probe' 2>/dev/null; then
+  fail "le système de fichiers est accessible en écriture"
+fi
+echo "OK  système de fichiers en lecture seule"
+
+binding=$("${compose[@]}" port app 8080)
+[[ "$binding" == 127.0.0.1:* ]] || fail "port publié hors de 127.0.0.1 : $binding"
+echo "OK  port lié à 127.0.0.1 uniquement"
+
+echo "Test de fumée réussi."
