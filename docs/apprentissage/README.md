@@ -79,4 +79,9 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Problem Details (RFC 9457) | Format JSON standard des erreurs HTTP (`type`, `title`, `status`, `detail`, `instance`), servi en `application/problem+json`, activé par `spring.mvc.problemdetails.enabled`. | PR du ticket n° 11 |
 | Validation par le contrat | Le test vérifie la vraie réponse HTTP contre `openapi.yaml` (`openapi-request-validator-mockmvc`) : un écart entre code et contrat fait échouer le build. | PR du ticket n° 11 |
 | Fichier de verrouillage npm | `package-lock.json` fige toutes les dépendances, même indirectes, avec leur empreinte ; `npm ci` installe exactement celles-là. | PR du ticket n° 11 |
+| Client d'API généré (ng-openapi-gen) | Types et fonctions d'appel produits depuis `contracts/openapi.yaml` avant chaque build ; non versionnés, jamais modifiés. | PR du ticket n° 12 (2026-12-08), [fiche Angular](angular-pour-dev-java.md) |
+| Scripts npm `pre…` | npm lance `prebuild` avant `build`, `pretest` avant `test` : ici, la génération du client (≈ phase `generate-sources` de Maven). | PR du ticket n° 12 |
+| `HttpClient`, `Observable`, `Promise` | Client HTTP d'Angular, injectable par défaut depuis Angular 21 (API `fetch`) ; il renvoie un `Observable` (flux RxJS), que le client généré convertit en `Promise`. | PR du ticket n° 12 |
+| `HttpTestingController` | Faux serveur des tests Angular (≈ `MockRestServiceServer`) : `expectOne` vérifie la requête, `flush` y répond. | PR du ticket n° 12 |
+| Proxy du serveur de développement, CORS | `ng serve` relaie `/api` vers le back local : une seule origine, donc pas de CORS (autorisation d'appels venant d'une autre origine) à ouvrir. | PR du ticket n° 12 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
