@@ -1,5 +1,6 @@
 # Local PostgreSQL and Redis, configured as in production (ticket #8, ADR 0003, 0012, 0015).
-# Usage: copy .env.example to .env, fill in the passwords, then `docker compose up -d`.
+# Usage: copy .env.example to .env, fill in the passwords, then `docker compose up -d --wait`.
+# The application itself runs on demand (ticket #30): `docker compose --profile app up -d --build --wait`.
 # Images are pinned by tag and digest; Dependabot proposes the updates (#14).
 name: ephemere
 
@@ -61,6 +62,37 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  app:
+    # On demand only, so that `docker compose up` keeps serving `./mvnw spring-boot:run` on port 8080.
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: ephemere-app:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Inside the Compose network, services are reached by their name.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ephemere?currentSchema=ephemere
+      SPRING_DATA_REDIS_HOST: redis
+      EPHEMERE_APP_PASSWORD: ${EPHEMERE_APP_PASSWORD:?set EPHEMERE_APP_PASSWORD in .env}
+      # Flyway runs at startup, so the application process also holds the migration password.
+      EPHEMERE_MIGRATION_PASSWORD: ${EPHEMERE_MIGRATION_PASSWORD:?set EPHEMERE_MIGRATION_PASSWORD in .env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    read_only: true
+    tmpfs:
+      # JVM and Tomcat temporary files; in memory, gone with the container.
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8080:8080"
 
 volumes:
   postgres-data:
