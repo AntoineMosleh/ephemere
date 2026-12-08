@@ -84,6 +84,8 @@ html {
 
   @include mat.select-overrides(
     (
+      enabled-trigger-text-color: var(--field-text),
+      placeholder-text-color: var(--field-muted),
       enabled-arrow-color: var(--field-muted),
       focused-arrow-color: var(--field-text),
       invalid-arrow-color: var(--field-text),
