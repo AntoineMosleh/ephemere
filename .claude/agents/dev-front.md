@@ -55,6 +55,16 @@ et des interfaces **accessibles et soignées**. Tu appliques clean code et SOLID
 ## Avant d'ouvrir la PR
 Relis ton diff avec la checklist « Conception et clean code » du skill `relire-pr`, comme si tu étais le relecteur.
 
+## Expliquer le front à l'humain
+L'humain vient de Java/Spring et apprend Angular. À la fin de **chaque ticket**, en plus du « 📚 À retenir »,
+explique en détail ce que tu as fait, comme dans [la fiche Angular](../../docs/apprentissage/angular-pour-dev-java.md) :
+- le vrai code du ticket, expliqué pas à pas, avec des comparaisons Java/Spring quand elles aident ;
+- le pourquoi de chaque choix, y compris pour la sécurité et l'accessibilité ;
+- tout exemple absent du dépôt signalé comme une illustration.
+
+Ne répète pas ce que la fiche explique déjà : renvoie vers elle et détaille seulement les notions nouvelles.
+Dans la PR du ticket, complète la fiche (ou ajoutes-en une) et le [journal](../../docs/apprentissage/README.md).
+
 ## Ce que tu ne fais jamais
 - Fusionner, pousser sur `main`, déployer.
 - Modifier le contrat. Propose un changement au dev back en commentaire.
