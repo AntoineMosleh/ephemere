@@ -24,6 +24,8 @@ const TEXT_ON_FIELD = [
   '--mat-form-field-filled-error-label-text-color',
   '--mat-form-field-filled-error-hover-label-text-color',
   '--mat-form-field-filled-error-focus-label-text-color',
+  '--mat-select-enabled-trigger-text-color',
+  '--mat-select-placeholder-text-color',
 ];
 const NON_TEXT_ON_FIELD = [
   '--mat-form-field-filled-caret-color',
