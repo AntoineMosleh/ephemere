@@ -11,7 +11,8 @@ Défini dans [`.github/rulesets/main.json`](../.github/rulesets/main.json).
 |---|---|
 | Aucun contournement (`bypass_actors` vide) | S'applique **à tout le monde, administrateurs compris** : aucun push direct, même en urgence (décision validée). |
 | `pull_request` | Toute modification de `main` passe par une PR. Fils de discussion à résoudre avant fusion. Fusion par **squash** uniquement. |
-| `required_status_checks` | Contrôles obligatoires, verts et **à jour avec `main`** (`strict`) : `Revue Hulotte`, `back-verify`, `app-image`, `contract-lint`, `front-lint`, `front-test`, `front-build`. |
+| `required_status_checks` | Contrôles obligatoires, verts et **à jour avec `main`** (`strict`) : `Revue Hulotte`, `back-verify`, `app-image`, `contract-lint`, `front-lint`, `front-test`, `front-build`, `codeql (java-kotlin)`, `codeql (javascript-typescript)`, `codeql (actions)`, `kics`, `trivy-deps`, `trivy-image`. |
+| `code_scanning` | Fusion bloquée si CodeQL signale une alerte de sécurité de gravité **haute ou plus**, ou une alerte de niveau « erreur » (#14). CodeQL doit aussi avoir des résultats sur `main`. |
 | Source des contrôles (`integration_id: 15368`) | Les contrôles doivent venir de **l'application GitHub Actions**. Un statut publié à la main par l'API (par exemple avec le jeton d'un agent) ne compte pas. |
 | `required_linear_history` | Historique linéaire, sans commit de fusion. |
 | `non_fast_forward`, `deletion` | Pas de réécriture forcée de l'historique, pas de suppression de `main`. |
@@ -40,7 +41,23 @@ passer au vert. Un fichier `CODEOWNERS` imposant ta revue est impossible tant qu
   secret au format reconnu par GitHub est refusé au `git push`.
 - **Alertes Dependabot** : signalent les dépendances qui ont une faille connue.
 - **Mises à jour de sécurité Dependabot** : ouvrent automatiquement une PR qui corrige ces failles.
-- Le fichier `dependabot.yml` (mises à jour régulières) est traité au ticket #14.
+- **Mises à jour régulières** (`.github/dependabot.yml`, #14) : chaque lundi, pour Maven, npm (`frontend`, `contracts`),
+  GitHub Actions, le Dockerfile et Compose. Délai de **7 jours** (`cooldown`) avant de proposer une nouvelle version,
+  pour laisser le temps de repérer une version piratée.
+
+## Analyses de sécurité (#14)
+| Contrôle | Outil | Analyse | Bloque si |
+|---|---|---|---|
+| `codeql (…)` | CodeQL, suite `security-extended` | Code Java, TypeScript et workflows | Alerte de sécurité haute ou plus (règle `code_scanning`) |
+| `kics` | KICS | Dockerfile, Compose, workflows | Gravité haute (`--fail-on high`) |
+| `trivy-deps` | Trivy | Dépendances Maven et npm, développement compris | Faille critique |
+| `trivy-image` | Trivy | Image Docker de l'application, avec son SBOM (CycloneDX, conservé 90 jours) | Faille critique |
+
+- Tous les résultats, même non bloquants, sont publiés dans l'onglet **Security** (format SARIF), visible des seuls administrateurs.
+- Trivy et KICS tournent depuis leurs **images officielles figées par empreinte**, jamais par leurs actions GitHub
+  (détournées en mars 2026).
+- CodeQL et Trivy tournent aussi chaque semaine : de nouvelles failles et règles paraissent sans que le code change.
+- Faux positifs de KICS : commentaire `# kics-scan ignore-line` sur la ligne précédente, jamais d'exclusion globale.
 
 ## Appliquer ou vérifier les réglages
 Commandes `gh` (compte administrateur du dépôt, depuis la racine du dépôt) :

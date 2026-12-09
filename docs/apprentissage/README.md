@@ -95,4 +95,10 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Réseau Compose | Les services d'un même fichier se joignent par leur nom (`postgres`, `redis`), sans passer par la machine hôte. | PR du ticket n° 30 |
 | `HEALTHCHECK` et `depends_on` | L'image déclare comment vérifier sa santé ; Compose attend qu'un service soit sain (`service_healthy`) avant de lancer ceux qui en dépendent. | PR du ticket n° 30 |
 | Test de fumée | Vérification rapide qu'un système assemblé démarre et répond, sans tester chaque règle. | PR du ticket n° 30 |
+| SARIF et onglet Security | Format JSON standard des résultats d'analyse ; GitHub l'affiche dans l'onglet « Security » et en annotations sur la PR. | PR du ticket n° 14 (2026-12-09) |
+| Blocage par code scanning | Règle de ruleset qui refuse la fusion si un outil (ici CodeQL) signale une alerte au-dessus d'un seuil. | PR du ticket n° 14 |
+| SBOM | Inventaire de tous les composants d'une image (*Software Bill of Materials*), ici au format CycloneDX : savoir en minutes si une faille nous concerne. | PR du ticket n° 14 |
+| Détournement de tags | Attaque de la chaîne logicielle : un tag d'action ou d'image est republié vers du code malveillant (Trivy et KICS, mars 2026). Parade : figer par SHA ou empreinte. | PR du ticket n° 14 |
+| `cooldown` Dependabot | Attendre qu'une version ait quelques jours avant de la proposer, le temps qu'une version piratée soit repérée. | PR du ticket n° 14 |
+| Faux positif | Alerte qui ne correspond pas à un vrai problème ; on l'exclut au plus près (une ligne), avec justification, jamais pour tout un fichier. | PR du ticket n° 14 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
