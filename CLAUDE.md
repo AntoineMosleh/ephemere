@@ -124,6 +124,8 @@ Front, depuis `frontend/` (Node 24 LTS, voir `.nvmrc`) :
 - `npm test` : tests unitaires (Vitest, mode surveillance ; `CI=true` pour un seul passage).
 - `npm run lint` : linter (angular-eslint).
 - `npm run test:build` : build de production puis vérifications du build (PWA, `lang`, titre, absence de script en ligne, thème « veillée » comparé à `docs/design/tokens.md`) et des règles du linter.
+- `npm run e2e` : build de production puis tests Playwright (`e2e/`, Chromium bureau et mobile). La première fois, en local :
+  `npx playwright install chromium --only-shell`. En CI, ils tournent dans l'image Playwright figée par empreinte (job `front-e2e`).
 
 Contrats, depuis `contracts/` : `npm ci` puis `npm run lint` (Spectral sur OpenAPI et AsyncAPI, comme le job `contract-lint`).
 Le build Maven valide aussi `openapi.yaml` en générant le code, mais pas `asyncapi.yaml`.

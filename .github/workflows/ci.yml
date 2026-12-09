@@ -125,3 +125,37 @@ jobs:
       - run: npm ci
       - name: Production build and build checks
         run: npm run test:build
+
+  front-e2e:
+    name: front-e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Official Playwright image, pinned by digest: `npx playwright install` checks no hash of the browsers it
+    # downloads (#15). Update the tag and the digest together with @playwright/test in frontend/package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --ipc=host
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The image ships Node 26: the project runs on the Node 24 of .nvmrc.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: End-to-end tests on the production build (desktop and mobile Chromium)
+        run: npm run e2e
+      # Traces and screenshots of failed tests only; nothing is kept when every test passes.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-failures
+          path: frontend/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
