@@ -4,7 +4,7 @@ Visite guidée du front d'Éphémère tel qu'il est après les tickets #9 (squel
 d'API généré), #20 (service worker et chemins du back)
 et #15 (tests de bout en bout Playwright), avec le vrai code du dépôt et des comparaisons avec Java et Spring.
 
-> Les extraits datent du 2026-12-08. **Le code fait foi** : en cas d'écart, c'est cette fiche qu'il faut corriger.
+> Les extraits datent du 2026-12-09. **Le code fait foi** : en cas d'écart, c'est cette fiche qu'il faut corriger.
 
 ## 0. Les outils autour du code
 
@@ -645,6 +645,9 @@ webServer: { command: `node e2e/serve-build.mjs ${PORT}`, url: BASE_URL, reuseEx
 - **Traces** : un enregistrement pas à pas du test (DOM, réseau, console), à ouvrir avec
   `npx playwright show-trace trace.zip`. Gardées **seulement en cas d'échec**, avec une capture d'écran. Une trace
   enregistre le contenu des pages : les tests n'utilisent que des données fictives (règle 1 de CLAUDE.md).
+- **Types et linter** : Playwright retire les types sans les vérifier. `tsconfig.e2e.json` (qui étend le
+  `tsconfig.json` strict) et `ng lint` couvrent donc aussi `e2e/` et `playwright.config.ts`, vérifiés par
+  `tests/e2e-tooling.test.mjs`.
 - **`webServer`** : Playwright démarre le serveur avant les tests et l'arrête après. `npm run e2e` construit d'abord
   le build de production (`pree2e`), puis `e2e/serve-build.mjs` le sert tel qu'il sera livré, sur `127.0.0.1`, sans
   jamais sortir du dossier du build.
