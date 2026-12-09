@@ -2,6 +2,8 @@
 # Usage: copy .env.example to .env, fill in the passwords, then `docker compose up -d --wait`.
 # The application itself runs on demand (ticket #30): `docker compose --profile app up -d --build --wait`.
 # Images are pinned by tag and digest; Dependabot proposes the updates (#14).
+# `# kics-scan ignore-line` marks lines that only reference a password from .env: KICS (#14) would
+# otherwise report them as hard-coded secrets. It ignores the next line only, so a literal password is still caught.
 name: ephemere
 
 services:
@@ -9,8 +11,11 @@ services:
     image: postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     environment:
       # Superuser: only used by the init script and for administration, never by the application.
+      # kics-scan ignore-line
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # kics-scan ignore-line
       EPHEMERE_MIGRATION_PASSWORD: ${EPHEMERE_MIGRATION_PASSWORD:?set EPHEMERE_MIGRATION_PASSWORD in .env}
+      # kics-scan ignore-line
       EPHEMERE_APP_PASSWORD: ${EPHEMERE_APP_PASSWORD:?set EPHEMERE_APP_PASSWORD in .env}
     volumes:
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -39,6 +44,7 @@ services:
       - --user
       - ephemere
       - "on"
+      # kics-scan ignore-line
       - ">${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"
       - "~*"
       - "&*"
@@ -79,9 +85,12 @@ services:
       # Inside the Compose network, services are reached by their name.
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ephemere?currentSchema=ephemere
       SPRING_DATA_REDIS_HOST: redis
+      # kics-scan ignore-line
       EPHEMERE_APP_PASSWORD: ${EPHEMERE_APP_PASSWORD:?set EPHEMERE_APP_PASSWORD in .env}
       # Flyway runs at startup, so the application process also holds the migration password.
+      # kics-scan ignore-line
       EPHEMERE_MIGRATION_PASSWORD: ${EPHEMERE_MIGRATION_PASSWORD:?set EPHEMERE_MIGRATION_PASSWORD in .env}
+      # kics-scan ignore-line
       REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
     read_only: true
     tmpfs:
