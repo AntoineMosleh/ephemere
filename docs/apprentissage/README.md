@@ -95,4 +95,9 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Réseau Compose | Les services d'un même fichier se joignent par leur nom (`postgres`, `redis`), sans passer par la machine hôte. | PR du ticket n° 30 |
 | `HEALTHCHECK` et `depends_on` | L'image déclare comment vérifier sa santé ; Compose attend qu'un service soit sain (`service_healthy`) avant de lancer ceux qui en dépendent. | PR du ticket n° 30 |
 | Test de fumée | Vérification rapide qu'un système assemblé démarre et répond, sans tester chaque règle. | PR du ticket n° 30 |
+| Client d'API généré (ng-openapi-gen) | Types et fonctions d'appel produits depuis `contracts/openapi.yaml` avant chaque build ; non versionnés, jamais modifiés. | PR du ticket n° 12 (2026-12-08), [fiche Angular](angular-pour-dev-java.md) |
+| Scripts npm `pre…` | npm lance `prebuild` avant `build`, `pretest` avant `test` : ici, la génération du client (≈ phase `generate-sources` de Maven). | PR du ticket n° 12 |
+| `HttpClient`, `Observable`, `Promise` | Client HTTP d'Angular, injectable par défaut depuis Angular 21 (API `fetch`) ; il renvoie un `Observable` (flux RxJS), que le client généré convertit en `Promise`. | PR du ticket n° 12 |
+| `HttpTestingController` | Faux serveur des tests Angular (≈ `MockRestServiceServer`) : `expectOne` vérifie la requête, `flush` y répond. | PR du ticket n° 12 |
+| Proxy du serveur de développement, CORS | `ng serve` relaie `/api` vers le back local : une seule origine, donc pas de CORS (autorisation d'appels venant d'une autre origine) à ouvrir. | PR du ticket n° 12 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |

@@ -118,7 +118,9 @@ Back, depuis `backend/`, avec un JDK 25 (`JAVA_HOME`) ; le wrapper télécharge 
 
 Front, depuis `frontend/` (Node 24 LTS, voir `.nvmrc`) :
 - `npm ci` : installer les dépendances à partir du fichier de verrouillage.
-- `npm start` : serveur de développement sur `http://localhost:4200`.
+- `npm start` : serveur de développement sur `http://localhost:4200`, qui relaie `/api` vers le back local (`http://localhost:8080`).
+- `npm run generate:api` : régénère le client d'API dans `src/app/api` depuis `contracts/openapi.yaml` (ng-openapi-gen).
+  Lancé automatiquement avant `start`, `build`, `watch` et `test` ; ce code n'est ni versionné ni modifié à la main.
 - `npm test` : tests unitaires (Vitest, mode surveillance ; `CI=true` pour un seul passage).
 - `npm run lint` : linter (angular-eslint).
 - `npm run test:build` : build de production puis vérifications du build (PWA, `lang`, titre, absence de script en ligne, thème « veillée » comparé à `docs/design/tokens.md`) et des règles du linter.
