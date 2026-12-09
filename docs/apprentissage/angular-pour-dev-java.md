@@ -1,7 +1,7 @@
 # Angular pour un développeur Java/Spring
 
 Visite guidée du front d'Éphémère tel qu'il est après les tickets #9 (squelette), #10 (thème) et #12 (client
-d'API généré), avec le vrai code du dépôt et des comparaisons avec Java et Spring.
+d'API généré) et #20 (service worker et chemins du back), avec le vrai code du dépôt et des comparaisons avec Java et Spring.
 
 > Les extraits datent du 2026-12-08. **Le code fait foi** : en cas d'écart, c'est cette fiche qu'il faut corriger.
 
@@ -581,6 +581,33 @@ it('should call the API on the same origin, under /api, through the client gener
 - `/api/**` couvre `/api` et tout ce qui est en dessous, mais pas `/api-docs` (`/api` seul l'aurait couvert).
 - Ce fichier sert seulement à `ng serve` : il n'est pas dans le build livré.
 
+## 9. Le service worker et les chemins du back (#20)
+
+Le service worker (partie 5) répond lui-même aux **navigations** : quand on ouvre une URL de l'appli, il renvoie
+`index.html` depuis son cache, et le routeur Angular affiche la bonne page, même hors ligne. Une navigation, c'est une
+requête `GET` qui attend du HTML, comme un clic sur un lien ou une URL tapée dans la barre d'adresse.
+
+**Le risque.** Un futur lien de connexion du back (`/api/...?token=...`, reçu par e-mail) serait lui aussi une
+navigation. Sans précaution, une PWA installée le servirait avec `index.html` : la requête n'atteindrait jamais le
+serveur, et le jeton resterait inutilisé dans la barre d'adresse.
+
+**La correction**, dans `ngsw-config.json` :
+
+```json
+"navigationUrls": ["/**", "!/**/*.*", "!/**/*__*", "!/**/*__*/**", "!/api", "!/api/**"],
+```
+
+- Le service worker traite une URL comme une navigation si elle correspond à **au moins un** motif positif et à
+  **aucun** motif négatif (ceux qui commencent par `!`). La query string (`?token=...`) est ignorée.
+- `/**` : toutes les URL. `!/api` et `!/api/**` : `/api` et tout ce qui est en dessous vont au serveur.
+- Piège : déclarer `navigationUrls` **remplace** les valeurs par défaut d'Angular. Les trois motifs du milieu les
+  répètent : un fichier (`/manifest.webmanifest`) ou une URL avec `__` n'est pas une navigation.
+- Ailleurs, rien ne change : pas de `dataGroups`, donc aucune réponse du back n'est mise en cache.
+
+**Les tests** (`tests/service-worker.test.mjs`) lisent le préfixe du back dans `servers` du contrat, et rejouent sur
+le `ngsw.json` construit la règle du service worker : `/api/auth/magic-link` va au serveur, `/appel/42` reçoit
+l'appli, `/favicon.ico` reste un fichier.
+
 ## Documentation officielle
 
 - Composants : https://angular.dev/guide/components
@@ -593,3 +620,4 @@ it('should call the API on the same origin, under /api, through the client gener
 - Tests des requêtes HTTP : https://angular.dev/guide/http/testing
 - Proxy du serveur de développement : https://angular.dev/tools/cli/serve#proxying-to-a-backend-server
 - ng-openapi-gen : https://github.com/cyclosproject/ng-openapi-gen
+- Configuration du service worker : https://angular.dev/ecosystem/service-workers/config

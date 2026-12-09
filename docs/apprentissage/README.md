@@ -100,4 +100,5 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | `HttpClient`, `Observable`, `Promise` | Client HTTP d'Angular, injectable par défaut depuis Angular 21 (API `fetch`) ; il renvoie un `Observable` (flux RxJS), que le client généré convertit en `Promise`. | PR du ticket n° 12 |
 | `HttpTestingController` | Faux serveur des tests Angular (≈ `MockRestServiceServer`) : `expectOne` vérifie la requête, `flush` y répond. | PR du ticket n° 12 |
 | Proxy du serveur de développement, CORS | `ng serve` relaie `/api` vers le back local : une seule origine, donc pas de CORS (autorisation d'appels venant d'une autre origine) à ouvrir. | PR du ticket n° 12 |
+| Navigation et `navigationUrls` du service worker | Le service worker répond aux navigations (GET qui attend du HTML) avec `index.html` ; `navigationUrls` en exclut des chemins (`!/api/**`) pour qu'ils atteignent le serveur. Déclarer la liste remplace les valeurs par défaut. | PR du ticket n° 20 (2026-12-09), [fiche Angular](angular-pour-dev-java.md) |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
