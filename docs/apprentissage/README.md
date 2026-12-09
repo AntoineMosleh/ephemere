@@ -79,6 +79,22 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Problem Details (RFC 9457) | Format JSON standard des erreurs HTTP (`type`, `title`, `status`, `detail`, `instance`), servi en `application/problem+json`, activé par `spring.mvc.problemdetails.enabled`. | PR du ticket n° 11 |
 | Validation par le contrat | Le test vérifie la vraie réponse HTTP contre `openapi.yaml` (`openapi-request-validator-mockmvc`) : un écart entre code et contrat fait échouer le build. | PR du ticket n° 11 |
 | Fichier de verrouillage npm | `package-lock.json` fige toutes les dépendances, même indirectes, avec leur empreinte ; `npm ci` installe exactement celles-là. | PR du ticket n° 11 |
+| Docker Compose | Fichier `compose.yaml` qui décrit plusieurs conteneurs (ici PostgreSQL et Redis) et leur configuration ; `docker compose up` les démarre ensemble. | PR du ticket n° 8 (2026-12-08) |
+| Empreinte d'image (*digest*) | `image:tag@sha256:…` : identifie l'image à l'octet près, même si le tag est republié ; même principe que les actions figées par SHA. | PR du ticket n° 8 |
+| Testcontainers | Bibliothèque de test qui démarre un vrai PostgreSQL ou Redis dans Docker pendant les tests, puis le jette : jamais de base imitée (H2). | PR du ticket n° 8 |
+| Flyway | Applique au démarrage les scripts SQL versionnés de `db/migration` et note ceux déjà joués dans `flyway_schema_history`. | PR du ticket n° 8 |
+| Moindre privilège PostgreSQL | Deux comptes : `ephemere_migration` possède le schéma (Flyway), `ephemere_app` ne fait que lire et écrire (`ALTER DEFAULT PRIVILEGES`). Une injection SQL ne peut rien supprimer. | PR du ticket n° 8 |
+| Persistance Redis (RDB, AOF) | Redis peut écrire des instantanés (`save`) ou un journal de chaque écriture (`appendonly`) ; on coupe les deux : rien sur disque. | PR du ticket n° 8 |
+| ACL Redis | Utilisateurs Redis avec mot de passe et droits ; `default` désactivé, l'application n'a pas les commandes `@dangerous` (`CONFIG`, `FLUSHALL`…). | PR du ticket n° 8 |
+| Conteneur durci | Système de fichiers en lecture seule, utilisateur non root, aucune capacité Linux (`cap_drop: ALL`), `no-new-privileges`, port lié à `127.0.0.1`. | PR du ticket n° 8 |
+| Contre-épreuve | Casser volontairement la configuration pour vérifier qu'un test échoue vraiment ; attention aux fichiers restés dans `target/`. | PR du ticket n° 8 |
+| Image et conteneur Docker | L'image est un modèle figé (système minimal et logiciel installé), le conteneur est une image qui tourne, isolée ; comme une classe et son instance. | PR du ticket n° 30 (2026-12-08) |
+| Dockerfile multi-étapes | Une étape compile avec le JDK, une autre n'embarque que le JRE et le jar : l'image finale n'a ni compilateur ni code source. | PR du ticket n° 30 |
+| Contexte de construction et `.dockerignore` | Fichiers envoyés à Docker pour construire l'image ; une liste blanche évite d'y envoyer `.env` ou `.git`. | PR du ticket n° 30 |
+| Profil Compose | `profiles: [app]` : un service ne démarre qu'avec `--profile app`. | PR du ticket n° 30 |
+| Réseau Compose | Les services d'un même fichier se joignent par leur nom (`postgres`, `redis`), sans passer par la machine hôte. | PR du ticket n° 30 |
+| `HEALTHCHECK` et `depends_on` | L'image déclare comment vérifier sa santé ; Compose attend qu'un service soit sain (`service_healthy`) avant de lancer ceux qui en dépendent. | PR du ticket n° 30 |
+| Test de fumée | Vérification rapide qu'un système assemblé démarre et répond, sans tester chaque règle. | PR du ticket n° 30 |
 | Client d'API généré (ng-openapi-gen) | Types et fonctions d'appel produits depuis `contracts/openapi.yaml` avant chaque build ; non versionnés, jamais modifiés. | PR du ticket n° 12 (2026-12-08), [fiche Angular](angular-pour-dev-java.md) |
 | Scripts npm `pre…` | npm lance `prebuild` avant `build`, `pretest` avant `test` : ici, la génération du client (≈ phase `generate-sources` de Maven). | PR du ticket n° 12 |
 | `HttpClient`, `Observable`, `Promise` | Client HTTP d'Angular, injectable par défaut depuis Angular 21 (API `fetch`) ; il renvoie un `Observable` (flux RxJS), que le client généré convertit en `Promise`. | PR du ticket n° 12 |
