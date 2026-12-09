@@ -1,7 +1,7 @@
 # Angular pour un développeur Java/Spring
 
-Visite guidée du front d'Éphémère tel qu'il est après les tickets #9 (squelette) et #10 (thème), avec le vrai
-code du dépôt et des comparaisons avec Java et Spring.
+Visite guidée du front d'Éphémère tel qu'il est après les tickets #9 (squelette), #10 (thème) et #12 (client
+d'API généré) et #20 (service worker et chemins du back), avec le vrai code du dépôt et des comparaisons avec Java et Spring.
 
 > Les extraits datent du 2026-12-08. **Le code fait foi** : en cas d'écart, c'est cette fiche qu'il faut corriger.
 
@@ -427,20 +427,186 @@ lue avant le CSS) ; aucun `<script>` en ligne ni attribut `onclick=` dans le `in
 frontend/
 ├── package.json, package-lock.json   ← dépendances (≈ pom.xml)
 ├── angular.json                      ← réglages du build
+├── ng-openapi-gen.json               ← génération du client d'API (#12)
 ├── ngsw-config.json                  ← cache du service worker
 ├── public/                           ← icônes, manifest.webmanifest
 ├── src/
 │   ├── index.html                    ← l'unique page, avec <app-root>
+│   ├── proxy.conf.json               ← /api relayé vers le back en développement (#12)
 │   ├── main.ts                       ← démarrage (≈ SpringApplication.run)
 │   ├── styles.scss                   ← thème Material et règles globales
 │   ├── styles/tokens.scss            ← les couleurs, nulle part ailleurs
 │   └── app/
+│       ├── api/                      ← client d'API GÉNÉRÉ, non versionné, jamais modifié (#12)
 │       ├── app.ts, app.html, app.scss   ← composant racine
 │       ├── app.routes.ts             ← table des routes
 │       ├── app.config.ts             ← providers (≈ @Configuration)
 │       └── *.spec.ts                 ← tests unitaires Vitest
 └── tests/*.test.mjs                  ← tests sur le build de production
 ```
+
+## 8. Le client d'API généré (#12)
+
+**Le principe** est le même que côté back. Le plugin Maven `openapi-generator` lit `contracts/openapi.yaml` et produit
+des interfaces Java et des DTO. Côté front, **ng-openapi-gen** lit le même contrat et produit des types TypeScript et
+des fonctions d'appel. On n'écrit **aucun appel HTTP à la main** (ADR 0005).
+
+### La configuration : `ng-openapi-gen.json` et les scripts npm
+
+```json
+{
+  "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "../contracts/openapi.yaml",
+  "output": "src/app/api"
+}
+```
+
+```json
+"generate:api": "ng-openapi-gen",
+"prestart": "npm run generate:api",
+"prebuild": "npm run generate:api",
+"pretest": "npm run generate:api",
+"prewatch": "npm run generate:api",
+"test:build": "npm run build && node --test \"tests/*.test.mjs\""
+```
+
+- npm lance **automatiquement** le script `preX` avant le script `X` : `npm test` régénère donc le client, puis lance
+  les tests. C'est l'équivalent d'un plugin Maven attaché à la phase `generate-sources`.
+- `src/app/api/` est dans `.gitignore` (décision : le client n'est pas versionné, le contrat est l'unique source) et
+  dans les exclusions d'ESLint (`globalIgnores`) : on ne relit ni ne corrige un code qu'on ne modifie jamais.
+- `tsconfig.app.json` inclut `src/**/*.ts` : le code généré est compilé en **TypeScript strict** à chaque build.
+
+### Ce qui est généré
+
+```ts
+// src/app/api/models/version-response.ts : un type (≈ un DTO, mais sans code à l'exécution)
+export interface VersionResponse {
+  /** Version d'Éphémère, au format SemVer. */
+  version: string;
+}
+```
+
+```ts
+// src/app/api/fn/system/get-version.ts : une fonction par opération du contrat
+export function getVersion(http: HttpClient, rootUrl: string, params?: GetVersion$Params, context?: HttpContext)
+  : Observable<StrictHttpResponse<VersionResponse>> {
+  const rb = new RequestBuilder(rootUrl, getVersion.PATH, 'get');
+  ...
+}
+getVersion.PATH = '/version';
+```
+
+```ts
+// src/app/api/api.ts : un service injectable qui exécute ces fonctions
+@Injectable({ providedIn: 'root' })
+export class Api {
+  ...
+  async invoke<P, R>(fn: ..., params: P, context?: HttpContext): Promise<R> { ... }
+}
+```
+
+- **`interface`** en TypeScript décrit seulement une forme : elle disparaît à la compilation. C'est un contrôle de
+  types, pas une classe.
+- **`@Injectable({ providedIn: 'root' })`** déclare un service singleton disponible partout, sans rien ajouter dans
+  `app.config.ts` (≈ un `@Service` détecté automatiquement).
+- **`Observable`** (bibliothèque RxJS) est un flux de valeurs à venir ; `HttpClient` en renvoie un pour chaque
+  requête. `invoke` le transforme en **`Promise`** (une seule valeur à venir, ≈ `CompletableFuture`), plus simple à
+  lire avec `await`.
+- **L'adresse racine** vaut `/api`, tirée de `servers` dans le contrat (`ApiConfiguration.rootUrl`). Le front et
+  l'API sont sur la même origine (ADR 0012), donc `/api` est la bonne valeur en développement comme en production.
+
+Utilisation dans un futur composant (**illustration, pas du code du dépôt**) :
+
+```ts
+export class VersionBadge {
+  private readonly api = inject(Api);              // ≈ injection par constructeur
+  protected readonly version = signal<string | null>(null);
+
+  async ngOnInit() {
+    const response = await this.api.invoke(getVersion);   // GET /api/version
+    this.version.set(response.version);
+  }
+}
+```
+
+### `HttpClient` : rien à configurer
+
+Depuis Angular 21, `HttpClient` est **injectable par défaut** et utilise l'API `fetch` du navigateur. `app.config.ts`
+n'a donc pas besoin de `provideHttpClient()`. On ne l'ajoutera que pour une fonctionnalité précise (un intercepteur,
+par exemple).
+
+### Le test : `HttpTestingController`
+
+```ts
+it('should call the API on the same origin, under /api, through the client generated from the contract', async () => {
+  TestBed.configureTestingModule({ providers: [...appConfig.providers, provideHttpClientTesting()] });
+  const httpTesting = TestBed.inject(HttpTestingController);
+
+  const response = TestBed.inject(Api).invoke(getVersion);
+  const request = httpTesting.expectOne({ method: 'GET', url: '/api/version' });
+  request.flush({ version: '1.4.0' });
+
+  expect((await response).version).toBe('1.4.0');
+  httpTesting.verify();
+});
+```
+
+- `provideHttpClientTesting()` remplace le réseau par un **faux serveur** (≈ `MockRestServiceServer` de Spring).
+- `[...appConfig.providers, ...]` : l'opérateur `...` recopie les éléments d'un tableau dans un autre.
+- `expectOne` vérifie qu'**une** requête `GET /api/version` est partie, `flush` y répond, `verify` vérifie qu'aucune
+  autre requête n'a été faite.
+- Le test lit `.version` à travers le type généré : si le champ est renommé dans le contrat, **la compilation casse**
+  (`TS2339: Property 'version' does not exist on type 'VersionResponse'`), comme une interface Java modifiée.
+
+### Le proxy du serveur de développement : `src/proxy.conf.json`
+
+```json
+{
+  "/api/**": {
+    "target": "http://localhost:8080"
+  }
+}
+```
+
+```json
+"serve": {
+  "builder": "@angular/build:dev-server",
+  "options": { "proxyConfig": "src/proxy.conf.json" },
+```
+
+- En développement, le front est servi sur le port 4200 et le back sur le port 8080. `ng serve` relaie tout ce qui
+  commence par `/api` vers le back : le navigateur ne voit **qu'une origine**, comme derrière Caddy en production.
+- Pas d'origine différente, donc pas de **CORS** à ouvrir. Le CORS est le mécanisme par lequel un serveur autorise
+  des pages d'une autre origine à l'appeler ; ne pas l'ouvrir, c'est une surface d'attaque en moins.
+- `/api/**` couvre `/api` et tout ce qui est en dessous, mais pas `/api-docs` (`/api` seul l'aurait couvert).
+- Ce fichier sert seulement à `ng serve` : il n'est pas dans le build livré.
+
+## 9. Le service worker et les chemins du back (#20)
+
+Le service worker (partie 5) répond lui-même aux **navigations** : quand on ouvre une URL de l'appli, il renvoie
+`index.html` depuis son cache, et le routeur Angular affiche la bonne page, même hors ligne. Une navigation, c'est une
+requête `GET` qui attend du HTML, comme un clic sur un lien ou une URL tapée dans la barre d'adresse.
+
+**Le risque.** Un futur lien de connexion du back (`/api/...?token=...`, reçu par e-mail) serait lui aussi une
+navigation. Sans précaution, une PWA installée le servirait avec `index.html` : la requête n'atteindrait jamais le
+serveur, et le jeton resterait inutilisé dans la barre d'adresse.
+
+**La correction**, dans `ngsw-config.json` :
+
+```json
+"navigationUrls": ["/**", "!/**/*.*", "!/**/*__*", "!/**/*__*/**", "!/api", "!/api/**"],
+```
+
+- Le service worker traite une URL comme une navigation si elle correspond à **au moins un** motif positif et à
+  **aucun** motif négatif (ceux qui commencent par `!`). La query string (`?token=...`) est ignorée.
+- `/**` : toutes les URL. `!/api` et `!/api/**` : `/api` et tout ce qui est en dessous vont au serveur.
+- Piège : déclarer `navigationUrls` **remplace** les valeurs par défaut d'Angular. Les trois motifs du milieu les
+  répètent : un fichier (`/manifest.webmanifest`) ou une URL avec `__` n'est pas une navigation.
+- Ailleurs, rien ne change : pas de `dataGroups`, donc aucune réponse du back n'est mise en cache.
+
+**Les tests** (`tests/service-worker.test.mjs`) lisent le préfixe du back dans `servers` du contrat, et rejouent sur
+le `ngsw.json` construit la règle du service worker : `/api/auth/magic-link` va au serveur, `/appel/42` reçoit
+l'appli, `/favicon.ico` reste un fichier.
 
 ## Documentation officielle
 
@@ -450,3 +616,8 @@ frontend/
 - Signals : https://angular.dev/guide/signals
 - Tests : https://angular.dev/guide/testing
 - Thème Material : https://material.angular.dev/guide/theming
+- `HttpClient` : https://angular.dev/guide/http/setup
+- Tests des requêtes HTTP : https://angular.dev/guide/http/testing
+- Proxy du serveur de développement : https://angular.dev/tools/cli/serve#proxying-to-a-backend-server
+- ng-openapi-gen : https://github.com/cyclosproject/ng-openapi-gen
+- Configuration du service worker : https://angular.dev/ecosystem/service-workers/config

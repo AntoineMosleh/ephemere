@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# API client generated from contracts/openapi.yaml at each build (ADR 0005, never edited by hand)
+/src/app/api/
