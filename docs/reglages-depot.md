@@ -49,7 +49,7 @@ passer au vert. Un fichier `CODEOWNERS` imposant ta revue est impossible tant qu
 | Contrôle | Outil | Analyse | Bloque si |
 |---|---|---|---|
 | `codeql (…)` | CodeQL, suite `security-extended` | Code Java, TypeScript et workflows | Alerte de sécurité haute ou plus (règle `code_scanning`) |
-| `kics` | KICS | Dockerfile, Compose, workflows | Gravité haute (`--fail-on high`) |
+| `kics` | KICS | Dockerfile, Compose, workflows | Gravité haute ou critique (`--fail-on critical,high`) |
 | `trivy-deps` | Trivy | Dépendances Maven et npm, développement compris | Faille critique |
 | `trivy-image` | Trivy | Image Docker de l'application, avec son SBOM (CycloneDX, conservé 90 jours) | Faille critique |
 
@@ -57,6 +57,9 @@ passer au vert. Un fichier `CODEOWNERS` imposant ta revue est impossible tant qu
 - Trivy et KICS tournent depuis leurs **images officielles figées par empreinte**, jamais par leurs actions GitHub
   (détournées en mars 2026).
 - CodeQL et Trivy tournent aussi chaque semaine : de nouvelles failles et règles paraissent sans que le code change.
+- Les journaux de la CI sont **publics** : un contrôle bloquant n'y écrit jamais le détail d'une faille (rapport jetable,
+  message générique renvoyant à l'onglet Security).
+- Trivy analyse l'image depuis une archive (`docker save`), sans accès au socket Docker, qui lui donnerait la machine.
 - Faux positifs de KICS : commentaire `# kics-scan ignore-line` sur la ligne précédente, jamais d'exclusion globale.
 
 ## Appliquer ou vérifier les réglages

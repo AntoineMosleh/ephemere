@@ -21,22 +21,7 @@ updates:
       include: scope
     open-pull-requests-limit: 5
   - package-ecosystem: npm
-    directory: /frontend
-    schedule:
-      interval: weekly
-      day: monday
-      timezone: Europe/Paris
-    cooldown:
-      default-days: 7
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
-    commit-message:
-      prefix: chore
-      include: scope
-    open-pull-requests-limit: 5
-  - package-ecosystem: npm
-    directory: /contracts
+    directories: [/frontend, /contracts]
     schedule:
       interval: weekly
       day: monday

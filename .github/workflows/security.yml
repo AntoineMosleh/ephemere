@@ -34,13 +34,28 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Scan the Dockerfile, Compose file and workflows (fails on high severity)
+      - name: Scan the Dockerfile, Compose file and workflows (fails on high or critical severity)
         run: |
           mkdir -p "$RUNNER_TEMP/kics"
+          # CI logs are public and the KICS console summarises its findings: keep it in a throwaway file
+          # and never print the details of an unfixed issue (ticket #14).
+          status=0
           docker run --rm --user "$(id -u):$(id -g)" \
-            --volume "$GITHUB_WORKSPACE:/src:ro" --volume "$RUNNER_TEMP/kics:/out" \
+            --volume "$GITHUB_WORKSPACE:/src:ro" \
+            --volume "$RUNNER_TEMP/kics:/out" \
             "$KICS_IMAGE" scan --path /src --type Dockerfile,DockerCompose,CICD \
-            --output-path /out --report-formats sarif --fail-on high --no-progress --ci
+            --output-path /out --report-formats sarif \
+            --fail-on critical,high --no-progress --ci \
+            > "$RUNNER_TEMP/kics-console.txt" 2>&1 || status=$?
+          # KICS exit codes: 60 critical, 50 high (the only ones enabled by --fail-on); anything else is a failure.
+          if [ "$status" -eq 60 ] || [ "$status" -eq 50 ]; then
+            echo "::error::High or critical configuration issue: see the KICS alerts in the Security tab."
+            exit 1
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::The KICS scan failed (exit code $status)."
+            grep -vE '(CRITICAL|HIGH|MEDIUM|LOW|INFO)' "$RUNNER_TEMP/kics-console.txt" | tail -20
+            exit 1
+          fi
       - name: Publish the KICS results
         if: ${{ !cancelled() }}
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -70,15 +85,29 @@ jobs:
       - name: Resolve the Maven dependencies into the local repository
         working-directory: backend
         run: ./mvnw --batch-mode --no-transfer-progress dependency:resolve
-      - name: Scan Maven and npm dependencies (full SARIF report)
+      - name: Scan Maven and npm dependencies, fail on any critical vulnerability
         run: |
           mkdir -p "$RUNNER_TEMP/trivy" "$RUNNER_TEMP/trivy-cache"
           trivy() {
-            docker run --rm               --volume "$GITHUB_WORKSPACE:/src:ro" --volume "$HOME/.m2:/root/.m2:ro"               --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" --volume "$RUNNER_TEMP/trivy:/out"               "$TRIVY_IMAGE" fs --scanners vuln --offline-scan --include-dev-deps "$@" /src
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/src:ro" \
+              --volume "$HOME/.m2:/root/.m2:ro" \
+              --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+              --volume "$RUNNER_TEMP/trivy:/out" \
+              "$TRIVY_IMAGE" fs --scanners vuln --offline-scan --include-dev-deps "$@" /src
           }
+          # Full report, every severity: published in the Security tab, visible to administrators only.
           trivy --format sarif --output /out/deps.sarif
-          echo "Gate: fail on any critical vulnerability"
-          trivy --severity CRITICAL --exit-code 1
+          # Gate. CI logs are public: never print the details of an unfixed vulnerability (ticket #14).
+          status=0
+          trivy --severity CRITICAL --exit-code 3 --format json --output /out/gate.json || status=$?
+          if [ "$status" -eq 3 ]; then
+            echo "::error::Critical vulnerability in the dependencies: see the Trivy alerts in the Security tab."
+            exit 1
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::The Trivy dependency scan failed (exit code $status)."
+            exit 1
+          fi
       - name: Publish the Trivy dependency results
         if: ${{ !cancelled() }}
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -97,19 +126,36 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build the application image
-        run: docker build --file backend/Dockerfile --tag ephemere-app:scan .
+      - name: Build the application image and export it as an archive
+        run: |
+          docker build --file backend/Dockerfile --tag ephemere-app:scan .
+          # Trivy reads the archive: it never gets the Docker socket, which would make it root on the runner.
+          mkdir -p "$RUNNER_TEMP/image"
+          docker save ephemere-app:scan --output "$RUNNER_TEMP/image/app.tar"
       - name: Scan the image, produce its SBOM, fail on any critical vulnerability
         run: |
           mkdir -p "$RUNNER_TEMP/trivy" "$RUNNER_TEMP/trivy-cache"
           trivy() {
-            docker run --rm               --volume /var/run/docker.sock:/var/run/docker.sock               --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" --volume "$RUNNER_TEMP/trivy:/out"               "$TRIVY_IMAGE" image "$@" ephemere-app:scan
+            docker run --rm \
+              --volume "$RUNNER_TEMP/image:/in:ro" \
+              --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+              --volume "$RUNNER_TEMP/trivy:/out" \
+              "$TRIVY_IMAGE" image --input /in/app.tar "$@"
           }
+          # Full report, every severity: published in the Security tab, visible to administrators only.
           trivy --scanners vuln --format sarif --output /out/image.sarif
           # Inventory of every component of the image (SBOM, CycloneDX format).
           trivy --format cyclonedx --output /out/sbom.cdx.json
-          echo "Gate: fail on any critical vulnerability"
-          trivy --scanners vuln --severity CRITICAL --exit-code 1
+          # Gate. CI logs are public: never print the details of an unfixed vulnerability (ticket #14).
+          status=0
+          trivy --scanners vuln --severity CRITICAL --exit-code 3 --format json --output /out/gate.json || status=$?
+          if [ "$status" -eq 3 ]; then
+            echo "::error::Critical vulnerability in the application image: see the Trivy alerts in the Security tab."
+            exit 1
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::The Trivy image scan failed (exit code $status)."
+            exit 1
+          fi
       - name: Publish the Trivy image results
         if: ${{ !cancelled() }}
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
