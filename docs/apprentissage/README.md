@@ -107,4 +107,8 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Détournement de tags | Attaque de la chaîne logicielle : un tag d'action ou d'image est republié vers du code malveillant (Trivy et KICS, mars 2026). Parade : figer par SHA ou empreinte. | PR du ticket n° 14 |
 | `cooldown` Dependabot | Attendre qu'une version ait quelques jours avant de la proposer, le temps qu'une version piratée soit repérée. | PR du ticket n° 14 |
 | Faux positif | Alerte qui ne correspond pas à un vrai problème ; on l'exclut au plus près (une ligne), avec justification, jamais pour tout un fichier. | PR du ticket n° 14 |
+| Playwright, projets, émulation mobile | Pilote un vrai Chromium depuis un test ; chaque projet rejoue les tests dans une configuration (bureau, Pixel 7 émulé). | PR du ticket n° 15 (2026-12-09), [fiche Angular](angular-pour-dev-java.md) |
+| Trace Playwright | Enregistrement pas à pas d'un test (DOM, réseau, console), ouvert avec `show-trace` ; gardé seulement en cas d'échec. | PR du ticket n° 15 |
+| Job dans un conteneur | `container:` fait tourner les étapes d'un job dans une image Docker, ici celle de Playwright figée par empreinte. | PR du ticket n° 15 |
+| Artefact GitHub Actions | Fichier joint à une exécution (`upload-artifact`), téléchargeable depuis GitHub pendant la durée de rétention choisie. | PR du ticket n° 15 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
