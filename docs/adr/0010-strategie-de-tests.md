@@ -27,7 +27,7 @@ le test qui échoue fait l'objet d'un **commit séparé, avant le code** (`test:
 | Intégration | Spring Boot Test, **Testcontainers** (vrais PostgreSQL et Redis) | Repositories, WebSocket, sécurité |
 | Architecture | Spring Modulith (`verify()`) | Frontières entre modules |
 | Contrat | Validation OpenAPI et AsyncAPI | API conforme au contrat |
-| Front | Lanceur par défaut d'Angular 22 (à confirmer au premier ticket front) | Composants, services |
+| Front | **Vitest**, avec **jsdom** pour simuler le DOM, via le builder `@angular/build:unit-test` : lanceur par défaut d'Angular 22, confirmé sur Angular 22.3 ([Testing, angular.dev](https://angular.dev/guide/testing), consulté le 2026-12-09) | Composants, services |
 | Bout en bout | **Playwright** | Parcours critiques |
 
 **Parcours Playwright** (sur chaque PR) :
@@ -44,6 +44,10 @@ le test qui échoue fait l'objet d'un **commit séparé, avant le code** (`test:
 
 **Garantie de confidentialité testée :** un test vérifie qu'à la fin d'une discussion non signalée,
 aucune clé Redis ne subsiste et aucune ligne de contenu n'existe en base.
+
+> **Note du 2026-12-09 :** la ligne « Front » du tableau des niveaux, marquée « à confirmer au premier ticket front »,
+> nomme désormais le lanceur retenu (Vitest et jsdom), confirmé pendant le ticket n° 9 et acté par le ticket n° 19.
+> Le reste de l'ADR est inchangé et son statut reste « accepté ».
 
 ## Conséquences
 - (+) Les tests expriment la règle avant la solution. Le relecteur voit l'intention.
