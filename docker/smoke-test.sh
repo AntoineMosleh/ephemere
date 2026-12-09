@@ -5,11 +5,14 @@
 # Usage, from the repository root (stop your own `docker compose` first: same ports):
 #   bash docker/smoke-test.sh
 set -euo pipefail
+# Git Bash on Windows rewrites arguments such as /tmp/probe into Windows paths: disable it (no effect on Linux).
+export MSYS_NO_PATHCONV=1
 
 cd "$(dirname "$0")/.."
 
 project=ephemere-smoke
-env_file=$(mktemp)
+# Relative path, so that Docker understands it on Windows too; ignored by .gitignore (.env.*), removed on exit.
+env_file=$(mktemp ./.env.smoke.XXXXXX)
 compose=(docker compose --project-name "$project" --env-file "$env_file" --profile app)
 
 cleanup() {
@@ -36,10 +39,15 @@ uid=$("${compose[@]}" exec -T app id -u)
 [[ "$uid" != "0" ]] || fail "le conteneur tourne en root"
 echo "OK  utilisateur non root (uid $uid)"
 
-if "${compose[@]}" exec -T app sh -c 'touch /app/probe' 2>/dev/null; then
+# As root, owner of /app: Unix permissions would allow the write, only the read-only mount forbids it.
+# (As uid 10001, the write would fail anyway, read-only or not: that check could never fail.)
+if "${compose[@]}" exec -T --user 0 app touch /app/probe 2>/dev/null; then
   fail "le système de fichiers est accessible en écriture"
 fi
-echo "OK  système de fichiers en lecture seule"
+echo "OK  système de fichiers en lecture seule (même pour root)"
+
+"${compose[@]}" exec -T app touch /tmp/probe || fail "/tmp n'est pas accessible en écriture"
+echo "OK  seul /tmp (en mémoire) est accessible en écriture"
 
 binding=$("${compose[@]}" port app 8080)
 [[ "$binding" == 127.0.0.1:* ]] || fail "port publié hors de 127.0.0.1 : $binding"
