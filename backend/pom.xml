@@ -68,6 +68,12 @@
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- DEMO #14 ONLY, NEVER MERGE: Log4Shell (CVE-2021-44228, critical) must make trivy-deps fail. -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>2.14.1</version>
+        </dependency>
         <!-- Redis for what is ephemeral, without persistence (ADR 0003). -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
