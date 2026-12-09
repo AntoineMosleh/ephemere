@@ -20,6 +20,7 @@ concurrency:
 
 env:
   KICS_IMAGE: checkmarx/kics:v2.2.3@sha256:3a4b37f6dc3e76b0169130e670f439f6d58e3a297734ff9ce1ceac5430634120
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 
 jobs:
   kics:
@@ -46,3 +47,79 @@ jobs:
         with:
           sarif_file: ${{ runner.temp }}/kics/results.sarif
           category: kics
+
+  trivy-deps:
+    name: trivy-deps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      # Trivy resolves transitive Maven dependencies from ~/.m2, offline: querying Maven Central
+      # for hundreds of poms gets rate-limited (429) and makes the scan flaky.
+      - name: Resolve the Maven dependencies into the local repository
+        working-directory: backend
+        run: ./mvnw --batch-mode --no-transfer-progress dependency:resolve
+      - name: Scan Maven and npm dependencies (full SARIF report)
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy" "$RUNNER_TEMP/trivy-cache"
+          trivy() {
+            docker run --rm               --volume "$GITHUB_WORKSPACE:/src:ro" --volume "$HOME/.m2:/root/.m2:ro"               --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" --volume "$RUNNER_TEMP/trivy:/out"               "$TRIVY_IMAGE" fs --scanners vuln --offline-scan --include-dev-deps "$@" /src
+          }
+          trivy --format sarif --output /out/deps.sarif
+          echo "Gate: fail on any critical vulnerability"
+          trivy --severity CRITICAL --exit-code 1
+      - name: Publish the Trivy dependency results
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: ${{ runner.temp }}/trivy/deps.sarif
+          category: trivy-deps
+
+  trivy-image:
+    name: trivy-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the application image
+        run: docker build --file backend/Dockerfile --tag ephemere-app:scan .
+      - name: Scan the image, produce its SBOM, fail on any critical vulnerability
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy" "$RUNNER_TEMP/trivy-cache"
+          trivy() {
+            docker run --rm               --volume /var/run/docker.sock:/var/run/docker.sock               --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" --volume "$RUNNER_TEMP/trivy:/out"               "$TRIVY_IMAGE" image "$@" ephemere-app:scan
+          }
+          trivy --scanners vuln --format sarif --output /out/image.sarif
+          # Inventory of every component of the image (SBOM, CycloneDX format).
+          trivy --format cyclonedx --output /out/sbom.cdx.json
+          echo "Gate: fail on any critical vulnerability"
+          trivy --scanners vuln --severity CRITICAL --exit-code 1
+      - name: Publish the Trivy image results
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: ${{ runner.temp }}/trivy/image.sarif
+          category: trivy-image
+      - name: Keep the SBOM
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: ${{ runner.temp }}/trivy/sbom.cdx.json
+          retention-days: 90
