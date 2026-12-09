@@ -101,4 +101,8 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | `HttpTestingController` | Faux serveur des tests Angular (≈ `MockRestServiceServer`) : `expectOne` vérifie la requête, `flush` y répond. | PR du ticket n° 12 |
 | Proxy du serveur de développement, CORS | `ng serve` relaie `/api` vers le back local : une seule origine, donc pas de CORS (autorisation d'appels venant d'une autre origine) à ouvrir. | PR du ticket n° 12 |
 | Navigation et `navigationUrls` du service worker | Le service worker répond aux navigations (GET qui attend du HTML) avec `index.html` ; `navigationUrls` en exclut des chemins (`!/api/**`) pour qu'ils atteignent le serveur. Déclarer la liste remplace les valeurs par défaut. | PR du ticket n° 20 (2026-12-09), [fiche Angular](angular-pour-dev-java.md) |
+| Playwright, projets, émulation mobile | Pilote un vrai Chromium depuis un test ; chaque projet rejoue les tests dans une configuration (bureau, Pixel 7 émulé). | PR du ticket n° 15 (2026-12-09), [fiche Angular](angular-pour-dev-java.md) |
+| Trace Playwright | Enregistrement pas à pas d'un test (DOM, réseau, console), ouvert avec `show-trace` ; gardé seulement en cas d'échec. | PR du ticket n° 15 |
+| Job dans un conteneur | `container:` fait tourner les étapes d'un job dans une image Docker, ici celle de Playwright figée par empreinte. | PR du ticket n° 15 |
+| Artefact GitHub Actions | Fichier joint à une exécution (`upload-artifact`), téléchargeable depuis GitHub pendant la durée de rétention choisie. | PR du ticket n° 15 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |

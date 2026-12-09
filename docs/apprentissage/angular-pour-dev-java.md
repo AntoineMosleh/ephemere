@@ -1,7 +1,8 @@
 # Angular pour un développeur Java/Spring
 
 Visite guidée du front d'Éphémère tel qu'il est après les tickets #9 (squelette), #10 (thème) et #12 (client
-d'API généré) et #20 (service worker et chemins du back), avec le vrai code du dépôt et des comparaisons avec Java et Spring.
+d'API généré), #20 (service worker et chemins du back)
+et #15 (tests de bout en bout Playwright), avec le vrai code du dépôt et des comparaisons avec Java et Spring.
 
 > Les extraits datent du 2026-12-08. **Le code fait foi** : en cas d'écart, c'est cette fiche qu'il faut corriger.
 
@@ -608,6 +609,52 @@ serveur, et le jeton resterait inutilisé dans la barre d'adresse.
 le `ngsw.json` construit la règle du service worker : `/api/auth/magic-link` va au serveur, `/appel/42` reçoit
 l'appli, `/favicon.ico` reste un fichier.
 
+## 10. Les tests de bout en bout avec Playwright (#15)
+
+**Playwright** pilote un **vrai navigateur** (Chromium) depuis un script : il ouvre des pages, clique, et vérifie ce
+qui s'affiche. Il complète Vitest, dont le faux navigateur (jsdom) ne charge ni les styles ni le service worker.
+C'est l'équivalent d'un test Selenium côté Java.
+
+```ts
+// frontend/e2e/home.spec.ts
+test('the home page opens, in French, under the name Éphémère', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page).toHaveTitle('Éphémère');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+});
+```
+
+- `page` est un onglet du navigateur, fourni par Playwright à chaque test.
+- `expect(...).toHaveTitle(...)` **réessaie** jusqu'à ce que la condition soit vraie (5 s par défaut) : pas besoin
+  d'attendre à la main que la page soit chargée.
+
+```ts
+// frontend/playwright.config.ts (extraits)
+use: { baseURL: BASE_URL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+projects: [
+  { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+  { name: 'mobile', use: { ...devices['Pixel 7'] } },
+],
+webServer: { command: `node e2e/serve-build.mjs ${PORT}`, url: BASE_URL, reuseExistingServer: !isCi },
+```
+
+- **Projets** : chaque test tourne deux fois, en bureau et en mobile émulé (taille d'écran, tactile, agent
+  utilisateur d'un Pixel 7). Pixel plutôt qu'iPhone : les modèles d'iPhone supposent WebKit, et seul Chromium est
+  installé.
+- **Traces** : un enregistrement pas à pas du test (DOM, réseau, console), à ouvrir avec
+  `npx playwright show-trace trace.zip`. Gardées **seulement en cas d'échec**, avec une capture d'écran. Une trace
+  enregistre le contenu des pages : les tests n'utilisent que des données fictives (règle 1 de CLAUDE.md).
+- **`webServer`** : Playwright démarre le serveur avant les tests et l'arrête après. `npm run e2e` construit d'abord
+  le build de production (`pree2e`), puis `e2e/serve-build.mjs` le sert tel qu'il sera livré, sur `127.0.0.1`, sans
+  jamais sortir du dossier du build.
+
+**En CI**, le job `front-e2e` tourne dans un **conteneur** : l'image officielle de Playwright, qui contient déjà
+Chromium, figée par son empreinte `sha256`. Pourquoi : `npx playwright install` télécharge le navigateur sans vérifier
+d'empreinte ni de signature (seulement la taille). Node 24 y est réinstallé, car l'image fournit Node 26. Si un test
+échoue, les traces sont envoyées comme **artefact** (fichier joint à l'exécution, téléchargeable depuis GitHub) pendant
+7 jours.
+
 ## Documentation officielle
 
 - Composants : https://angular.dev/guide/components
@@ -621,3 +668,5 @@ l'appli, `/favicon.ico` reste un fichier.
 - Proxy du serveur de développement : https://angular.dev/tools/cli/serve#proxying-to-a-backend-server
 - ng-openapi-gen : https://github.com/cyclosproject/ng-openapi-gen
 - Configuration du service worker : https://angular.dev/ecosystem/service-workers/config
+- Playwright : https://playwright.dev/docs/intro
+- Playwright en CI et dans Docker : https://playwright.dev/docs/ci et https://playwright.dev/docs/docker
