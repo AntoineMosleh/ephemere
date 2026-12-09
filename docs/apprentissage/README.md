@@ -101,6 +101,12 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | `HttpTestingController` | Faux serveur des tests Angular (≈ `MockRestServiceServer`) : `expectOne` vérifie la requête, `flush` y répond. | PR du ticket n° 12 |
 | Proxy du serveur de développement, CORS | `ng serve` relaie `/api` vers le back local : une seule origine, donc pas de CORS (autorisation d'appels venant d'une autre origine) à ouvrir. | PR du ticket n° 12 |
 | Navigation et `navigationUrls` du service worker | Le service worker répond aux navigations (GET qui attend du HTML) avec `index.html` ; `navigationUrls` en exclut des chemins (`!/api/**`) pour qu'ils atteignent le serveur. Déclarer la liste remplace les valeurs par défaut. | PR du ticket n° 20 (2026-12-09), [fiche Angular](angular-pour-dev-java.md) |
+| SARIF et onglet Security | Format JSON standard des résultats d'analyse ; GitHub l'affiche dans l'onglet « Security » et en annotations sur la PR. | PR du ticket n° 14 (2026-12-09) |
+| Blocage par code scanning | Règle de ruleset qui refuse la fusion si un outil (ici CodeQL) signale une alerte au-dessus d'un seuil. | PR du ticket n° 14 |
+| SBOM | Inventaire de tous les composants d'une image (*Software Bill of Materials*), ici au format CycloneDX : savoir en minutes si une faille nous concerne. | PR du ticket n° 14 |
+| Détournement de tags | Attaque de la chaîne logicielle : un tag d'action ou d'image est republié vers du code malveillant (Trivy et KICS, mars 2026). Parade : figer par SHA ou empreinte. | PR du ticket n° 14 |
+| `cooldown` Dependabot | Attendre qu'une version ait quelques jours avant de la proposer, le temps qu'une version piratée soit repérée. | PR du ticket n° 14 |
+| Faux positif | Alerte qui ne correspond pas à un vrai problème ; on l'exclut au plus près (une ligne), avec justification, jamais pour tout un fichier. | PR du ticket n° 14 |
 | Playwright, projets, émulation mobile | Pilote un vrai Chromium depuis un test ; chaque projet rejoue les tests dans une configuration (bureau, Pixel 7 émulé). | PR du ticket n° 15 (2026-12-09), [fiche Angular](angular-pour-dev-java.md) |
 | Trace Playwright | Enregistrement pas à pas d'un test (DOM, réseau, console), ouvert avec `show-trace` ; gardé seulement en cas d'échec. | PR du ticket n° 15 |
 | Job dans un conteneur | `container:` fait tourner les étapes d'un job dans une image Docker, ici celle de Playwright figée par empreinte. | PR du ticket n° 15 |

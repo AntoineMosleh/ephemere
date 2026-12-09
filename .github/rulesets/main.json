@@ -37,7 +37,21 @@
           { "context": "contract-lint", "integration_id": 15368 },
           { "context": "front-lint", "integration_id": 15368 },
           { "context": "front-test", "integration_id": 15368 },
-          { "context": "front-build", "integration_id": 15368 }
+          { "context": "front-build", "integration_id": 15368 },
+          { "context": "codeql (java-kotlin)", "integration_id": 15368 },
+          { "context": "codeql (javascript-typescript)", "integration_id": 15368 },
+          { "context": "codeql (actions)", "integration_id": 15368 },
+          { "context": "kics", "integration_id": 15368 },
+          { "context": "trivy-deps", "integration_id": 15368 },
+          { "context": "trivy-image", "integration_id": 15368 }
+        ]
+      }
+    },
+    {
+      "type": "code_scanning",
+      "parameters": {
+        "code_scanning_tools": [
+          { "tool": "CodeQL", "alerts_threshold": "errors", "security_alerts_threshold": "high_or_higher" }
         ]
       }
     }

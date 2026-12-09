@@ -1,0 +1,171 @@
+# Security analyses of configuration, dependencies and image (ticket #14, ADR 0011, 0015).
+# Tools run from their official container images pinned by digest, never through their GitHub actions:
+# the Trivy and KICS actions were hijacked in March 2026 (mutable tags pointing to credential stealers).
+# Results are published as SARIF in the "Security" tab by GitHub's own upload action.
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, because new vulnerabilities are published even when our dependencies do not change.
+    - cron: '43 4 * * 1'
+
+permissions: {}
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  KICS_IMAGE: checkmarx/kics:v2.2.3@sha256:3a4b37f6dc3e76b0169130e670f439f6d58e3a297734ff9ce1ceac5430634120
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+
+jobs:
+  kics:
+    name: kics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan the Dockerfile, Compose file and workflows (fails on high or critical severity)
+        run: |
+          mkdir -p "$RUNNER_TEMP/kics"
+          # CI logs are public and the KICS console summarises its findings: keep it in a throwaway file
+          # and never print the details of an unfixed issue (ticket #14).
+          status=0
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --volume "$GITHUB_WORKSPACE:/src:ro" \
+            --volume "$RUNNER_TEMP/kics:/out" \
+            "$KICS_IMAGE" scan --path /src --type Dockerfile,DockerCompose,CICD \
+            --output-path /out --report-formats sarif \
+            --fail-on critical,high --no-progress --ci \
+            > "$RUNNER_TEMP/kics-console.txt" 2>&1 || status=$?
+          # KICS exit codes: 60 critical, 50 high (the only ones enabled by --fail-on); anything else is a failure.
+          if [ "$status" -eq 60 ] || [ "$status" -eq 50 ]; then
+            echo "::error::High or critical configuration issue: see the KICS alerts in the Security tab."
+            exit 1
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::The KICS scan failed (exit code $status)."
+            grep -vE '(CRITICAL|HIGH|MEDIUM|LOW|INFO)' "$RUNNER_TEMP/kics-console.txt" | tail -20
+            exit 1
+          fi
+      - name: Publish the KICS results
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: ${{ runner.temp }}/kics/results.sarif
+          category: kics
+
+  trivy-deps:
+    name: trivy-deps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      # Trivy resolves transitive Maven dependencies from ~/.m2, offline: querying Maven Central
+      # for hundreds of poms gets rate-limited (429) and makes the scan flaky.
+      - name: Resolve the Maven dependencies into the local repository
+        working-directory: backend
+        run: ./mvnw --batch-mode --no-transfer-progress dependency:resolve
+      - name: Scan Maven and npm dependencies, fail on any critical vulnerability
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy" "$RUNNER_TEMP/trivy-cache"
+          trivy() {
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/src:ro" \
+              --volume "$HOME/.m2:/root/.m2:ro" \
+              --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+              --volume "$RUNNER_TEMP/trivy:/out" \
+              "$TRIVY_IMAGE" fs --scanners vuln --offline-scan --include-dev-deps "$@" /src
+          }
+          # Full report, every severity: published in the Security tab, visible to administrators only.
+          trivy --format sarif --output /out/deps.sarif
+          # Gate. CI logs are public: never print the details of an unfixed vulnerability (ticket #14).
+          status=0
+          trivy --severity CRITICAL --exit-code 3 --format json --output /out/gate.json || status=$?
+          if [ "$status" -eq 3 ]; then
+            echo "::error::Critical vulnerability in the dependencies: see the Trivy alerts in the Security tab."
+            exit 1
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::The Trivy dependency scan failed (exit code $status)."
+            exit 1
+          fi
+      - name: Publish the Trivy dependency results
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: ${{ runner.temp }}/trivy/deps.sarif
+          category: trivy-deps
+
+  trivy-image:
+    name: trivy-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the application image and export it as an archive
+        run: |
+          docker build --file backend/Dockerfile --tag ephemere-app:scan .
+          # Trivy reads the archive: it never gets the Docker socket, which would make it root on the runner.
+          mkdir -p "$RUNNER_TEMP/image"
+          docker save ephemere-app:scan --output "$RUNNER_TEMP/image/app.tar"
+      - name: Scan the image, produce its SBOM, fail on any critical vulnerability
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy" "$RUNNER_TEMP/trivy-cache"
+          trivy() {
+            docker run --rm \
+              --volume "$RUNNER_TEMP/image:/in:ro" \
+              --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+              --volume "$RUNNER_TEMP/trivy:/out" \
+              "$TRIVY_IMAGE" image --input /in/app.tar "$@"
+          }
+          # Full report, every severity: published in the Security tab, visible to administrators only.
+          trivy --scanners vuln --format sarif --output /out/image.sarif
+          # Inventory of every component of the image (SBOM, CycloneDX format).
+          trivy --format cyclonedx --output /out/sbom.cdx.json
+          # Gate. CI logs are public: never print the details of an unfixed vulnerability (ticket #14).
+          status=0
+          trivy --scanners vuln --severity CRITICAL --exit-code 3 --format json --output /out/gate.json || status=$?
+          if [ "$status" -eq 3 ]; then
+            echo "::error::Critical vulnerability in the application image: see the Trivy alerts in the Security tab."
+            exit 1
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::The Trivy image scan failed (exit code $status)."
+            exit 1
+          fi
+      - name: Publish the Trivy image results
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: ${{ runner.temp }}/trivy/image.sarif
+          category: trivy-image
+      - name: Keep the SBOM
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: ${{ runner.temp }}/trivy/sbom.cdx.json
+          retention-days: 90
