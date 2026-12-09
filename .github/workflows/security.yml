@@ -1,4 +1,5 @@
 # Security analyses of configuration, dependencies and image (ticket #14, ADR 0011, 0015).
+# The `app-image` job also smoke-tests the application image (ticket #30): it is built once, then scanned.
 # Tools run from their official container images pinned by digest, never through their GitHub actions:
 # the Trivy and KICS actions were hijacked in March 2026 (mutable tags pointing to credential stealers).
 # Results are published as SARIF in the "Security" tab by GitHub's own upload action.
@@ -115,10 +116,12 @@ jobs:
           sarif_file: ${{ runner.temp }}/trivy/deps.sarif
           category: trivy-deps
 
-  trivy-image:
-    name: trivy-image
+  # The image is built once: the smoke test builds it (compose.yaml tags it ephemere-app:local), checks the running
+  # stack, then Trivy scans that same image. Kept in this workflow so that the weekly run also rescans the image.
+  app-image:
+    name: app-image
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
       security-events: write
@@ -126,13 +129,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build the application image and export it as an archive
+      - name: Build the application image and smoke-test the Compose stack
+        run: bash docker/smoke-test.sh
+      - name: Export the image as an archive
         run: |
-          docker build --file backend/Dockerfile --tag ephemere-app:scan .
           # Trivy reads the archive: it never gets the Docker socket, which would make it root on the runner.
           mkdir -p "$RUNNER_TEMP/image"
-          docker save ephemere-app:scan --output "$RUNNER_TEMP/image/app.tar"
+          docker save ephemere-app:local --output "$RUNNER_TEMP/image/app.tar"
       - name: Scan the image, produce its SBOM, fail on any critical vulnerability
+        id: scan
         run: |
           mkdir -p "$RUNNER_TEMP/trivy" "$RUNNER_TEMP/trivy-cache"
           trivy() {
@@ -156,14 +161,15 @@ jobs:
             echo "::error::The Trivy image scan failed (exit code $status)."
             exit 1
           fi
+      # Skipped when the smoke test failed before the scan: there is no report to publish.
       - name: Publish the Trivy image results
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: ${{ runner.temp }}/trivy/image.sarif
           category: trivy-image
       - name: Keep the SBOM
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-cyclonedx

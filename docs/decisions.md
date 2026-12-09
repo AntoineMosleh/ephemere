@@ -95,6 +95,8 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | C3 | Recette automatique à chaque fusion, production après approbation humaine dans GitHub. | 0011 |
 | C4 | CI en étapes : build, tests unitaires et d'intégration, architecture et contrat, mutation, bout en bout, SAST **CodeQL**, IaC **KICS**, dépendances et image (Trivy), secrets, DAST ZAP. Ajoutée le 2026-12-04. | 0011 |
 
+| C5 | Moins de jobs de CI : lint, tests et build du front dans un seul job `front-verify` ; l'image de l'application est construite une seule fois (`app-image` : test de fumée puis Trivy). 14 jobs deviennent 11, 13 contrôles requis deviennent 10. Ajoutée le 2026-12-09. | 0011 |
+
 ## Hébergement
 
 | # | Décision | ADR |

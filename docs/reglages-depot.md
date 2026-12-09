@@ -11,7 +11,7 @@ Défini dans [`.github/rulesets/main.json`](../.github/rulesets/main.json).
 |---|---|
 | Aucun contournement (`bypass_actors` vide) | S'applique **à tout le monde, administrateurs compris** : aucun push direct, même en urgence (décision validée). |
 | `pull_request` | Toute modification de `main` passe par une PR. Fils de discussion à résoudre avant fusion. Fusion par **squash** uniquement. |
-| `required_status_checks` | Contrôles obligatoires, verts et **à jour avec `main`** (`strict`) : `Revue Alakazam`, `back-verify`, `app-image`, `contract-lint`, `front-lint`, `front-test`, `front-build`, `codeql (java-kotlin)`, `codeql (javascript-typescript)`, `codeql (actions)`, `kics`, `trivy-deps`, `trivy-image`. |
+| `required_status_checks` | Contrôles obligatoires, verts et **à jour avec `main`** (`strict`) : `Revue Alakazam`, `back-verify`, `app-image`, `contract-lint`, `front-verify`, `codeql (java-kotlin)`, `codeql (javascript-typescript)`, `codeql (actions)`, `kics`, `trivy-deps`. |
 | `code_scanning` | Fusion bloquée si CodeQL signale une alerte de sécurité de gravité **haute ou plus**, ou une alerte de niveau « erreur » (#14). CodeQL doit aussi avoir des résultats sur `main`. |
 | Source des contrôles (`integration_id: 15368`) | Les contrôles doivent venir de **l'application GitHub Actions**. Un statut publié à la main par l'API (par exemple avec le jeton d'un agent) ne compte pas. |
 | `required_linear_history` | Historique linéaire, sans commit de fusion. |
@@ -51,7 +51,7 @@ passer au vert. Un fichier `CODEOWNERS` imposant ta revue est impossible tant qu
 | `codeql (…)` | CodeQL, suite `security-extended` | Code Java, TypeScript et workflows | Alerte de sécurité haute ou plus (règle `code_scanning`) |
 | `kics` | KICS | Dockerfile, Compose, workflows | Gravité haute ou critique (`--fail-on critical,high`) |
 | `trivy-deps` | Trivy | Dépendances Maven et npm, développement compris | Faille critique |
-| `trivy-image` | Trivy | Image Docker de l'application, avec son SBOM (CycloneDX, conservé 90 jours) | Faille critique |
+| `app-image` | Test de fumée puis Trivy | Image Docker de l'application, construite une seule fois ; Trivy produit aussi son SBOM (CycloneDX, conservé 90 jours) | Test de fumée en échec, ou faille critique |
 
 - Tous les résultats, même non bloquants, sont publiés dans l'onglet **Security** (format SARIF), visible des seuls administrateurs.
 - Trivy et KICS tournent depuis leurs **images officielles figées par empreinte**, jamais par leurs actions GitHub
@@ -78,3 +78,9 @@ gh api --method PUT repos/AntoineMosleh/ephemere/automated-security-fixes
 
 Quand un nouveau contrôle de CI devient obligatoire (#14, #15), on l'ajoute à `required_status_checks` dans
 `main.json`, puis on met à jour le ruleset.
+
+**Renommer, fusionner ou supprimer un contrôle : mettre à jour le ruleset avant de fusionner la PR.** Un contrôle requis
+qui n'est plus produit par aucun job reste « en attente » pour toujours et bloque la fusion, y compris celle de la PR
+qui le supprime. Ordre : la PR met à jour `main.json` et les workflows ; l'humain relit le diff de `.github/`, applique
+`main.json` au ruleset (`gh api … PUT`), vérifie que les nouveaux contrôles de la PR passent, puis fusionne. Les autres PR
+ouvertes doivent ensuite être mises à jour (« Update branch ») pour produire les nouveaux contrôles.

@@ -138,7 +138,8 @@ PostgreSQL et Redis en local (Docker Desktop démarré), depuis la racine du dé
 - `./mvnw verify` lance aussi de vrais conteneurs (Testcontainers) : Docker doit tourner, mais pas Compose.
 - Application complète dans Docker (image construite depuis `backend/Dockerfile`) : `docker compose --profile app up -d --build --wait`,
   santé sur `http://localhost:8080/actuator/health` ; `docker compose --profile app down` l'arrête.
-- Test de fumée de l'image (job de CI `app-image`) : `bash docker/smoke-test.sh`, ta pile Compose arrêtée (mêmes ports) ;
+- Test de fumée de l'image (job `app-image` du workflow Security, qui scanne ensuite la même image avec Trivy) :
+  `bash docker/smoke-test.sh`, ta pile Compose arrêtée (mêmes ports) ;
   il utilise son propre projet Compose et des mots de passe jetables.
 
 ## Agents et skills
