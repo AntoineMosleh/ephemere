@@ -45,3 +45,9 @@ Thumbs.db
 
 # API client generated from contracts/openapi.yaml at each build (ADR 0005, never edited by hand)
 /src/app/api/
+
+# Playwright: results of failed tests only (traces, screenshots), never committed
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
