@@ -1,0 +1,6 @@
+# Build context of backend/Dockerfile = repository root. Allow-list: send Docker only what the build needs,
+# never .env, .git, the front or build outputs.
+*
+!backend/
+!contracts/openapi.yaml
+backend/target/

@@ -132,6 +132,10 @@ PostgreSQL et Redis en local (Docker Desktop démarré), depuis la racine du dé
   (les données PostgreSQL restent dans le volume `postgres-data` ; `docker compose down -v` les efface).
 - Puis `./mvnw spring-boot:run` depuis `backend/` : l'application lit les mots de passe dans `../.env`.
 - `./mvnw verify` lance aussi de vrais conteneurs (Testcontainers) : Docker doit tourner, mais pas Compose.
+- Application complète dans Docker (image construite depuis `backend/Dockerfile`) : `docker compose --profile app up -d --build --wait`,
+  santé sur `http://localhost:8080/actuator/health` ; `docker compose --profile app down` l'arrête.
+- Test de fumée de l'image (job de CI `app-image`) : `bash docker/smoke-test.sh`, ta pile Compose arrêtée (mêmes ports) ;
+  il utilise son propre projet Compose et des mots de passe jetables.
 
 ## Agents et skills
 Personas dans `.claude/agents/`, procédures dans `.claude/skills/`. Voir l'ADR 0013.
