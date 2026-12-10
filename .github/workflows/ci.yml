@@ -1,5 +1,6 @@
 # Build and tests on every pull request and on main (ADR 0010, 0011).
 # Security (ADR 0015): actions pinned by commit SHA, read-only token, no secret.
+# The application image is built, smoke-tested and scanned once, by the `app-image` job of security.yml.
 name: CI
 
 on:
@@ -35,17 +36,6 @@ jobs:
       - name: Build and test (unit, integration, Modulith, contract)
         run: ./mvnw --batch-mode --no-transfer-progress verify
 
-  app-image:
-    name: app-image
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Build the application image and smoke-test the Compose stack
-        run: bash docker/smoke-test.sh
-
   contract-lint:
     name: contract-lint
     runs-on: ubuntu-24.04
@@ -67,10 +57,12 @@ jobs:
       - name: Lint the OpenAPI and AsyncAPI contracts
         run: npm run lint
 
-  front-lint:
-    name: front-lint
+  # Lint, unit tests and production build in one job, like back-verify: a single `npm ci` instead of three.
+  # The steps run in order and the first failure stops the job; the log tells which step failed.
+  front-verify:
+    name: front-verify
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -84,45 +76,10 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm run lint
-
-  front-test:
-    name: front-test
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: frontend/.nvmrc
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Unit tests (single run, CI=true is set by GitHub)
         run: npm test
-
-  front-build:
-    name: front-build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: frontend/.nvmrc
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
       - name: Production build and build checks
         run: npm run test:build
 

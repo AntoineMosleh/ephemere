@@ -51,6 +51,13 @@ publics**, sauf avec l'offre Enterprise.
 
 Checkmarx One (SAST payant) a été écarté : CodeQL est gratuit pour un dépôt public et intégré à GitHub.
 
+**Précisé le 2026-12-09 (décision C5) :** moins de jobs, pour moins de temps de machine et moins de contrôles à entretenir.
+- Le lint, les tests unitaires et le build du front forment un seul job `front-verify`, comme `back-verify` côté back.
+  Contrepartie acceptée : les étapes s'enchaînent, la première qui échoue arrête le job, et le journal dit laquelle.
+- L'image de l'application est construite une seule fois par le job `app-image` du workflow Security : test de fumée,
+  puis analyse Trivy et SBOM de cette même image. Le job reste dans le workflow qui tourne chaque semaine, pour que
+  l'image soit réanalysée même sans changement de code.
+
 **Règles de production :**
 - Pas de déploiement entre **18h et 2h** (heure de Paris), sauf si l'entrée « correctif urgent » est cochée.
 - Les secrets de production existent **uniquement** dans l'environnement GitHub `production`.
