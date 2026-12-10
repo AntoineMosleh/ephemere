@@ -411,7 +411,9 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
     BadRequest:
-      description: Requête mal formée (`VALIDATION_FAILED`). `violations` nomme les champs en cause, sans leur valeur.
+      description: |
+        Requête mal formée (`VALIDATION_FAILED`). `violations` nomme les champs en cause, sans leur valeur.
+        Sauf `antiBotProof` : une preuve absente ou mal formée donne toujours 403 `ANTI_BOT_CHALLENGE_FAILED`, jamais 400.
       content:
         application/problem+json:
           schema:
@@ -425,8 +427,9 @@ components:
     Forbidden:
       description: |
         Action refusée : jeton CSRF absent ou invalide (`CSRF_TOKEN_INVALID`), première connexion
-        non terminée (`REGISTRATION_REQUIRED`, pour le profil comme pour les appels), ou preuve anti-robot
-        absente, expirée, invalide ou déjà utilisée (`ANTI_BOT_CHALLENGE_FAILED`, un seul code pour les quatre cas).
+        non terminée (`REGISTRATION_REQUIRED`, pour le profil comme pour les appels), ou, sur `POST /magic-links`
+        et `POST /calls` seulement, preuve anti-robot absente, expirée, invalide ou déjà utilisée
+        (`ANTI_BOT_CHALLENGE_FAILED`, un seul code pour les quatre cas).
       content:
         application/problem+json:
           schema:
