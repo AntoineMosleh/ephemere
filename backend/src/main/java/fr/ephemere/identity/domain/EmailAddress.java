@@ -6,6 +6,7 @@ import java.util.regex.Pattern;
 /**
  * An e-mail address, normalized so that one mailbox always gives the same address.
  * The format check stays deliberately loose: only sending the magic link proves that the mailbox exists.
+ * It is never printed, so that it cannot end up in a log by accident.
  */
 public record EmailAddress(String value) {
 
@@ -24,5 +25,10 @@ public record EmailAddress(String value) {
         if (!FORMAT.matcher(value).matches()) {
             throw new InvalidEmailAddressException(InvalidEmailAddressException.Reason.MALFORMED);
         }
+    }
+
+    @Override
+    public String toString() {
+        return "EmailAddress[redacted]";
     }
 }
