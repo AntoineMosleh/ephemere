@@ -86,9 +86,8 @@ class RedisRateLimiterTests {
 
         rateLimiter.tryAcquire(key, MAX_REQUESTS, WINDOW);
 
-        assertThat(redis.keys("identity:rate-limit:" + key))
-                .singleElement()
-                .satisfies(redisKey -> assertThat(redis.getExpire(redisKey, TimeUnit.SECONDS)).isBetween(1L, 900L));
+        // getExpire returns -1 for a key without expiry and -2 for a missing key: both fail here.
+        assertThat(redis.getExpire("identity:rate-limit:" + key, TimeUnit.SECONDS)).isBetween(1L, 900L);
     }
 
     @Test
