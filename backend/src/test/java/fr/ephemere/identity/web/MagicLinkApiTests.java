@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesRegex;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -143,13 +145,13 @@ class MagicLinkApiTests {
 
     @Test
     void should_answer_not_implemented_for_identity_operations_of_later_tickets() throws Exception {
-        mockMvc.perform(get("/api/session"))
+        mockMvc.perform(get("/api/me/profile").with(user("someone")))
                 .andExpect(status().isNotImplemented())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
     private ResultActions requestMagicLink(String body) throws Exception {
-        return mockMvc.perform(post("/api/magic-links").contentType(MediaType.APPLICATION_JSON).content(body));
+        return mockMvc.perform(post("/api/magic-links").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private static String bodyWithEmail(String address) {
