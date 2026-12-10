@@ -34,7 +34,7 @@ le back, le front et les tests :
 | Signalement | `Report` | |
 | Suspension, bannissement | `Suspension`, `Ban` | |
 | Filtre | `MessageFilter` | |
-| Lien magique | `MagicLink` | Jeton `MagicLinkToken` à usage unique, 15 minutes ; seule son empreinte `MagicLinkTokenHash` est stockée |
+| Lien magique | `MagicLink` | Jeton `MagicLinkToken` à usage unique, 15 minutes ; seule son empreinte `MagicLinkTokenHash` est stockée ; lien envoyé et pas encore utilisé : `PendingMagicLink` |
 | Première connexion | `Registration` | Naissance, 18 ans, CGU, sexe, département (P15) |
 | Profil | `Profile` | Visible de la personne seule, ni e-mail ni pseudo |
 | Sexe | `Sex` | `MALE`, `FEMALE`, `UNDISCLOSED` ; jamais sur le mur |
