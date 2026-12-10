@@ -2,6 +2,7 @@ package fr.ephemere.identity.infrastructure;
 
 import fr.ephemere.identity.application.port.MagicLinkSender;
 import fr.ephemere.identity.domain.EmailAddress;
+import fr.ephemere.identity.domain.MagicLinkPolicy;
 import fr.ephemere.identity.domain.MagicLinkToken;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.mail.SimpleMailMessage;
@@ -22,7 +23,7 @@ class MailMagicLinkSender implements MagicLinkSender {
     private static final String TEXT = """
             Bonsoir,
 
-            Voici ton lien pour te connecter à Éphémère. Il est valable 15 minutes et ne sert qu'une fois :
+            Voici ton lien pour te connecter à Éphémère. Il est valable %d minutes et ne sert qu'une fois :
 
             %s
 
@@ -43,7 +44,7 @@ class MailMagicLinkSender implements MagicLinkSender {
         mail.setFrom(properties.sender());
         mail.setTo(to.value());
         mail.setSubject(SUBJECT);
-        mail.setText(TEXT.formatted(linkFor(token)));
+        mail.setText(TEXT.formatted(MagicLinkPolicy.VALIDITY.toMinutes(), linkFor(token)));
         mailSender.send(mail);
     }
 
