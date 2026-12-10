@@ -47,6 +47,11 @@ class MagicLinkApiTests {
             .withLevelResolver(LevelResolver.create().withLevel("validation.request", ValidationReport.Level.IGNORE).build())
             .build();
     private static final Pattern TOKEN_IN_LINK = Pattern.compile("/connexion#token=([A-Za-z0-9_-]+)");
+    /**
+     * The contract requires an anti-bot proof (ticket #86), which the server does not verify yet:
+     * replace it with a solved challenge in the server-side verification ticket.
+     */
+    private static final String UNVERIFIED_ANTI_BOT_PROOF = "dW52ZXJpZmllZA==";
 
     private final MockMvc mockMvc;
     private final StringRedisTemplate redis;
@@ -59,7 +64,7 @@ class MagicLinkApiTests {
 
     @Test
     void should_accept_the_request_as_described_by_the_contract() throws Exception {
-        requestMagicLink("{\"email\":\"" + uniqueAddress() + "\"}")
+        requestMagicLink(bodyWithEmail(uniqueAddress()))
                 .andExpect(status().isAccepted())
                 .andExpect(openApi().isValid(CONTRACT));
     }
@@ -68,7 +73,7 @@ class MagicLinkApiTests {
     void should_send_a_link_whose_token_opens_the_pending_sign_in() throws Exception {
         String address = uniqueAddress();
 
-        requestMagicLink("{\"email\":\"" + address + "\"}");
+        requestMagicLink(bodyWithEmail(address));
 
         MagicLinkToken token = tokenReceivedBy(address);
         assertThat(redis.opsForValue().get("identity:magic-link:" + token.hash().value())).isEqualTo(address);
@@ -76,9 +81,9 @@ class MagicLinkApiTests {
 
     @Test
     void should_answer_the_same_way_for_any_address_so_that_accounts_cannot_be_enumerated() throws Exception {
-        String first = requestMagicLink("{\"email\":\"" + uniqueAddress() + "\"}")
+        String first = requestMagicLink(bodyWithEmail(uniqueAddress()))
                 .andReturn().getResponse().getContentAsString();
-        String second = requestMagicLink("{\"email\":\"" + uniqueAddress() + "\"}")
+        String second = requestMagicLink(bodyWithEmail(uniqueAddress()))
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(first).isEmpty();
@@ -87,7 +92,7 @@ class MagicLinkApiTests {
 
     @Test
     void should_refuse_a_malformed_address_without_echoing_it() throws Exception {
-        requestMagicLink("{\"email\":\"not-an-address\"}")
+        requestMagicLink(bodyWithEmail("not-an-address"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
@@ -99,21 +104,21 @@ class MagicLinkApiTests {
 
     @Test
     void should_refuse_a_missing_address() throws Exception {
-        requestMagicLink("{}")
+        requestMagicLink("{\"antiBotProof\":\"" + UNVERIFIED_ANTI_BOT_PROOF + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.violations[0].code").value("REQUIRED"));
     }
 
     @Test
     void should_refuse_an_address_that_is_too_long() throws Exception {
-        requestMagicLink("{\"email\":\"" + "a".repeat(243) + "@example.org\"}")
+        requestMagicLink(bodyWithEmail("a".repeat(243) + "@example.org"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.violations[0].code").value("TOO_LONG"));
     }
 
     @Test
     void should_refuse_a_fourth_request_within_15_minutes_and_say_when_to_retry() throws Exception {
-        String body = "{\"email\":\"" + uniqueAddress() + "\"}";
+        String body = bodyWithEmail(uniqueAddress());
         for (int i = 0; i < 3; i++) {
             requestMagicLink(body).andExpect(status().isAccepted());
         }
@@ -130,7 +135,7 @@ class MagicLinkApiTests {
     void should_never_log_the_link_the_token_or_the_address(CapturedOutput output) throws Exception {
         String address = uniqueAddress();
 
-        requestMagicLink("{\"email\":\"" + address + "\"}");
+        requestMagicLink(bodyWithEmail(address));
 
         MagicLinkToken token = tokenReceivedBy(address);
         assertThat(output.getAll()).doesNotContain(token.value(), "#token=", address);
@@ -145,6 +150,10 @@ class MagicLinkApiTests {
 
     private ResultActions requestMagicLink(String body) throws Exception {
         return mockMvc.perform(post("/api/magic-links").contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private static String bodyWithEmail(String address) {
+        return "{\"email\":\"" + address + "\",\"antiBotProof\":\"" + UNVERIFIED_ANTI_BOT_PROOF + "\"}";
     }
 
     private static String uniqueAddress() {
