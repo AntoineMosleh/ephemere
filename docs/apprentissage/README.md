@@ -146,6 +146,8 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Séparation des environnements | Les valeurs par défaut visent la machine locale ; la production les remplace par des variables d'environnement. Un oubli fait échouer l'envoi au lieu de fuiter. | Ticket n° 78 |
 | Cache de construction Docker (`RUN --mount=type=cache`) | Dossier gardé par le moteur de build entre deux constructions **sur la même machine** (ici `/root/.m2`) ; il n'entre pas dans l'image et il est vide sur un runner de CI neuf. | Ticket n° 89 (2026-12-10) |
 | HTTP 429 et limitation de fréquence | « Trop de requêtes » : un service public (Maven Central) refuse temporairement une adresse IP qui l'appelle trop ; les runners GitHub partagent leurs IP, donc la limite peut tomber sans faute de notre part. | Ticket n° 89 |
+| Pagination par curseur | Le serveur renvoie un curseur opaque qui veut dire « après le dernier élément vu » ; contrairement à un numéro de page, une liste qui change (appels rejoints, retirés) ne fait ni sauter ni répéter d'éléments. En base : requête par clé (*keyset*), sans `OFFSET`. | PR du ticket n° 48 (2026-12-10) |
+| Règle sur les noms de propriétés | Dans un `given` Spectral, `~` sélectionne le **nom** d'une propriété plutôt que sa valeur ; avec `pattern` et `notMatch`, on interdit toute une famille de noms (`initiatorPseudonym`, `audienceType`…). | PR du ticket n° 48 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).

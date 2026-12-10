@@ -67,6 +67,18 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | ALTCHA hors de #47 | L'ajouter dès #47 | Périmètre du ticket ; un champ non vérifié donnerait une fausse sécurité. | Ticket manquant signalé au PO. | Commentaire sur #47 |
 | Règles Spectral sur mesure comme « tests » du contrat | Relecture seule | Les exigences de confidentialité deviennent des contrôles de CI, valables pour les contrats suivants. | Oui ; elles ne prouvent pas que le code respecte le contrat (rôle des tests back). | `contracts/.spectral.yaml` |
 
+## Contrat des appels et du mur (ticket n° 48, décisions du 2026-12-10)
+
+| Choix | Alternatives | Pourquoi | Utile vraiment ? | Tracé |
+|---|---|---|---|---|
+| `GET /board` et `DELETE /me/call` | Collection `/calls` et `DELETE /calls/{callId}` | Le mur est une vue filtrée, pas la liste des appels ; une seule activité à la fois, donc pas d'identifiant ni d'IDOR pour retirer son appel. | Oui ; à revoir si une personne peut un jour ouvrir plusieurs appels. | `contracts/openapi.yaml` |
+| Pagination par curseur | Numéro de page | Le mur change sans cesse : un numéro de page saute ou répète des appels. | Oui. | `contracts/openapi.yaml` |
+| Jonction d'un appel décrite dans #49 | Dans #48 | Rejoindre crée une discussion, dont #49 définit le schéma. | Oui ; critère à ajouter par le PO. | Commentaire sur #49 |
+| Catégorie : suggestion (liste fermée) ou texte libre | Une seule chaîne | Libellés traduits par le front ; le texte libre est identifiable pour le filtre. | Oui. | `contracts/openapi.yaml` |
+| Sujet : titre de 80, détails de 280 caractères | 120 et 500 | Lisible sur téléphone, moins de texte public à modérer. | Oui ; la SPEC ne fixait pas de chiffre. | `contracts/openapi.yaml` |
+| Son appel exclu de son mur, lu par `GET /me/call` | Sur le mur, marqué `mine` | Le lanceur revoit son public et son pseudo, et le front retrouve l'appel après un rechargement. | Oui. | `contracts/openapi.yaml` |
+| `closesAt` calculé par le serveur | Le front recalcule 2h, heure de Paris | Une seule source pour le créneau (`OpeningHours`). | Oui. | `contracts/openapi.yaml` |
+
 ## Propositions en attente de décision de l'humain (2026-12-09)
 
 - **SonarQube à la place de (ou en plus de) CodeQL.** Décision de l'humain à prendre ; elle remplacerait l'ADR 0011 sur ce point.
