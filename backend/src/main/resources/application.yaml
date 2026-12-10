@@ -35,6 +35,13 @@ spring:
     problemdetails:
       enabled: true
 
+ephemere:
+  magic-link:
+    # Local defaults; production sets EPHEMERE_MAGICLINK_FRONTURL and EPHEMERE_MAGICLINK_SENDER
+    # (Spring relaxed binding: dots become underscores, dashes are dropped).
+    front-url: http://localhost:4200
+    sender: Éphémère <no-reply@ephemere.localhost>
+
 logging:
   structured:
     format:
