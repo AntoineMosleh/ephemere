@@ -53,6 +53,19 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | Actuator : seul `health` ouvert, accès refusé par défaut | Exposition large, contrôleur de santé maison | Un seul endpoint utile (Docker), le reste ne doit jamais fuiter. | Oui, vérifié par deux tests. | `application.yaml`, ADR 0015 |
 | Journaux JSON au format ECS | Journaux texte, encodeur Logback JSON | Lisible par les outils, fourni par Spring Boot. | Moyenne : aucun outil de collecte avant la V2. | `application.yaml` ; à documenter |
 
+## Contrat de l'identité (ticket n° 47, décisions du 2026-12-10)
+
+| Choix | Alternatives | Pourquoi | Utile vraiment ? | Tracé |
+|---|---|---|---|---|
+| URL courtes centrées sur la personne (`/session`, `/me/profile`) | Préfixe par module (`/identity/…`) | Les modules restent internes ; aucun identifiant d'utilisateur dans l'URL, donc pas d'IDOR. | Oui. | `contracts/openapi.yaml` ; à documenter |
+| Première connexion en un seul appel (`POST /me/registration`) | Deux appels (inscription, puis profil) | Pas d'état « inscrit sans sexe » ; un écran (P15) ; le sexe absent du schéma de modification le rend non modifiable par construction. | Oui ; contrepartie : #54 et #55 touchent le même point d'API. | `contracts/openapi.yaml` |
+| Aucun pseudo dans l'identité | Pseudo en lecture seule dans le profil | P13 le tire à chaque appel et jonction : ce n'est pas une donnée du compte. | Oui. | P13, `contracts/openapi.yaml` |
+| Lien vers une page front, jeton dans le fragment, puis `POST /session` | `GET /magic-links/{token}` direct sur le back | Les robots de messagerie ne consomment pas le jeton ; jeton absent des journaux ; CSRF contre le login CSRF. | Oui. | `contracts/openapi.yaml` ; à documenter |
+| Un seul code `MAGIC_LINK_INVALID` (inconnu, utilisé, expiré) | Un code par cas | Ne révèle pas quels jetons ont existé. | Oui, au prix d'un message moins précis. | `contracts/openapi.yaml` |
+| Erreurs : `type: about:blank` + `code` (liste fermée) + `violations` sans valeur | Un `type` URI par erreur | Union typée côté TypeScript, textes gérés par le front, aucune donnée personnelle renvoyée. | Oui. | `contracts/openapi.yaml` |
+| ALTCHA hors de #47 | L'ajouter dès #47 | Périmètre du ticket ; un champ non vérifié donnerait une fausse sécurité. | Ticket manquant signalé au PO. | Commentaire sur #47 |
+| Règles Spectral sur mesure comme « tests » du contrat | Relecture seule | Les exigences de confidentialité deviennent des contrôles de CI, valables pour les contrats suivants. | Oui ; elles ne prouvent pas que le code respecte le contrat (rôle des tests back). | `contracts/.spectral.yaml` |
+
 ## Propositions en attente de décision de l'humain (2026-12-09)
 
 - **SonarQube à la place de (ou en plus de) CodeQL.** Décision de l'humain à prendre ; elle remplacerait l'ADR 0011 sur ce point.
