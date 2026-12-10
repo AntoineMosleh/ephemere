@@ -142,6 +142,8 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Login CSRF | Un site tiers connecte la victime au compte de l'attaquant ; le jeton CSRF exigé sur `POST /session` l'empêche. | PR du ticket n° 47 |
 | 400 ou 422 | 400 : requête mal formée (champ manquant, format faux). 422 : requête bien formée mais refusée par une règle métier (moins de 18 ans). | PR du ticket n° 47 |
 | Règle Spectral sur mesure | Une règle de `.spectral.yaml` (`given` : chemin JSONPath, `then` : fonction comme `falsy`) qui transforme une exigence du ticket en contrôle automatique du contrat, par exemple « aucun e-mail dans une réponse ». | PR du ticket n° 47 |
+| Pagination par curseur | Le serveur renvoie un curseur opaque qui veut dire « après le dernier élément vu » ; contrairement à un numéro de page, une liste qui change (appels rejoints, retirés) ne fait ni sauter ni répéter d'éléments. En base : requête par clé (*keyset*), sans `OFFSET`. | PR du ticket n° 48 (2026-12-10) |
+| Règle sur les noms de propriétés | Dans un `given` Spectral, `~` sélectionne le **nom** d'une propriété plutôt que sa valeur ; avec `pattern` et `notMatch`, on interdit toute une famille de noms (`initiatorPseudonym`, `audienceType`…). | PR du ticket n° 48 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).
