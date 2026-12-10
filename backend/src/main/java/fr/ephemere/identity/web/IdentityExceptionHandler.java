@@ -1,5 +1,6 @@
 package fr.ephemere.identity.web;
 
+import fr.ephemere.identity.application.InvalidMagicLinkException;
 import fr.ephemere.identity.application.TooManyMagicLinkRequestsException;
 import fr.ephemere.identity.domain.InvalidEmailAddressException;
 import fr.ephemere.shared.api.model.ProblemCodeDto;
@@ -24,12 +25,25 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 class IdentityExceptionHandler {
 
     private static final String EMAIL_FIELD = "email";
+    private static final String TOKEN_FIELD = "token";
 
     @ExceptionHandler(InvalidEmailAddressException.class)
     ProblemDetail handleInvalidEmailAddress(InvalidEmailAddressException exception) {
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, ProblemCodeDto.VALIDATION_FAILED);
         problem.setProperty("violations", List.of(new ViolationDto(EMAIL_FIELD, violationCode(exception.reason()))));
         return problem;
+    }
+
+    @ExceptionHandler(MissingSessionTokenException.class)
+    ProblemDetail handleMissingSessionToken() {
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, ProblemCodeDto.VALIDATION_FAILED);
+        problem.setProperty("violations", List.of(new ViolationDto(TOKEN_FIELD, ViolationCodeDto.REQUIRED)));
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidMagicLinkException.class)
+    ProblemDetail handleInvalidMagicLink() {
+        return problem(HttpStatus.UNAUTHORIZED, ProblemCodeDto.MAGIC_LINK_INVALID);
     }
 
     @ExceptionHandler(TooManyMagicLinkRequestsException.class)
