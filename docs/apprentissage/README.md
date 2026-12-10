@@ -144,6 +144,11 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Règle Spectral sur mesure | Une règle de `.spectral.yaml` (`given` : chemin JSONPath, `then` : fonction comme `falsy`) qui transforme une exigence du ticket en contrôle automatique du contrat, par exemple « aucun e-mail dans une réponse ». | PR du ticket n° 47 |
 | SMTP et outil de capture (Mailpit) | SMTP est le protocole d'envoi des e-mails ; Mailpit joue le serveur SMTP en local, garde les e-mails en mémoire et les montre sur `127.0.0.1:8025`, sans jamais les transmettre. | Ticket n° 78 |
 | Séparation des environnements | Les valeurs par défaut visent la machine locale ; la production les remplace par des variables d'environnement. Un oubli fait échouer l'envoi au lieu de fuiter. | Ticket n° 78 |
+| Empreinte d'un jeton (SHA-256) | On stocke le hachage du jeton, pas le jeton : une fuite de Redis ne donne aucun lien utilisable. Un hachage rapide suffit pour un secret aléatoire de 256 bits ; bcrypt sert aux mots de passe devinables. | Ticket n° 51 |
+| Énumération de comptes | Deviner qui est inscrit d'après une réponse différente. Parade : même réponse, qu'un compte existe ou non. | Ticket n° 51 |
+| Limite de fréquence en fenêtre fixe (Redis, Lua) | Un compteur par clé qui expire avec la fenêtre ; un script Lua fait `INCR` et `PEXPIRE` d'un bloc, sinon un compteur sans expiration bloquerait pour toujours. | Ticket n° 51 |
+| Interface nommée (Spring Modulith) | `@NamedInterface` sur un sous-package le rend utilisable par les autres modules ; tout le reste du module reste interne. | Ticket n° 51 |
+| Relaxed binding (Spring Boot) | Une propriété `a.b-c` se remplace par la variable d'environnement `A_BC` : points en `_`, tirets retirés, majuscules. | Ticket n° 51 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).

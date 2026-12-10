@@ -29,6 +29,8 @@ le back, le front et les tests :
 | Message | `Message` | |
 | Prolongation | `Extension` | |
 | Créneau (18h–2h) | `OpeningHours` | |
+| Lien magique | `MagicLink` | Jeton `MagicLinkToken`, seule son empreinte `MagicLinkTokenHash` est stockée |
+| Adresse e-mail | `EmailAddress` | Normalisée en minuscules, jamais montrée aux autres |
 | Soirée | `Evening` | |
 | Signalement | `Report` | |
 | Suspension, bannissement | `Suspension`, `Ban` | |
