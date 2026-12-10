@@ -148,6 +148,9 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | HTTP 429 et limitation de fréquence | « Trop de requêtes » : un service public (Maven Central) refuse temporairement une adresse IP qui l'appelle trop ; les runners GitHub partagent leurs IP, donc la limite peut tomber sans faute de notre part. | Ticket n° 89 |
 | Pagination par curseur | Le serveur renvoie un curseur opaque qui veut dire « après le dernier élément vu » ; contrairement à un numéro de page, une liste qui change (appels rejoints, retirés) ne fait ni sauter ni répéter d'éléments. En base : requête par clé (*keyset*), sans `OFFSET`. | PR du ticket n° 48 (2026-12-10) |
 | Règle sur les noms de propriétés | Dans un `given` Spectral, `~` sélectionne le **nom** d'une propriété plutôt que sa valeur ; avec `pattern` et `notMatch`, on interdit toute une famille de noms (`initiatorPseudonym`, `audienceType`…). | PR du ticket n° 48 |
+| Défi de calcul (*proof of work*, ALTCHA) | Le serveur délivre un défi que le navigateur résout en quelques fractions de seconde ; un robot qui envoie des milliers de demandes paie ce calcul à chaque fois. Auto-hébergé, sans service tiers ni suivi de la personne, contrairement à un CAPTCHA. | PR du ticket n° 86 (2026-12-10) |
+| Usage unique côté serveur | ALTCHA ne garantit pas qu'une preuve ne serve qu'une fois : le serveur garde la liste des défis résolus jusqu'à leur expiration et refuse une seconde utilisation. | PR du ticket n° 86 |
+| `Cache-Control: no-store` | En-tête qui interdit à tout cache (navigateur, proxy) de garder la réponse : chaque demande reçoit un défi neuf. | PR du ticket n° 86 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).
