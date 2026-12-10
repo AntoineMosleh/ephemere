@@ -130,10 +130,12 @@ Front, depuis `frontend/` (Node 24 LTS, voir `.nvmrc`) :
 Contrats, depuis `contracts/` : `npm ci` puis `npm run lint` (Spectral sur OpenAPI et AsyncAPI, comme le job `contract-lint`).
 Le build Maven valide aussi `openapi.yaml` en générant le code, mais pas `asyncapi.yaml`.
 
-PostgreSQL et Redis en local (Docker Desktop démarré), depuis la racine du dépôt :
+PostgreSQL, Redis et Mailpit en local (Docker Desktop démarré), depuis la racine du dépôt :
 - Première fois : copier `.env.example` en `.env` (jamais commité) et remplacer chaque valeur par un long mot de passe aléatoire.
-- `docker compose up -d --wait` : démarre PostgreSQL 19 et Redis 8, liés à `127.0.0.1` uniquement ; `docker compose down` les arrête
+- `docker compose up -d --wait` : démarre PostgreSQL 19, Redis 8 et Mailpit, liés à `127.0.0.1` uniquement ; `docker compose down` les arrête
   (les données PostgreSQL restent dans le volume `postgres-data` ; `docker compose down -v` les efface).
+- Mailpit capte tous les e-mails envoyés en local (SMTP `127.0.0.1:1025`) sans jamais les transmettre : lecture sur
+  `http://127.0.0.1:8025`. Jamais en production, qui fixe `SPRING_MAIL_HOST` vers le service d'envoi réel.
 - Puis `./mvnw spring-boot:run` depuis `backend/` : l'application lit les mots de passe dans `../.env`.
 - `./mvnw verify` lance aussi de vrais conteneurs (Testcontainers) : Docker doit tourner, mais pas Compose.
 - Application complète dans Docker (image construite depuis `backend/Dockerfile`) : `docker compose --profile app up -d --build --wait`,
