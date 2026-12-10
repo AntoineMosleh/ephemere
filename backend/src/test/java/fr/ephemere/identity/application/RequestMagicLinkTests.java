@@ -4,12 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.ephemere.identity.application.port.MagicLinkSender;
-import fr.ephemere.identity.application.port.MagicLinkStore;
 import fr.ephemere.identity.application.port.RateLimiter;
 import fr.ephemere.identity.domain.EmailAddress;
 import fr.ephemere.identity.domain.MagicLinkToken;
-import fr.ephemere.identity.domain.MagicLinkTokenHash;
+import fr.ephemere.identity.domain.PendingMagicLink;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -18,10 +20,13 @@ class RequestMagicLinkTests {
 
     private static final EmailAddress ADDRESS = new EmailAddress("personne@example.org");
 
+    private static final Instant NOW = Instant.parse("2026-12-10T20:00:00Z");
+
     private final InMemoryMagicLinkStore store = new InMemoryMagicLinkStore();
     private final RecordingMagicLinkSender sender = new RecordingMagicLinkSender();
     private final ScriptedRateLimiter rateLimiter = new ScriptedRateLimiter();
-    private final RequestMagicLink requestMagicLink = new RequestMagicLink(rateLimiter, store, sender);
+    private final RequestMagicLink requestMagicLink =
+            new RequestMagicLink(rateLimiter, store, sender, Clock.fixed(NOW, ZoneOffset.UTC));
 
     @Test
     void should_send_a_magic_link_to_the_requested_address() {
@@ -31,11 +36,12 @@ class RequestMagicLinkTests {
     }
 
     @Test
-    void should_store_only_the_hash_of_the_sent_token_with_the_address() {
+    void should_store_only_the_hash_of_the_sent_token_with_the_address_and_an_expiry_in_15_minutes() {
         requestMagicLink.request(ADDRESS);
 
         MagicLinkToken sentToken = sender.sent.getFirst().token();
-        assertThat(store.saved).containsExactly(new SavedLink(sentToken.hash(), ADDRESS, Duration.ofMinutes(15)));
+        assertThat(store.saved).containsExactly(new InMemoryMagicLinkStore.SavedLink(sentToken.hash(),
+                new PendingMagicLink(ADDRESS, Instant.parse("2026-12-10T20:15:00Z")), Duration.ofMinutes(15)));
     }
 
     @Test
@@ -67,22 +73,10 @@ class RequestMagicLinkTests {
         assertThat(sender.sent).isEmpty();
     }
 
-    private record SavedLink(MagicLinkTokenHash hash, EmailAddress address, Duration validity) {
-    }
-
     private record SentLink(EmailAddress to, MagicLinkToken token) {
     }
 
     private record RateLimitCall(String key, int maxRequests, Duration window) {
-    }
-
-    private static final class InMemoryMagicLinkStore implements MagicLinkStore {
-        private final List<SavedLink> saved = new ArrayList<>();
-
-        @Override
-        public void save(MagicLinkTokenHash hash, EmailAddress address, Duration validity) {
-            saved.add(new SavedLink(hash, address, validity));
-        }
     }
 
     private static final class RecordingMagicLinkSender implements MagicLinkSender {

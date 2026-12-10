@@ -17,6 +17,8 @@ import com.atlassian.oai.validator.report.LevelResolver;
 import com.atlassian.oai.validator.report.ValidationReport;
 import fr.ephemere.Mailpit;
 import fr.ephemere.TestcontainersConfiguration;
+import fr.ephemere.identity.application.UseMagicLink;
+import fr.ephemere.identity.domain.EmailAddress;
 import fr.ephemere.identity.domain.MagicLinkToken;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -29,7 +31,6 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -54,12 +55,12 @@ class MagicLinkApiTests {
     private static final String UNVERIFIED_ANTI_BOT_PROOF = "dW52ZXJpZmllZA==";
 
     private final MockMvc mockMvc;
-    private final StringRedisTemplate redis;
+    private final UseMagicLink useMagicLink;
 
     @Autowired
-    MagicLinkApiTests(MockMvc mockMvc, StringRedisTemplate redis) {
+    MagicLinkApiTests(MockMvc mockMvc, UseMagicLink useMagicLink) {
         this.mockMvc = mockMvc;
-        this.redis = redis;
+        this.useMagicLink = useMagicLink;
     }
 
     @Test
@@ -70,13 +71,12 @@ class MagicLinkApiTests {
     }
 
     @Test
-    void should_send_a_link_whose_token_opens_the_pending_sign_in() throws Exception {
+    void should_send_a_link_whose_token_can_be_used_to_sign_in() throws Exception {
         String address = uniqueAddress();
 
         requestMagicLink(bodyWithEmail(address));
 
-        MagicLinkToken token = tokenReceivedBy(address);
-        assertThat(redis.opsForValue().get("identity:magic-link:" + token.hash().value())).isEqualTo(address);
+        assertThat(useMagicLink.use(tokenReceivedBy(address))).isEqualTo(new EmailAddress(address));
     }
 
     @Test

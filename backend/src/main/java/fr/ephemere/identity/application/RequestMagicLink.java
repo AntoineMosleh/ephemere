@@ -10,6 +10,8 @@ import fr.ephemere.identity.application.port.RateLimiter;
 import fr.ephemere.identity.application.port.RateLimiter.RateLimitDecision.Refused;
 import fr.ephemere.identity.domain.EmailAddress;
 import fr.ephemere.identity.domain.MagicLinkToken;
+import fr.ephemere.identity.domain.PendingMagicLink;
+import java.time.Clock;
 import org.springframework.stereotype.Service;
 
 /**
@@ -24,11 +26,13 @@ public class RequestMagicLink {
     private final RateLimiter rateLimiter;
     private final MagicLinkStore store;
     private final MagicLinkSender sender;
+    private final Clock clock;
 
-    public RequestMagicLink(RateLimiter rateLimiter, MagicLinkStore store, MagicLinkSender sender) {
+    public RequestMagicLink(RateLimiter rateLimiter, MagicLinkStore store, MagicLinkSender sender, Clock clock) {
         this.rateLimiter = rateLimiter;
         this.store = store;
         this.sender = sender;
+        this.clock = clock;
     }
 
     public void request(EmailAddress address) {
@@ -37,7 +41,7 @@ public class RequestMagicLink {
             throw new TooManyMagicLinkRequestsException(refused.retryAfter());
         }
         MagicLinkToken token = MagicLinkToken.generate();
-        store.save(token.hash(), address, VALIDITY);
+        store.save(token.hash(), PendingMagicLink.issue(address, clock.instant()), VALIDITY);
         sender.send(address, token);
     }
 }
