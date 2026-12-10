@@ -17,7 +17,11 @@ class RedisRateLimiter implements RateLimiter {
 
     private static final String KEY_PREFIX = "identity:rate-limit:";
 
-    /** Returns the count in this window and the time left in the window, in milliseconds. */
+    /**
+     * Returns the count in this window and the time left in the window, in milliseconds.
+     * Raw {@code List}: Spring Data maps a Lua table to a list of {@code Long} and takes no generic type here.
+     */
+    @SuppressWarnings("rawtypes")
     private static final RedisScript<List> COUNT_REQUEST = RedisScript.of("""
             local count = redis.call('INCR', KEYS[1])
             if count == 1 then
