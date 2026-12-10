@@ -11,25 +11,25 @@ Défini dans [`.github/rulesets/main.json`](../.github/rulesets/main.json).
 |---|---|
 | Aucun contournement (`bypass_actors` vide) | S'applique **à tout le monde, administrateurs compris** : aucun push direct, même en urgence (décision validée). |
 | `pull_request` | Toute modification de `main` passe par une PR. Fils de discussion à résoudre avant fusion. Fusion par **squash** uniquement. |
-| `required_status_checks` | Contrôles obligatoires, verts et **à jour avec `main`** (`strict`) : `Revue Hulotte`, `back-verify`, `app-image`, `contract-lint`, `front-lint`, `front-test`, `front-build`, `codeql (java-kotlin)`, `codeql (javascript-typescript)`, `codeql (actions)`, `kics`, `trivy-deps`, `trivy-image`. |
+| `required_status_checks` | Contrôles obligatoires, verts et **à jour avec `main`** (`strict`) : `Revue Alakazam`, `back-verify`, `app-image`, `contract-lint`, `front-lint`, `front-test`, `front-build`, `codeql (java-kotlin)`, `codeql (javascript-typescript)`, `codeql (actions)`, `kics`, `trivy-deps`, `trivy-image`. |
 | `code_scanning` | Fusion bloquée si CodeQL signale une alerte de sécurité de gravité **haute ou plus**, ou une alerte de niveau « erreur » (#14). CodeQL doit aussi avoir des résultats sur `main`. |
 | Source des contrôles (`integration_id: 15368`) | Les contrôles doivent venir de **l'application GitHub Actions**. Un statut publié à la main par l'API (par exemple avec le jeton d'un agent) ne compte pas. |
 | `required_linear_history` | Historique linéaire, sans commit de fusion. |
 | `non_fast_forward`, `deletion` | Pas de réécriture forcée de l'historique, pas de suppression de `main`. |
 
 Approbations requises : **0**. Les PR sont ouvertes avec le compte de l'humain (les agents utilisent sa connexion `gh`),
-et GitHub interdit d'approuver sa propre PR. Le verrou est donc le contrôle « Revue Hulotte », puis la décision de
+et GitHub interdit d'approuver sa propre PR. Le verrou est donc le contrôle « Revue Alakazam », puis la décision de
 fusion de l'humain.
 
 **PR à jour avec `main` :** après chaque fusion, les autres PR ouvertes doivent être mises à jour (bouton
-« Update branch »). Cela relance la CI et une relecture de Alakazam.
+« Update branch »). Cela relance la CI et une relecture d'Alakazam.
 
 ## Règle humaine : relire soi-même tout changement de `.github/`
 Avec le déclencheur `pull_request`, une PR exécute **sa propre version** des workflows. Une PR qui modifie
 `.github/workflows/` pourrait donc affaiblir un contrôle (par exemple remplacer une étape par `exit 0`) et le faire
 passer au vert. Un fichier `CODEOWNERS` imposant ta revue est impossible tant que les PR sont ouvertes avec ton compte.
 
-➡️ **Avant de fusionner une PR qui touche `.github/`, l'humain relit lui-même ce diff**, en plus du verdict de Alakazam.
+➡️ **Avant de fusionner une PR qui touche `.github/`, l'humain relit lui-même ce diff**, en plus du verdict d'Alakazam.
 Évolution possible : un compte GitHub dédié aux agents, qui permettrait `CODEOWNERS` avec revue obligatoire.
 
 ## Fusion et branches

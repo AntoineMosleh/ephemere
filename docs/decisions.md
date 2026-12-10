@@ -69,7 +69,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | A11 | Angular : noms sans suffixe de rôle. Ajoutée le 2026-12-03. | — |
 | G6 | L'humain est l'orchestrateur et l'architecte : les agents proposent, il décide. Les agents expliquent leurs pratiques et les technologies (journal `docs/apprentissage/`). Ajoutée le 2026-12-04. | 0013 |
 | G7 | Modèles : Opus 5.5 pour Onix, Porygon et Alakazam ; Haiku 5.5 pour Lokhlass et Dracolosse. Déclarés dans les personas ; `--model claude-opus-5-5` pour Alakazam en CI. Ajoutée le 2026-12-05. | 0013 |
-| G8 | Noms des agents (2026-12-10) : 🌊 Lokhlass (PO), 🪨 Onix (back), 💠 Porygon (front), 🔮 Alakazam (relecteur), 🐉 Dracolosse (livraison). Le contrôle obligatoire garde provisoirement son nom technique « Revue Hulotte ». | 0013 |
+| G8 | Noms des agents (2026-12-10) : 🌊 Lokhlass (PO), 🪨 Onix (back), 💠 Porygon (front), 🔮 Alakazam (relecteur), 🐉 Dracolosse (livraison). Le contrôle obligatoire s'appelle « Revue Alakazam » (workflow `alakazam-review.yml`). | 0013 |
 | A12 | Skills externes copiés, relus et figés, jamais installés ; nos règles priment. Ajoutée le 2026-12-03. | 0013 |
 
 ## Design
