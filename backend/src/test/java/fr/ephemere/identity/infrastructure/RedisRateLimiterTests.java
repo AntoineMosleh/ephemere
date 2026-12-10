@@ -1,0 +1,115 @@
+package fr.ephemere.identity.infrastructure;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import fr.ephemere.TestcontainersConfiguration;
+import fr.ephemere.identity.application.port.RateLimiter;
+import fr.ephemere.identity.application.port.RateLimiter.RateLimitDecision;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.core.StringRedisTemplate;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class RedisRateLimiterTests {
+
+    private static final int MAX_REQUESTS = 3;
+    private static final Duration WINDOW = Duration.ofMinutes(15);
+
+    private final RateLimiter rateLimiter;
+    private final StringRedisTemplate redis;
+
+    @Autowired
+    RedisRateLimiterTests(RateLimiter rateLimiter, StringRedisTemplate redis) {
+        this.rateLimiter = rateLimiter;
+        this.redis = redis;
+    }
+
+    @Test
+    void should_allow_requests_up_to_the_limit() {
+        String key = uniqueKey();
+
+        for (int i = 0; i < MAX_REQUESTS; i++) {
+            assertThat(rateLimiter.tryAcquire(key, MAX_REQUESTS, WINDOW)).isInstanceOf(RateLimitDecision.Allowed.class);
+        }
+    }
+
+    @Test
+    void should_refuse_the_request_over_the_limit_until_the_window_ends() {
+        String key = uniqueKey();
+        for (int i = 0; i < MAX_REQUESTS; i++) {
+            rateLimiter.tryAcquire(key, MAX_REQUESTS, WINDOW);
+        }
+
+        RateLimitDecision decision = rateLimiter.tryAcquire(key, MAX_REQUESTS, WINDOW);
+
+        assertThat(decision).isInstanceOfSatisfying(RateLimitDecision.Refused.class,
+                refused -> assertThat(refused.retryAfter()).isBetween(Duration.ofSeconds(1), WINDOW));
+    }
+
+    @Test
+    void should_count_each_key_separately() {
+        String key = uniqueKey();
+        for (int i = 0; i < MAX_REQUESTS; i++) {
+            rateLimiter.tryAcquire(key, MAX_REQUESTS, WINDOW);
+        }
+
+        assertThat(rateLimiter.tryAcquire(uniqueKey(), MAX_REQUESTS, WINDOW))
+                .isInstanceOf(RateLimitDecision.Allowed.class);
+    }
+
+    @Test
+    void should_allow_again_once_the_window_is_over() throws InterruptedException {
+        String key = uniqueKey();
+        Duration shortWindow = Duration.ofMillis(500);
+        rateLimiter.tryAcquire(key, 1, shortWindow);
+
+        Thread.sleep(shortWindow.plusMillis(300));
+
+        assertThat(rateLimiter.tryAcquire(key, 1, shortWindow)).isInstanceOf(RateLimitDecision.Allowed.class);
+    }
+
+    @Test
+    void should_always_set_an_expiry_so_that_no_key_blocks_forever() {
+        String key = uniqueKey();
+
+        rateLimiter.tryAcquire(key, MAX_REQUESTS, WINDOW);
+
+        assertThat(redis.keys("identity:rate-limit:" + key))
+                .singleElement()
+                .satisfies(redisKey -> assertThat(redis.getExpire(redisKey, TimeUnit.SECONDS)).isBetween(1L, 900L));
+    }
+
+    @Test
+    void should_never_allow_more_than_the_limit_under_simultaneous_requests() throws Exception {
+        String key = uniqueKey();
+        List<Callable<RateLimitDecision>> requests = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            requests.add(() -> rateLimiter.tryAcquire(key, MAX_REQUESTS, WINDOW));
+        }
+
+        List<RateLimitDecision> decisions = new ArrayList<>();
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (Future<RateLimitDecision> decision : executor.invokeAll(requests)) {
+                decisions.add(decision.get());
+            }
+        }
+
+        assertThat(decisions).filteredOn(RateLimitDecision.Allowed.class::isInstance).hasSize(MAX_REQUESTS);
+    }
+
+    private static String uniqueKey() {
+        return "test:" + UUID.randomUUID();
+    }
+}
