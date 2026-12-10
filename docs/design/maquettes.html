@@ -540,10 +540,7 @@ body { font-size: 16px; }
           <label class="radio"><input type="radio" name="aud" checked>Tout le monde</label>
           <label class="radio"><input type="radio" name="aud">Les personnes du même sexe que moi</label>
           <p class="hint">Chacun déclare son sexe : on ne peut pas le vérifier. Ton choix n'apparaît pas sur le mur.</p></fieldset>
-        <fieldset data-pseudo><legend>Ton pseudo pour cette discussion</legend><div class="pair">
-  <label><span class="hint">Qui</span><select class="field"><optgroup label="Animaux"><option>Renard</option><option>Chevreuil</option><option>Hérisson</option><option>Loutre</option><option>Hibou</option></optgroup><optgroup label="Films et séries"><option>Dark Vador</option><option>Sherlock Holmes</option><option>Hermione</option><option>Indiana Jones</option></optgroup></select></label>
-  <label><span class="hint">Comment</span><select class="field"><option>timide</option><option>tranquille</option><option>espiègle</option><option>sage</option><option>nocturne</option></select></label></div>
-  <p class="preview" aria-live="polite"></p></fieldset>
+        <div class="pseudo" data-pseudo><p class="hint">Ton pseudo pour cette discussion</p><p class="preview">Renard tranquille</p><p class="hint">Tiré au hasard. Tu ne peux pas le choisir.</p></div>
         <div class="notice blocked" data-panel="wall:ko" style="margin:0" role="alert" hidden><b>Ton sujet n'a pas été publié</b>Il contient des coordonnées, qui ne sont pas autorisées ici. Modifie ton texte pour le lancer. Au troisième blocage, ton accès est suspendu pendant un jour.</div>
         <button class="btn btn-primary btn-block" type="button" data-goto="m-board">Lancer mon sujet</button>
       </div></div>
@@ -825,10 +822,7 @@ body { font-size: 16px; }
     <p class="mock-title" id="t-m-join"><strong>13. Rejoindre un sujet</strong>Depuis un panneau du mur.</p>
     <div class="phone"><div class="screen"><div class="topbar"><button class="icon-btn" type="button" aria-label="Retour au mur" data-goto="m-board"><svg aria-hidden="true"><use href="#back"/></svg></button><h2 class="form-title">Rejoindre</h2></div><div class="scroll"><div class="form">
     <p><b>Je viens de déménager seul, les soirées sont longues</b></p><p>Nouvelle ville, personne autour. Juste envie de discuter de tout et de rien.</p>
-    <fieldset data-pseudo><legend>Ton pseudo pour cette discussion</legend><div class="pair">
-  <label><span class="hint">Qui</span><select class="field"><optgroup label="Animaux"><option>Renard</option><option>Chevreuil</option><option>Hérisson</option><option>Loutre</option><option>Hibou</option></optgroup><optgroup label="Films et séries"><option>Dark Vador</option><option>Sherlock Holmes</option><option>Hermione</option><option>Indiana Jones</option></optgroup></select></label>
-  <label><span class="hint">Comment</span><select class="field"><option>timide</option><option>tranquille</option><option>espiègle</option><option>sage</option><option>nocturne</option></select></label></div>
-  <p class="preview" aria-live="polite"></p></fieldset><p class="hint">La discussion dure 45 minutes, prolongeable à deux, même après 2h du matin. Ensuite, les messages s'effacent.</p>
+    <div class="pseudo" data-pseudo><p class="hint">Ton pseudo pour cette discussion</p><p class="preview">Hibou sage</p><p class="hint">Tiré au hasard. Tu ne peux pas le choisir.</p></div><p class="hint">La discussion dure 45 minutes, prolongeable à deux, même après 2h du matin. Ensuite, les messages s'effacent.</p>
     <button class="btn btn-primary btn-block" type="button" data-goto="m-chat">Commencer à discuter</button></div></div></div></div>
   </section>
 
@@ -871,11 +865,6 @@ body { font-size: 16px; }
   function count() { document.getElementById('cat-count').textContent = cat.value.length + ' / 50'; }
   cat.addEventListener('input', count); count();
   document.querySelectorAll('.suggest button').forEach(function (b) { b.addEventListener('click', function () { cat.value = b.textContent; count(); }); });
-  document.querySelectorAll('[data-pseudo]').forEach(function (f) {
-    var sel = f.querySelectorAll('select');
-    function show() { f.querySelector('.preview').textContent = sel[0].value + ' ' + sel[1].value; }
-    sel.forEach(function (e) { e.addEventListener('change', show); }); show();
-  });
   function tab(v) {
     var g = v.split(':')[0];
     document.querySelectorAll('[data-panel^="' + g + ':"]').forEach(function (e) { e.hidden = e.dataset.panel !== v; });
