@@ -1,7 +1,11 @@
 package fr.ephemere.identity.infrastructure;
 
 import fr.ephemere.identity.application.port.RateLimiter;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.HexFormat;
 import java.util.List;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
@@ -11,6 +15,7 @@ import org.springframework.stereotype.Component;
  * Fixed-window counter in Redis. One Lua script increments the counter and sets its expiry atomically:
  * separate INCR and EXPIRE calls could leave a counter without expiry, which would block its key forever.
  * If Redis fails, the exception propagates and nothing is sent: the limit fails closed.
+ * Keys are stored as a SHA-256 hash, so that no e-mail address appears in Redis tools (MONITOR, SLOWLOG).
  */
 @Component
 class RedisRateLimiter implements RateLimiter {
@@ -38,12 +43,21 @@ class RedisRateLimiter implements RateLimiter {
 
     @Override
     public RateLimitDecision tryAcquire(String key, int maxRequests, Duration window) {
-        List<?> result = redis.execute(COUNT_REQUEST, List.of(KEY_PREFIX + key), String.valueOf(window.toMillis()));
+        List<?> result = redis.execute(COUNT_REQUEST, List.of(KEY_PREFIX + sha256(key)), String.valueOf(window.toMillis()));
         long count = (Long) result.get(0);
         if (count <= maxRequests) {
             return new RateLimitDecision.Allowed();
         }
         return new RateLimitDecision.Refused(roundUpToSeconds(Duration.ofMillis((Long) result.get(1))));
+    }
+
+    private static String sha256(String key) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("Every Java platform provides SHA-256", exception);
+        }
     }
 
     /** Retry-After counts whole seconds: round up, so that a retry never comes too early. */
