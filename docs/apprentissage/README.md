@@ -134,6 +134,8 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Événement contre appel direct | Un appel pose une question et attend la réponse ; un événement annonce un fait sans connaître ses écouteurs. Il inverse une dépendance, donc évite un cycle entre modules. | Passe Lot 1, thème a |
 | Noyau partagé (`shared`) | Petit module de types utilisés par plusieurs modules (identifiants, horloge). Utile pour éviter un cycle, dangereux s'il grossit : tout le monde en dépend. | Passe Lot 1, thème a |
 | Fonctionnalités Java 21 à 25 | Voir `.claude/skills/bonnes-pratiques/references/back-java.md` : motifs et `sealed`, `_`, collections séquencées, `ScopedValue`, constructeurs flexibles ; aucune préversion sans accord. | Passe Lot 1, thème a |
+| `Instant` et fuseau horaire (`ZoneId`) | Un `Instant` est un point du temps universel ; `atZone(Europe/Paris)` donne l'heure murale de Paris, changements d'heure compris. Le domaine reçoit un `Instant`, l'appelant le tire d'une `Clock` injectée. | Ticket n° 58 |
+| Tests paramétrés (JUnit) | `@ParameterizedTest` + `@CsvSource` : un tableau de cas littéraux, écrits à la main, pour tester les bornes sans dupliquer le test. | Ticket n° 58 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).
