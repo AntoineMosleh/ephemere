@@ -153,6 +153,9 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Limite de fréquence en fenêtre fixe (Redis, Lua) | Un compteur par clé qui expire avec la fenêtre ; un script Lua fait `INCR` et `PEXPIRE` d'un bloc, sinon un compteur sans expiration bloquerait pour toujours. | Ticket n° 51 |
 | Interface nommée (Spring Modulith) | `@NamedInterface` sur un sous-package le rend utilisable par les autres modules ; tout le reste du module reste interne. | Ticket n° 51 |
 | Relaxed binding (Spring Boot) | Une propriété `a.b-c` se remplace par la variable d'environnement `A_BC` : points en `_`, tirets retirés, majuscules. | Ticket n° 51 |
+| Défi de calcul (*proof of work*, ALTCHA) | Le serveur délivre un défi que le navigateur résout en quelques fractions de seconde ; un robot qui envoie des milliers de demandes paie ce calcul à chaque fois. Auto-hébergé, sans service tiers ni suivi de la personne, contrairement à un CAPTCHA. | PR du ticket n° 86 (2026-12-10) |
+| Usage unique côté serveur | ALTCHA ne garantit pas qu'une preuve ne serve qu'une fois : le serveur garde la liste des défis résolus jusqu'à leur expiration et refuse une seconde utilisation. | PR du ticket n° 86 |
+| `Cache-Control: no-store` | En-tête qui interdit à tout cache (navigateur, proxy) de garder la réponse : chaque demande reçoit un défi neuf. | PR du ticket n° 86 |
 | Usage unique atomique (Redis `GETDEL`) | Lire et effacer en une seule commande : deux requêtes simultanées avec le même lien ne peuvent pas réussir toutes les deux, contrairement à `GET` puis `DEL`. | Ticket n° 52 |
 | Échéance métier et TTL technique | Le domaine décide si le lien est échu (échéance comparée à la `Clock`) ; le TTL de Redis ne fait que nettoyer. La règle se teste sans attendre 15 minutes. | Ticket n° 52 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
