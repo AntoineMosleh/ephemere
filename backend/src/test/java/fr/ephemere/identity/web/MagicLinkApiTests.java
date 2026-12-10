@@ -12,6 +12,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.atlassian.oai.validator.OpenApiInteractionValidator;
+import com.atlassian.oai.validator.report.LevelResolver;
+import com.atlassian.oai.validator.report.ValidationReport;
 import fr.ephemere.TestcontainersConfiguration;
 import fr.ephemere.identity.domain.MagicLinkToken;
 import java.io.IOException;
@@ -44,6 +47,11 @@ import tools.jackson.databind.json.JsonMapper;
 class MagicLinkApiTests {
 
     private static final String CONTRACT = "../contracts/openapi.yaml";
+    /** For requests that break the contract on purpose: only the response is checked against it. */
+    private static final OpenApiInteractionValidator RESPONSE_CONTRACT = OpenApiInteractionValidator
+            .createForSpecificationUrl(CONTRACT)
+            .withLevelResolver(LevelResolver.create().withLevel("validation.request", ValidationReport.Level.IGNORE).build())
+            .build();
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Pattern TOKEN_IN_LINK = Pattern.compile("/connexion#token=([A-Za-z0-9_-]+)");
 
@@ -93,7 +101,7 @@ class MagicLinkApiTests {
                 .andExpect(jsonPath("$.violations[0].field").value("email"))
                 .andExpect(jsonPath("$.violations[0].code").value("INVALID_FORMAT"))
                 .andExpect(content().string(not(containsString("not-an-address"))))
-                .andExpect(openApi().isValid(CONTRACT));
+                .andExpect(openApi().isValid(RESPONSE_CONTRACT));
     }
 
     @Test
@@ -147,7 +155,7 @@ class MagicLinkApiTests {
     }
 
     private static String uniqueAddress() {
-        return "api-" + UUID.randomUUID() + "@example.test";
+        return "api-" + UUID.randomUUID() + "@example.org";
     }
 
     private static MagicLinkToken tokenReceivedBy(String address) throws IOException, InterruptedException {
