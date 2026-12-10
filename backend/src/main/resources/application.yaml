@@ -20,6 +20,11 @@ spring:
       port: 6379
       username: ephemere
       password: ${REDIS_PASSWORD}
+  mail:
+    # Local default: the Mailpit capture tool of compose.yaml, which never delivers anything (#78).
+    # Production sets SPRING_MAIL_HOST and SPRING_MAIL_PORT; if it forgets, sending fails instead of leaking.
+    host: localhost
+    port: 1025
   threads:
     virtual:
       enabled: true

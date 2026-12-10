@@ -142,6 +142,8 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Login CSRF | Un site tiers connecte la victime au compte de l'attaquant ; le jeton CSRF exigé sur `POST /session` l'empêche. | PR du ticket n° 47 |
 | 400 ou 422 | 400 : requête mal formée (champ manquant, format faux). 422 : requête bien formée mais refusée par une règle métier (moins de 18 ans). | PR du ticket n° 47 |
 | Règle Spectral sur mesure | Une règle de `.spectral.yaml` (`given` : chemin JSONPath, `then` : fonction comme `falsy`) qui transforme une exigence du ticket en contrôle automatique du contrat, par exemple « aucun e-mail dans une réponse ». | PR du ticket n° 47 |
+| SMTP et outil de capture (Mailpit) | SMTP est le protocole d'envoi des e-mails ; Mailpit joue le serveur SMTP en local, garde les e-mails en mémoire et les montre sur `127.0.0.1:8025`, sans jamais les transmettre. | Ticket n° 78 |
+| Séparation des environnements | Les valeurs par défaut visent la machine locale ; la production les remplace par des variables d'environnement. Un oubli fait échouer l'envoi au lieu de fuiter. | Ticket n° 78 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).
