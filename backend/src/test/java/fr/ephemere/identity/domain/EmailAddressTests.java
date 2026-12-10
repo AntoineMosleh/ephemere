@@ -54,6 +54,11 @@ class EmailAddressTests {
                 .hasMessageNotContaining("secret-person");
     }
 
+    @Test
+    void should_never_reveal_the_address_when_printed() {
+        assertThat(new EmailAddress("personne@example.org").toString()).doesNotContain("personne");
+    }
+
     private static void assertRefused(String value, InvalidEmailAddressException.Reason expected) {
         assertThatThrownBy(() -> new EmailAddress(value))
                 .isInstanceOfSatisfying(InvalidEmailAddressException.class,
