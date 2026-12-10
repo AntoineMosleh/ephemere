@@ -81,13 +81,15 @@ class RedisRateLimiterTests {
     }
 
     @Test
-    void should_always_set_an_expiry_so_that_no_key_blocks_forever() {
-        String key = uniqueKey();
+    void should_count_under_a_hash_of_the_key_with_an_expiry_so_that_no_address_is_kept_in_clear() {
+        rateLimiter.tryAcquire("magic-link:personne@example.org", MAX_REQUESTS, WINDOW);
 
-        rateLimiter.tryAcquire(key, MAX_REQUESTS, WINDOW);
-
+        // SHA-256 of "magic-link:personne@example.org", computed outside the code under test (sha256sum).
         // getExpire returns -1 for a key without expiry and -2 for a missing key: both fail here.
-        assertThat(redis.getExpire("identity:rate-limit:" + key, TimeUnit.SECONDS)).isBetween(1L, 900L);
+        assertThat(redis.getExpire(
+                "identity:rate-limit:128e33363a443fdf858d0fd9669c5c5edfae0fc8b82720557ac0db2f2ad4cd0b", TimeUnit.SECONDS))
+                .isBetween(1L, 900L);
+        assertThat(redis.hasKey("identity:rate-limit:magic-link:personne@example.org")).isFalse();
     }
 
     @Test
