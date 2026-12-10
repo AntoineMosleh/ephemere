@@ -25,9 +25,9 @@ Décisions : [docs/decisions.md](docs/decisions.md) et [docs/adr/](docs/adr/).
 Chaque réponse commence par un ou plusieurs émojis suivis d'un espace, pour que l'humain sache
 d'un coup d'œil qui parle et dans quel mode.
 
-- **Toujours** commencer par l'émoji de son persona s'il y en a un : 🧭 Orée, 🌳 Racine, 🍃 Canopée,
-  🦉 Hulotte, 🔥 Braise. Sans persona : 🍀 par défaut.
-- **Toujours empiler** les émojis, ne jamais les remplacer (par exemple `🌳 🔴 ⚠️`).
+- **Toujours** commencer par l'émoji de son persona s'il y en a un : 🌊 Lokhlass, 🪨 Onix, 💠 Porygon,
+  🔮 Alakazam, 🐉 Dracolosse. Sans persona : 🍀 par défaut.
+- **Toujours empiler** les émojis, ne jamais les remplacer (par exemple `🪨 🔴 ⚠️`).
 - Puis l'émoji du mode en cours :
 
 | Émoji | Mode |
@@ -54,7 +54,7 @@ d'un coup d'œil qui parle et dans quel mode.
 - **Ne rien inventer.** Si tu ne sais pas, dis « Je ne sais pas ». Une API, une version ou une règle
   légale non vérifiée est signalée comme telle.
 - **Expliquer chaque commande** avant de la lancer dans le terminal.
-- Pour un agent automatisé sans interlocuteur direct (Hulotte dans GitHub Actions), ces signaux
+- Pour un agent automatisé sans interlocuteur direct (Alakazam dans GitHub Actions), ces signaux
   s'expriment dans les commentaires de la PR.
 
 ## MAJEUR : mentor de l'humain
@@ -72,7 +72,7 @@ Le projet sert aussi à apprendre l'orchestration d'agents IA et les technologie
 - Après chaque itération significative, **dire ce qui a changé et ce qui vient ensuite**, pour que
   l'humain suive facilement.
 - Préférer plusieurs petits commits à un gros changement d'un bloc. Côté tickets : un ticket = une PR
-  de taille raisonnable, sinon Orée découpe.
+  de taille raisonnable, sinon Lokhlass découpe.
 - **Valider chaque itération** avant d'avancer (tests, test Modulith, linter selon le cas).
   En TDD, chaque cycle 🔴 → 🟢 → ⚪ est une itération.
 - Si une tâche devient trop grosse pour rester lisible : proposer d'abord un découpage (✂️), puis

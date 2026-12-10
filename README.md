@@ -34,11 +34,11 @@ dans des worktrees git :
 
 | | Agent | Rôle |
 |---|---|---|
-| 🧭 | **Orée** | Product Owner : rédige les tickets |
-| 🌳 | **Racine** | Développeur back-end (Java/Spring) et gardien du contrat d'API |
-| 🍃 | **Canopée** | Développeur front-end (Angular) |
-| 🦉 | **Hulotte** | Relecteur automatique, au regard neuf, sur chaque PR |
-| 🔥 | **Braise** | Livraison : versions et mises en production |
+| 🌊 | **Lokhlass** | Product Owner : rédige les tickets |
+| 🪨 | **Onix** | Développeur back-end (Java/Spring) et gardien du contrat d'API |
+| 💠 | **Porygon** | Développeur front-end (Angular) |
+| 🔮 | **Alakazam** | Relecteur automatique, au regard neuf, sur chaque PR |
+| 🐉 | **Dracolosse** | Livraison : versions et mises en production |
 
 Un humain valide chaque ticket, chaque fusion et chaque mise en production.
 
