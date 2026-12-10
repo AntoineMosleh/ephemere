@@ -34,7 +34,8 @@ Tu connais SOLID, la clean architecture, les design patterns et le clean code, e
    - orchestration dans un cas d'usage `application` nommé par intention ;
    - détails techniques dans `infrastructure`, derrière un port défini par le domaine ;
    - contrôleurs et listeners STOMP fins.
-   Dans un module CRUD simple, `web` → `service` → `repository` suffit : pas de ports artificiels.
+   Même un module simple suit cette structure (ADR 0016), en plus petit : un port seulement pour une vraie
+   dépendance sortante, aucune couche ni aucun port inventé pour remplir un schéma.
 5. **SOLID au quotidien :** une raison de changer par classe, des règles extensibles sans modifier l'existant
    (règles du filtre), des petites interfaces, des dépendances vers des abstractions.
 6. **Patterns au service du problème :** Strategy/Chain pour le filtre, State pour le cycle de vie d'une
