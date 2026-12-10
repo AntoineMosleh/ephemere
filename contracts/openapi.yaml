@@ -15,7 +15,7 @@ info:
     - Toute requête qui modifie un état (`POST`, `PATCH`, `DELETE`) envoie le jeton CSRF : le serveur le dépose dans
       le cookie `XSRF-TOKEN`, le client le renvoie dans l'en-tête `X-XSRF-TOKEN` (comportement par défaut d'Angular).
       Sans jeton valide, la réponse est 403 avec le code `CSRF_TOKEN_INVALID`.
-  version: 0.2.0
+  version: 0.3.0
   contact:
     name: Tickets du projet
     url: https://github.com/AntoineMosleh/ephemere/issues
@@ -30,6 +30,8 @@ tags:
     description: Points d'API techniques, sans règle métier.
   - name: Identity
     description: Connexion par lien magique, session et profil de la personne connectée.
+  - name: Calls
+    description: Appels lancés pendant le créneau 18h–2h et mur des appels visibles.
 paths:
   /version:
     get:
@@ -235,6 +237,135 @@ paths:
           $ref: '#/components/responses/NotFound'
         default:
           $ref: '#/components/responses/Problem'
+  /calls:
+    post:
+      tags: [Calls]
+      operationId: createCall
+      summary: Lancer un appel
+      description: |
+        Crée un appel pendant le créneau 18h–2h, heure de Paris (SPEC §4.2). Un pseudo est tiré au hasard
+        pour le lanceur (P13) ; il ne le choisit pas. Une personne n'a qu'une activité à la fois : un appel ouvert
+        ou une discussion en cours (P11). Le public « même sexe » est réservé aux personnes qui ont déclaré
+        être un homme ou une femme. Le sexe n'est jamais enregistré dans l'appel.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CallCreation'
+      responses:
+        '201':
+          description: Appel créé, visible sur le mur des personnes concernées.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnCall'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+  /board:
+    get:
+      tags: [Calls]
+      operationId: getBoard
+      summary: Lire le mur des appels
+      description: |
+        Renvoie les appels ouverts que la personne connectée peut voir et rejoindre, du plus ancien au plus récent
+        (SPEC §4.2.3). Un appel réservé au même sexe n'est renvoyé qu'aux personnes concernées : la règle est
+        appliquée côté serveur. L'appel de la personne elle-même n'y figure pas (voir `GET /me/call`).
+        Le mur ne montre jamais le pseudo, le sexe ni le public choisi.
+        La pagination se fait par curseur : un appel qui disparaît entre deux pages ne décale pas la suite.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          description: Curseur opaque renvoyé par la page précédente (`nextCursor`). Absent pour la première page.
+          schema:
+            type: string
+            maxLength: 200
+            pattern: '^[A-Za-z0-9_-]+$'
+        - name: limit
+          in: query
+          required: false
+          description: Nombre maximal d'appels dans la page.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Une page du mur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/call:
+    get:
+      tags: [Calls]
+      operationId: getOwnCall
+      summary: Lire son appel ouvert
+      description: Renvoie l'appel ouvert de la personne connectée, avec son public et son pseudo, visibles d'elle seule.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Appel ouvert de la personne connectée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnCall'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      tags: [Calls]
+      operationId: withdrawCall
+      summary: Retirer son appel
+      description: |
+        Retire du mur l'appel ouvert de la personne connectée (SPEC §4.2.4). Un appel déjà rejoint ne peut plus
+        être retiré : la discussion a commencé.
+      security:
+        - sessionCookie: []
+      responses:
+        '204':
+          description: Appel retiré du mur.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     sessionCookie:
@@ -262,25 +393,33 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
     Forbidden:
-      description: Jeton CSRF absent ou invalide (`CSRF_TOKEN_INVALID`).
+      description: |
+        Action refusée : jeton CSRF absent ou invalide (`CSRF_TOKEN_INVALID`), ou première connexion
+        non terminée pour une action sur les appels (`REGISTRATION_REQUIRED`).
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
     NotFound:
-      description: La première connexion n'est pas terminée (`REGISTRATION_REQUIRED`).
+      description: |
+        Ressource absente : première connexion non terminée pour le profil (`REGISTRATION_REQUIRED`),
+        ou aucun appel ouvert (`NO_OPEN_CALL`).
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
     Conflict:
-      description: La première connexion est déjà terminée (`ALREADY_REGISTERED`).
+      description: |
+        Conflit avec l'état actuel : première connexion déjà terminée (`ALREADY_REGISTERED`), activité déjà
+        en cours (`ACTIVITY_IN_PROGRESS`, P11) ou appel déjà rejoint (`CALL_ALREADY_JOINED`).
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
     UnprocessableContent:
-      description: Règle métier non respectée, par exemple moins de 18 ans (`UNDERAGE`).
+      description: |
+        Règle métier non respectée : moins de 18 ans (`UNDERAGE`), créneau fermé (`OPENING_HOURS_CLOSED`),
+        ou public « même sexe » sans sexe déclaré (`SAME_SEX_AUDIENCE_UNAVAILABLE`).
       content:
         application/problem+json:
           schema:
@@ -405,6 +544,132 @@ components:
         Absent si la personne ne l'a pas renseigné ou l'a retiré.
       pattern: '^(0[1-9]|1[0-9]|2[1-9AB]|[3-8][0-9]|9[0-5]|97[1-46])$'
       examples: ['69']
+    CallCreation:
+      type: object
+      description: Appel à lancer.
+      additionalProperties: false
+      required: [topic, category, showAge]
+      properties:
+        topic:
+          $ref: '#/components/schemas/Topic'
+        category:
+          $ref: '#/components/schemas/Category'
+        audience:
+          $ref: '#/components/schemas/Audience'
+        showAge:
+          type: boolean
+          description: Afficher son âge sur le mur. Seul l'âge est montré, jamais la date de naissance.
+    OwnCall:
+      type: object
+      description: Appel ouvert vu par son lanceur, et par lui seul.
+      additionalProperties: false
+      required: [callId, topic, category, audience, showAge, pseudonym]
+      properties:
+        callId:
+          $ref: '#/components/schemas/CallId'
+        topic:
+          $ref: '#/components/schemas/Topic'
+        category:
+          $ref: '#/components/schemas/Category'
+        audience:
+          $ref: '#/components/schemas/Audience'
+        showAge:
+          type: boolean
+          description: Âge affiché sur le mur.
+        pseudonym:
+          type: string
+          readOnly: true
+          description: Pseudo tiré au hasard pour cet appel (P13). La personne ne peut ni le choisir ni le changer.
+          examples: ['Loutre songeuse']
+    Board:
+      type: object
+      description: Une page du mur des appels.
+      additionalProperties: false
+      required: [calls]
+      properties:
+        calls:
+          type: array
+          description: Appels visibles, du plus ancien au plus récent. Vide quand le mur est fermé (2h–18h).
+          items:
+            $ref: '#/components/schemas/BoardCall'
+        nextCursor:
+          type: string
+          description: Curseur de la page suivante. Absent sur la dernière page.
+        closesAt:
+          type: string
+          format: date-time
+          description: |
+            Heure de fermeture du mur (2h, heure de Paris), calculée par le serveur. Absente quand le mur est fermé.
+            Une discussion commencée peut continuer après cette heure (P10).
+    BoardCall:
+      type: object
+      description: Un appel tel que le montre le mur. Ni pseudo, ni sexe, ni public (P1, P16).
+      additionalProperties: false
+      required: [callId, topic, category]
+      properties:
+        callId:
+          $ref: '#/components/schemas/CallId'
+        topic:
+          $ref: '#/components/schemas/Topic'
+        category:
+          $ref: '#/components/schemas/Category'
+        age:
+          type: integer
+          format: int32
+          minimum: 18
+          description: Âge du lanceur, présent seulement s'il a choisi de l'afficher.
+    CallId:
+      type: string
+      format: uuid
+      description: Identifiant opaque d'un appel.
+    Topic:
+      type: object
+      description: Sujet d'un appel, texte public affiché sur le mur.
+      additionalProperties: false
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: '\S'
+          description: Titre court.
+          examples: ['Quelqu’un pour parler de son premier marathon ?']
+        details:
+          type: string
+          maxLength: 280
+          description: Quelques lignes facultatives pour préciser le sujet.
+    Category:
+      type: object
+      description: |
+        Catégorie d'un appel : **soit** une suggestion, **soit** un texte libre de 50 caractères au plus (SPEC §4.2.2).
+        Les deux ensemble, ou aucun des deux, donnent une erreur `VALIDATION_FAILED`.
+      additionalProperties: false
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        suggestion:
+          $ref: '#/components/schemas/CategorySuggestion'
+        customLabel:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: '\S'
+          description: Catégorie libre, texte public affiché sur le mur.
+          examples: ['Jardinage']
+    CategorySuggestion:
+      type: string
+      description: |
+        Catégorie suggérée : envie de parler (`TALK`), actualité (`NEWS`), vie quotidienne (`DAILY_LIFE`),
+        relations (`RELATIONSHIPS`), travail et études (`WORK_AND_STUDIES`). Le front en affiche le libellé.
+      enum: [TALK, NEWS, DAILY_LIFE, RELATIONSHIPS, WORK_AND_STUDIES]
+    Audience:
+      type: string
+      description: |
+        Public d'un appel : tout le monde (par défaut), ou les personnes du même sexe que le lanceur (`SAME_SEX`),
+        si celui-ci a déclaré être un homme ou une femme. Jamais affiché sur le mur.
+      enum: [EVERYONE, SAME_SEX]
+      default: EVERYONE
     ProblemDetail:
       type: object
       description: |
@@ -451,6 +716,11 @@ components:
         - REGISTRATION_REQUIRED
         - ALREADY_REGISTERED
         - UNDERAGE
+        - ACTIVITY_IN_PROGRESS
+        - OPENING_HOURS_CLOSED
+        - SAME_SEX_AUDIENCE_UNAVAILABLE
+        - NO_OPEN_CALL
+        - CALL_ALREADY_JOINED
     Violation:
       type: object
       description: Un champ refusé par la validation. Ne contient jamais la valeur saisie.
@@ -459,8 +729,8 @@ components:
       properties:
         field:
           type: string
-          description: Nom du champ dans le corps de la requête, par exemple `birthDate`.
-          examples: ['birthDate']
+          description: Chemin du champ du corps, ou nom du paramètre, par exemple `birthDate` ou `topic.title`.
+          examples: ['topic.title']
         code:
           $ref: '#/components/schemas/ViolationCode'
     ViolationCode:
