@@ -340,6 +340,8 @@ paths:
                 $ref: '#/components/schemas/OwnCall'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         default:
@@ -637,8 +639,10 @@ components:
           examples: ['Quelqu’un pour parler de son premier marathon ?']
         details:
           type: string
+          minLength: 1
           maxLength: 280
-          description: Quelques lignes facultatives pour préciser le sujet.
+          pattern: '\S'
+          description: Quelques lignes facultatives pour préciser le sujet. Absent s'il n'y en a pas ; jamais vide.
     Category:
       type: object
       description: |
