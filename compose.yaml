@@ -1,4 +1,5 @@
-# Local PostgreSQL and Redis, configured as in production (ticket #8, ADR 0003, 0012, 0015).
+# Local PostgreSQL and Redis, configured as in production (ticket #8, ADR 0003, 0012, 0015),
+# and Mailpit, which captures local e-mails instead of sending them (ticket #78).
 # Usage: copy .env.example to .env, fill in the passwords, then `docker compose up -d --wait`.
 # The application itself runs on demand (ticket #30): `docker compose --profile app up -d --build --wait`.
 # Images are pinned by tag and digest; Dependabot proposes the updates (#14).
@@ -69,6 +70,29 @@ services:
       timeout: 3s
       retries: 10
 
+  mailpit:
+    # Local only, never in production: captures every e-mail and shows it on http://127.0.0.1:8025.
+    # No SMTP relay is configured, so nothing ever leaves the container.
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    # The image runs as root by default: use the unprivileged nobody user instead.
+    user: "65534:65534"
+    read_only: true
+    tmpfs:
+      # Mailpit keeps the captured e-mails in a temporary database: in memory, gone with the container.
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   app:
     # On demand only, so that `docker compose up` keeps serving `./mvnw spring-boot:run` on port 8080.
     profiles: [app]
@@ -81,10 +105,13 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      mailpit:
+        condition: service_healthy
     environment:
       # Inside the Compose network, services are reached by their name.
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ephemere?currentSchema=ephemere
       SPRING_DATA_REDIS_HOST: redis
+      SPRING_MAIL_HOST: mailpit
       # kics-scan ignore-line
       EPHEMERE_APP_PASSWORD: ${EPHEMERE_APP_PASSWORD:?set EPHEMERE_APP_PASSWORD in .env}
       # Flyway runs at startup, so the application process also holds the migration password.
