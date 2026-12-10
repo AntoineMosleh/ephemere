@@ -31,6 +31,7 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | Docker Compose sur un VPS | Kubernetes, Podman, installation directe, PaaS | Une machine, un petit budget, données en France ; Kubernetes serait de la sur-ingénierie. | Oui. | ADR 0012 |
 | Image multi-étapes, JRE seul, non root | Une seule étape avec JDK ; Jib ou buildpacks | Image plus petite, sans compilateur ni sources, surface d'attaque réduite. | Oui. | `backend/Dockerfile` ; raison du choix face à Jib à confirmer (ticket #30) |
 | Conteneurs durcis (lecture seule, `cap_drop: ALL`) | Réglages par défaut | Une compromission ne peut ni écrire ni élever ses privilèges. | Oui, vérifié par le test de fumée. | ADR 0015, `compose.yaml` |
+| Étape de build sur l'image officielle `maven`, épinglée par digest (ticket #89, décision du 2026-12-10) | Wrapper Maven dans une image Temurin ; cache de construction | Plus de téléchargement de Maven pendant le build : un 429 de Maven Central ne casse plus `app-image`. Le cache est vide sur un runner neuf. | Partiel : les dépendances viennent toujours de Maven Central ; un miroir reste hors périmètre. JDK de compilation parfois un correctif en retard sur l'image finale. | `backend/Dockerfile`, `ApplicationImageTests` |
 
 ## Stockage
 

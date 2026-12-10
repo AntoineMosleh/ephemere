@@ -1,10 +1,14 @@
 # syntax=docker/dockerfile:1
 # Application image (ticket #30, ADR 0012, 0015). Build context: the repository root, filtered by .dockerignore.
 #   docker build --file backend/Dockerfile --tag ephemere-app .
-# Base images are official Eclipse Temurin images, pinned by tag and digest.
+# Base images are official Docker Hub images, pinned by tag and digest, and updated by Dependabot.
 
 # --- Stage 1: build the jar with the full JDK -----------------------------------------------
-FROM eclipse-temurin:25.0.5_8-jdk-alpine@sha256:c7c3d0bdf7f2bbc5a05a6712ed334d198360105634ea9adf76fca94f381b1e3f AS build
+# Official Maven image (https://hub.docker.com/_/maven), with the Maven version of the wrapper
+# (.mvn/wrapper/maven-wrapper.properties): building never downloads Maven, so a rate limit of
+# Maven Central on its distribution cannot break the build (ticket #89). ApplicationImageTests
+# checks the version match. Its JDK only compiles: the runtime image below ships its own JRE.
+FROM maven:3.9.16-eclipse-temurin-25-alpine@sha256:781f1da87cd3d142e66e47cc149c4582a652fb7f574648206d1e956170c0dc90 AS build
 WORKDIR /build
 # The OpenAPI generator reads ../contracts/openapi.yaml from backend/.
 COPY contracts/openapi.yaml contracts/openapi.yaml
@@ -12,7 +16,7 @@ COPY backend/ backend/
 WORKDIR /build/backend
 # Tests need Docker (Testcontainers): they run in the back-verify CI job, not here.
 RUN --mount=type=cache,target=/root/.m2 \
-    ./mvnw --batch-mode --no-transfer-progress -DskipTests package \
+    mvn --batch-mode --no-transfer-progress -DskipTests package \
  && cp target/ephemere-backend-*.jar /build/app.jar
 
 # --- Stage 2: run with the JRE only, as an unprivileged user -------------------------------
