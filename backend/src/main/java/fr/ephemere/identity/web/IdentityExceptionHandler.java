@@ -1,0 +1,55 @@
+package fr.ephemere.identity.web;
+
+import fr.ephemere.identity.application.TooManyMagicLinkRequestsException;
+import fr.ephemere.identity.domain.InvalidEmailAddressException;
+import fr.ephemere.shared.api.model.ProblemCodeDto;
+import fr.ephemere.shared.api.model.ViolationCodeDto;
+import fr.ephemere.shared.api.model.ViolationDto;
+import java.util.List;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/**
+ * Turns identity errors into the Problem Details of the contract. Never echoes a value sent by the person.
+ * Runs before the generic handler of shared, whose catch-all would otherwise answer 500.
+ */
+@RestControllerAdvice(assignableTypes = IdentityController.class)
+@Order(Ordered.HIGHEST_PRECEDENCE)
+class IdentityExceptionHandler {
+
+    private static final String EMAIL_FIELD = "email";
+
+    @ExceptionHandler(InvalidEmailAddressException.class)
+    ProblemDetail handleInvalidEmailAddress(InvalidEmailAddressException exception) {
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, ProblemCodeDto.VALIDATION_FAILED);
+        problem.setProperty("violations", List.of(new ViolationDto(EMAIL_FIELD, violationCode(exception.reason()))));
+        return problem;
+    }
+
+    @ExceptionHandler(TooManyMagicLinkRequestsException.class)
+    ResponseEntity<ProblemDetail> handleTooManyRequests(TooManyMagicLinkRequestsException exception) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(exception.retryAfter().toSeconds()))
+                .body(problem(HttpStatus.TOO_MANY_REQUESTS, ProblemCodeDto.RATE_LIMITED));
+    }
+
+    private static ProblemDetail problem(HttpStatus status, ProblemCodeDto code) {
+        ProblemDetail problem = ProblemDetail.forStatus(status);
+        problem.setProperty("code", code.getValue());
+        return problem;
+    }
+
+    private static ViolationCodeDto violationCode(InvalidEmailAddressException.Reason reason) {
+        return switch (reason) {
+            case MISSING -> ViolationCodeDto.REQUIRED;
+            case TOO_LONG -> ViolationCodeDto.TOO_LONG;
+            case MALFORMED -> ViolationCodeDto.INVALID_FORMAT;
+        };
+    }
+}

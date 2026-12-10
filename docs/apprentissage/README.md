@@ -148,6 +148,11 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | HTTP 429 et limitation de fréquence | « Trop de requêtes » : un service public (Maven Central) refuse temporairement une adresse IP qui l'appelle trop ; les runners GitHub partagent leurs IP, donc la limite peut tomber sans faute de notre part. | Ticket n° 89 |
 | Pagination par curseur | Le serveur renvoie un curseur opaque qui veut dire « après le dernier élément vu » ; contrairement à un numéro de page, une liste qui change (appels rejoints, retirés) ne fait ni sauter ni répéter d'éléments. En base : requête par clé (*keyset*), sans `OFFSET`. | PR du ticket n° 48 (2026-12-10) |
 | Règle sur les noms de propriétés | Dans un `given` Spectral, `~` sélectionne le **nom** d'une propriété plutôt que sa valeur ; avec `pattern` et `notMatch`, on interdit toute une famille de noms (`initiatorPseudonym`, `audienceType`…). | PR du ticket n° 48 |
+| Empreinte d'un jeton (SHA-256) | On stocke le hachage du jeton, pas le jeton : une fuite de Redis ne donne aucun lien utilisable. Un hachage rapide suffit pour un secret aléatoire de 256 bits ; bcrypt sert aux mots de passe devinables. | Ticket n° 51 |
+| Énumération de comptes | Deviner qui est inscrit d'après une réponse différente. Parade : même réponse, qu'un compte existe ou non. | Ticket n° 51 |
+| Limite de fréquence en fenêtre fixe (Redis, Lua) | Un compteur par clé qui expire avec la fenêtre ; un script Lua fait `INCR` et `PEXPIRE` d'un bloc, sinon un compteur sans expiration bloquerait pour toujours. | Ticket n° 51 |
+| Interface nommée (Spring Modulith) | `@NamedInterface` sur un sous-package le rend utilisable par les autres modules ; tout le reste du module reste interne. | Ticket n° 51 |
+| Relaxed binding (Spring Boot) | Une propriété `a.b-c` se remplace par la variable d'environnement `A_BC` : points en `_`, tirets retirés, majuscules. | Ticket n° 51 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).

@@ -29,11 +29,12 @@ le back, le front et les tests :
 | Message | `Message` | |
 | Prolongation | `Extension` | |
 | Créneau (18h–2h) | `OpeningHours` | |
+| Adresse e-mail | `EmailAddress` | Normalisée en minuscules, jamais montrée aux autres |
 | Soirée | `Evening` | |
 | Signalement | `Report` | |
 | Suspension, bannissement | `Suspension`, `Ban` | |
 | Filtre | `MessageFilter` | |
-| Lien magique | `MagicLink` | Jeton à usage unique, 15 minutes |
+| Lien magique | `MagicLink` | Jeton `MagicLinkToken` à usage unique, 15 minutes ; seule son empreinte `MagicLinkTokenHash` est stockée |
 | Première connexion | `Registration` | Naissance, 18 ans, CGU, sexe, département (P15) |
 | Profil | `Profile` | Visible de la personne seule, ni e-mail ni pseudo |
 | Sexe | `Sex` | `MALE`, `FEMALE`, `UNDISCLOSED` ; jamais sur le mur |
