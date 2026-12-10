@@ -1,7 +1,7 @@
 # Revue automatique des PR par Alakazam
 
 Chaque PR ouverte depuis une branche du dépôt est relue par 🔮 Alakazam, l'agent relecteur (ADR 0013),
-dans GitHub Actions. Workflow : [`.github/workflows/hulotte-review.yml`](../.github/workflows/hulotte-review.yml).
+dans GitHub Actions. Workflow : [`.github/workflows/alakazam-review.yml`](../.github/workflows/alakazam-review.yml).
 
 ## Fonctionnement
 1. **Déclenchement :** ouverture d'une PR, nouveau commit, réouverture ou passage de brouillon à « prête pour revue ».
@@ -10,7 +10,7 @@ dans GitHub Actions. Workflow : [`.github/workflows/hulotte-review.yml`](../.git
    avec le persona `.claude/agents/relecteur.md` et le skill `relire-pr`.
 3. **Revue publiée :** Alakazam publie une revue GitHub, `Approve` ou `Request changes`, signée `— 🔮 Alakazam (relecteur)`.
    Une nouvelle revue remplace la précédente.
-4. **Contrôle « Revue Hulotte » :** Alakazam rend aussi son verdict dans une sortie structurée (`approved` ou
+4. **Contrôle « Revue Alakazam » :** Alakazam rend aussi son verdict dans une sortie structurée (`approved` ou
    `changes_requested`). L'étape finale échoue pour tout autre résultat que `approved`, y compris un verdict absent.
    C'est **ce contrôle** qui bloque la fusion, une fois rendu obligatoire (ticket #6). Une revue « changements demandés »
    publiée par le bot ne bloque pas la fusion à elle seule.
@@ -29,8 +29,8 @@ dans GitHub Actions. Workflow : [`.github/workflows/hulotte-review.yml`](../.git
   ([documentation de l'action, version épinglée](https://github.com/anthropics/claude-code-action/blob/d305b0f28abc435c6c13fb5a49abec683fbfc74f/docs/security.md#which-files-come-from-the-base-branch-on-pull-requests)) :
   une PR ne peut pas réécrire le persona ni les skills de Alakazam.
 - ❗️ **Limite : une PR peut modifier le workflow lui-même.** Avec `pull_request`, une PR venant d'une branche interne
-  exécute **sa propre version** de `.github/workflows/hulotte-review.yml`. Elle pourrait changer le prompt ou les outils,
-  remplacer l'étape finale par un `exit 0`, ou créer dans un autre workflow un job nommé lui aussi « Revue Hulotte ».
+  exécute **sa propre version** de `.github/workflows/alakazam-review.yml`. Elle pourrait changer le prompt ou les outils,
+  remplacer l'étape finale par un `exit 0`, ou créer dans un autre workflow un job nommé lui aussi « Revue Alakazam ».
   Le contrôle ne protège donc que si **toute modification de `.github/` est relue par l'humain**. Parades à décider
   dans le ticket #6 : un fichier `CODEOWNERS` sur `.github/` avec « Require review from Code Owners », et l'exigence que
   le contrôle obligatoire provienne de l'application GitHub Actions.
@@ -45,7 +45,7 @@ dans GitHub Actions. Workflow : [`.github/workflows/hulotte-review.yml`](../.git
 3. **Autoriser l'approbation :** *Settings* → *Actions* → *General* → *Workflow permissions* → cocher
    *Allow GitHub Actions to create and approve pull requests*. Sans ce réglage, Alakazam ne peut pas approuver.
    ⚠️ Il autorise aussi **tout workflow** du dépôt à créer et approuver des PR : relire chaque nouveau workflow avec ce point en tête.
-4. **Rendre le contrôle obligatoire :** ticket #6 (contrôle « Revue Hulotte »).
+4. **Rendre le contrôle obligatoire :** ticket #6 (contrôle « Revue Alakazam »).
 
 ## Relecture en local
 Alakazam peut aussi être lancée en local comme sous-agent (`relecteur`), par exemple pour une PR de documentation.

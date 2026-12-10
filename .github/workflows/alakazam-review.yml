@@ -8,7 +8,7 @@
 # - Alakazam may only read files and run `gh pr view`, `gh pr diff`, `gh issue view`, and `gh pr review` on the reviewed pull request.
 # - claude-code-action restores `.claude/` and `CLAUDE.md` from the base branch: a pull request cannot rewrite Alakazam's persona or skills.
 # - Limit: a pull request runs its own version of this file, so changes under `.github/` need a human review (ticket #6).
-name: Revue Hulotte
+name: Revue Alakazam
 
 on:
   pull_request:
@@ -17,12 +17,12 @@ on:
 permissions: {}
 
 concurrency:
-  group: hulotte-review-${{ github.event.pull_request.number }}
+  group: alakazam-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  hulotte-review:
-    name: Revue Hulotte
+  alakazam-review:
+    name: Revue Alakazam
     # Drafts cannot be merged: they are reviewed when marked ready for review.
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04

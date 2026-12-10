@@ -31,7 +31,7 @@
         "strict_required_status_checks_policy": true,
         "do_not_enforce_on_create": false,
         "required_status_checks": [
-          { "context": "Revue Hulotte", "integration_id": 15368 },
+          { "context": "Revue Alakazam", "integration_id": 15368 },
           { "context": "back-verify", "integration_id": 15368 },
           { "context": "app-image", "integration_id": 15368 },
           { "context": "contract-lint", "integration_id": 15368 },
