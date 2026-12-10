@@ -10,11 +10,13 @@ import fr.ephemere.identity.application.port.RateLimiter;
 import fr.ephemere.identity.application.port.RateLimiter.RateLimitDecision.Refused;
 import fr.ephemere.identity.domain.EmailAddress;
 import fr.ephemere.identity.domain.MagicLinkToken;
+import org.springframework.stereotype.Service;
 
 /**
  * Sends a magic link to any well-formed address, whether it has an account or not:
  * the outcome never tells who is registered.
  */
+@Service
 public class RequestMagicLink {
 
     private static final String RATE_LIMIT_KEY_PREFIX = "magic-link:";
