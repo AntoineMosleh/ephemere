@@ -39,7 +39,7 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
 
 ### 4.1 Inscription et connexion
 1. La personne saisit son e-mail et reçoit un **lien magique** (pas de mot de passe).
-2. À la première connexion : date de naissance (obligatoire, refus si moins de 18 ans), case
+2. À la première connexion, un parcours court (environ 30 secondes) : date de naissance (obligatoire, refus si moins de 18 ans), case
    « je certifie avoir 18 ans ou plus », acceptation des CGU.
    Elle choisit aussi son sexe : **homme, femme, ou ne souhaite pas le dire**. Ce choix n'est
    **pas modifiable dans l'application**. Une correction se demande au modérateur, qui la traite lui-même.
@@ -67,8 +67,10 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
 ### 4.3 Rejoindre un appel
 1. Depuis le mur, la personne choisit un appel et le rejoint.
 2. La discussion démarre. Chaque participant voit alors les détails que l'autre a choisi de
-   partager : **pseudo**, choisi à chaque discussion en lançant ou en rejoignant un appel (animal, ou personnage
-   connu de film ou de série, puis adjectif, pris dans les listes de l'équipe ; aucun texte libre ; le rejoignant ne peut pas prendre le même que le lanceur), âge, sexe, département.
+   partager : **pseudo**, tiré au hasard à chaque création d'appel et à chaque jonction. Il est composé d'un animal
+   ou d'un personnage connu de film ou de série, suivi d'un adjectif, pris dans des listes versionnées dans le dépôt.
+   La personne ne choisit pas son pseudo et ne saisit aucun texte libre. Le pseudo tiré pour le rejoignant est
+   différent de celui du lanceur. Puis âge, sexe, département.
 3. Le lanceur reçoit une **notification push** (« quelqu'un a rejoint ton appel »).
 4. Hors créneau, chacun peut demander une **notification à l'ouverture**. Les notifications se coupent dans le compte.
 
