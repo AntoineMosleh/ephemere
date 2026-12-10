@@ -15,6 +15,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.BooleanNode;
 
 /** Local e-mails go to Mailpit (ticket #78): captured for tests, never delivered. */
 @SpringBootTest
@@ -49,7 +50,8 @@ class MailCaptureIntegrationTests {
     void should_never_relay_captured_emails_outside() throws Exception {
         JsonNode settings = mailpit("/api/v1/webui");
 
-        assertThat(settings.path("MessageRelay").path("Enabled").asBoolean()).isFalse();
+        // Compared with a node, not asBoolean(): a missing field must fail the test, not read as false.
+        assertThat(settings.path("MessageRelay").path("Enabled")).isEqualTo(BooleanNode.FALSE);
     }
 
     private static JsonNode mailpit(String path) throws IOException, InterruptedException {
