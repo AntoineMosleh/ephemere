@@ -61,7 +61,7 @@ Chaque erreur a le bon code HTTP et se comprend sans lire le code (consigne de l
 - Le web traduit : un `@RestControllerAdvice` convertit chaque exception en `ProblemDetail`. Le contrôleur ne
   fait pas de `try/catch`. Le gestionnaire global de `shared.web` garde le 500 générique.
 - Code HTTP juste, par exemple : 400 requête mal formée ou invalide (avec la liste des champs en cause) ; 401 non
-  authentifié ; 403 interdit (compte suspendu, pas participant) ; 404 ressource absente ou à ne pas révéler ;
+  authentifié ; 403 interdit (compte suspendu, rôle insuffisant) ; 404 ressource absente **ou privée d'un autre** (un non-participant à une discussion reçoit 404, jamais 403, pour ne pas révéler qu'elle existe) ;
   409 conflit d'état (activité déjà ouverte, discussion déjà terminée) ; 422 règle métier non respectée (hors
   créneau, texte bloqué par le filtre) ; 429 limite de fréquence (avec `Retry-After`) ; 503 indisponibilité momentanée.
 - Corps explicite : `type` (URI stable, décrite dans `contracts/openapi.yaml`), `title` court, `detail` en
