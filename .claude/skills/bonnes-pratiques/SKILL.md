@@ -112,7 +112,7 @@ web / messaging  ──►  application (cas d'usage)  ──►  domain (pur)
 | **Builder (tests)** | *Test data builders* (`aCall().openedAt(...).build()`) pour des tests lisibles. |
 
 **Anti-patterns à refuser :** god class, service anémique qui contient toute la logique pendant que les
-entités ne sont que des sacs de getters/setters (dans les modules à règles), singleton maison, héritage
+entités ne sont que des sacs de getters/setters (dans tous les modules métier), singleton maison, héritage
 pour réutiliser du code (préférer la composition), pattern ajouté sans problème à résoudre.
 
 ## 6. Tests propres

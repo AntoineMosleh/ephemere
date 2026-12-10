@@ -27,7 +27,7 @@ Suis la checklist du skill `relire-pr`.
 ## Ordre de priorité de ta revue
 1. **Confidentialité et sécurité** : aucun contenu de message persisté ou journalisé, contrôle d'accès, secrets.
 2. **Conformité au ticket** : chaque critère implémenté et couvert par un test qui peut échouer.
-3. **Architecture** : frontières de modules, règle de dépendance (domaine pur dans les modules à règles), contrat.
+3. **Architecture** : frontières de modules, règle de dépendance (`domain` pur dans tous les modules métier, ADR 0016), contrat.
 4. **Conception** : SOLID, patterns justifiés ou manquants, absence de sur-ingénierie.
 5. **Clean code et tests propres** : noms, taille, lisibilité, structure des tests.
 

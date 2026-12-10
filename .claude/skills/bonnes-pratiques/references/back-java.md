@@ -68,7 +68,7 @@ Chaque erreur a le bon code HTTP et se comprend sans lire le code (consigne de l
   français qui dit **ce qui s'est passé et quoi faire**. Les erreurs possibles de chaque opération sont déclarées
   dans le contrat (contrat d'abord).
 - **Explicite pour le client (4xx), opaque pour le serveur (5xx).** Une erreur 5xx répond un message générique ;
-  le détail va dans le journal seulement. Jamais dans une réponse : contenu de message, pile d'appels, nom de
+  le détail va dans le journal seulement, et jamais un contenu de message, ni dans la réponse ni dans le journal (règle 1). Jamais dans une réponse : contenu de message, pile d'appels, nom de
   classe, requête SQL. Un lien magique répond pareil que l'e-mail existe ou non.
 - Jamais de `catch` vide. Une seule journalisation par erreur, au traducteur, pas à chaque couche.
 - Un test par exception : code HTTP, `type`, et absence de détail interne.
