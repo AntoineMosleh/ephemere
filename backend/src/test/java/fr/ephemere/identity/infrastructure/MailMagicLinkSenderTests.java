@@ -6,6 +6,7 @@ import fr.ephemere.Mailpit;
 import fr.ephemere.TestcontainersConfiguration;
 import fr.ephemere.identity.application.port.MagicLinkSender;
 import fr.ephemere.identity.domain.EmailAddress;
+import fr.ephemere.identity.domain.MagicLinkPolicy;
 import fr.ephemere.identity.domain.MagicLinkToken;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,16 @@ class MailMagicLinkSenderTests {
         sender.send(recipient, TOKEN);
 
         assertThat(Mailpit.textReceivedBy(recipient.value())).doesNotContain(recipient.value());
+    }
+
+    @Test
+    void should_announce_the_validity_defined_by_the_magic_link_policy() throws Exception {
+        EmailAddress recipient = uniqueRecipient();
+
+        sender.send(recipient, TOKEN);
+
+        assertThat(Mailpit.textReceivedBy(recipient.value()))
+                .contains("valable " + MagicLinkPolicy.VALIDITY.toMinutes() + " minutes");
     }
 
     private static EmailAddress uniqueRecipient() {
