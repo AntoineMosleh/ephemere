@@ -11,3 +11,31 @@ rules:
   asyncapi-latest-version: off
   # No email address in a public repository: the contact is the issue tracker only.
   asyncapi-info-contact-properties: off
+
+  # Privacy and error rules of Éphémère, checked on the resolved contract (references followed).
+  ephemere-error-is-problem-details:
+    description: Every error response (4xx, 5xx, default) uses Problem Details, and nothing else (RFC 9457).
+    message: 'An error response must use application/problem+json only.'
+    severity: error
+    given: "$.paths[*][*].responses[?(@property.match(/^(4|5|default)/))].content"
+    then:
+      - field: application/problem+json
+        function: truthy
+      - field: application/json
+        function: falsy
+  ephemere-no-pseudonym-in-request:
+    description: A pseudonym is drawn by the server, never typed by a person (P13, P16).
+    message: 'A request body must not contain a pseudonym.'
+    severity: error
+    given: "$.paths[*][*].requestBody..properties"
+    then:
+      field: pseudonym
+      function: falsy
+  ephemere-no-email-in-response:
+    description: An email address is never sent back, so it can never reach another person (SPEC §4.1).
+    message: 'A response must not contain an email address.'
+    severity: error
+    given: "$.paths[*][*].responses[*]..properties"
+    then:
+      field: email
+      function: falsy
