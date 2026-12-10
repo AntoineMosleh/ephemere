@@ -134,6 +134,12 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Événement contre appel direct | Un appel pose une question et attend la réponse ; un événement annonce un fait sans connaître ses écouteurs. Il inverse une dépendance, donc évite un cycle entre modules. | Passe Lot 1, thème a |
 | Noyau partagé (`shared`) | Petit module de types utilisés par plusieurs modules (identifiants, horloge). Utile pour éviter un cycle, dangereux s'il grossit : tout le monde en dépend. | Passe Lot 1, thème a |
 | Fonctionnalités Java 21 à 25 | Voir `.claude/skills/bonnes-pratiques/references/back-java.md` : motifs et `sealed`, `_`, collections séquencées, `ScopedValue`, constructeurs flexibles ; aucune préversion sans accord. | Passe Lot 1, thème a |
+| IDOR | *Insecure Direct Object Reference* : changer un identifiant dans l'URL (`/users/42`) pour lire le compte d'un autre. Les URL `/me/…` n'en portent aucun : la personne est celle de la session. | PR du ticket n° 47 (2026-12-10) |
+| Fragment d'URL (`#`) | La partie après `#` reste dans le navigateur : elle n'est envoyée à aucun serveur, donc absente des journaux et de l'en-tête `Referer`. Le jeton du lien magique y est placé. | PR du ticket n° 47 |
+| Préchargement des liens par les messageries | Les filtres de sécurité des messageries ouvrent les liens des e-mails pour les analyser : un `GET` à usage unique serait consommé avant la personne. D'où une page front qui envoie le jeton par `POST`. | PR du ticket n° 47 |
+| Login CSRF | Un site tiers connecte la victime au compte de l'attaquant ; le jeton CSRF exigé sur `POST /session` l'empêche. | PR du ticket n° 47 |
+| 400 ou 422 | 400 : requête mal formée (champ manquant, format faux). 422 : requête bien formée mais refusée par une règle métier (moins de 18 ans). | PR du ticket n° 47 |
+| Règle Spectral sur mesure | Une règle de `.spectral.yaml` (`given` : chemin JSONPath, `then` : fonction comme `falsy`) qui transforme une exigence du ticket en contrôle automatique du contrat, par exemple « aucun e-mail dans une réponse ». | PR du ticket n° 47 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).

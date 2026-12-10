@@ -33,6 +33,12 @@ le back, le front et les tests :
 | Signalement | `Report` | |
 | Suspension, bannissement | `Suspension`, `Ban` | |
 | Filtre | `MessageFilter` | |
+| Lien magique | `MagicLink` | Jeton à usage unique, 15 minutes |
+| Première connexion | `Registration` | Naissance, 18 ans, CGU, sexe, département (P15) |
+| Profil | `Profile` | Visible de la personne seule, ni e-mail ni pseudo |
+| Sexe | `Sex` | `MALE`, `FEMALE`, `UNDISCLOSED` ; jamais sur le mur |
+| Département | `Department` | Facultatif, code officiel (`69`, `2A`, `974`) |
+| Pseudo | `Pseudonym` | Tiré au hasard à chaque appel et jonction (P13) |
 
 Un nouveau concept métier est d'abord ajouté à ce tableau, dans la même PR.
 
