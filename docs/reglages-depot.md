@@ -22,14 +22,14 @@ et GitHub interdit d'approuver sa propre PR. Le verrou est donc le contrôle « 
 fusion de l'humain.
 
 **PR à jour avec `main` :** après chaque fusion, les autres PR ouvertes doivent être mises à jour (bouton
-« Update branch »). Cela relance la CI et une relecture de Hulotte.
+« Update branch »). Cela relance la CI et une relecture de Alakazam.
 
 ## Règle humaine : relire soi-même tout changement de `.github/`
 Avec le déclencheur `pull_request`, une PR exécute **sa propre version** des workflows. Une PR qui modifie
 `.github/workflows/` pourrait donc affaiblir un contrôle (par exemple remplacer une étape par `exit 0`) et le faire
 passer au vert. Un fichier `CODEOWNERS` imposant ta revue est impossible tant que les PR sont ouvertes avec ton compte.
 
-➡️ **Avant de fusionner une PR qui touche `.github/`, l'humain relit lui-même ce diff**, en plus du verdict de Hulotte.
+➡️ **Avant de fusionner une PR qui touche `.github/`, l'humain relit lui-même ce diff**, en plus du verdict de Alakazam.
 Évolution possible : un compte GitHub dédié aux agents, qui permettrait `CODEOWNERS` avec revue obligatoire.
 
 ## Fusion et branches

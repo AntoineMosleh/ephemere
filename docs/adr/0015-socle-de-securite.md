@@ -48,7 +48,7 @@ La version d'ASVS à retenir (la plus récente publiée) est **à confirmer** av
 **Vérification**
 - Tests de non-régression de sécurité (matrice d'accès, CSRF, en-têtes) dans la CI.
 - Analyse dynamique de base (par exemple OWASP ZAP en mode passif) sur la recette.
-- Section sécurité de la checklist de Hulotte.
+- Section sécurité de la checklist de Alakazam.
 
 ## Conséquences
 - (+) Un référentiel reconnu, vérifiable point par point, valorisant sur un CV.
