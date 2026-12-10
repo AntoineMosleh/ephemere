@@ -15,13 +15,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.atlassian.oai.validator.OpenApiInteractionValidator;
 import com.atlassian.oai.validator.report.LevelResolver;
 import com.atlassian.oai.validator.report.ValidationReport;
+import fr.ephemere.Mailpit;
 import fr.ephemere.TestcontainersConfiguration;
 import fr.ephemere.identity.domain.MagicLinkToken;
-import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,8 +33,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -52,7 +46,6 @@ class MagicLinkApiTests {
             .createForSpecificationUrl(CONTRACT)
             .withLevelResolver(LevelResolver.create().withLevel("validation.request", ValidationReport.Level.IGNORE).build())
             .build();
-    private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Pattern TOKEN_IN_LINK = Pattern.compile("/connexion#token=([A-Za-z0-9_-]+)");
 
     private final MockMvc mockMvc;
@@ -158,20 +151,9 @@ class MagicLinkApiTests {
         return "api-" + UUID.randomUUID() + "@example.org";
     }
 
-    private static MagicLinkToken tokenReceivedBy(String address) throws IOException, InterruptedException {
-        JsonNode found = mailpit("/api/v1/search?query=to:" + address);
-        assertThat(found.path("messages_count").asInt()).as("e-mails received by " + address).isEqualTo(1);
-        String id = found.path("messages").path(0).path("ID").asString();
-        Matcher link = TOKEN_IN_LINK.matcher(mailpit("/api/v1/message/" + id).path("Text").asString());
+    private static MagicLinkToken tokenReceivedBy(String address) throws Exception {
+        Matcher link = TOKEN_IN_LINK.matcher(Mailpit.textReceivedBy(address));
         assertThat(link.find()).as("a magic link in the e-mail").isTrue();
         return new MagicLinkToken(link.group(1));
-    }
-
-    private static JsonNode mailpit(String path) throws IOException, InterruptedException {
-        try (HttpClient client = HttpClient.newHttpClient()) {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(TestcontainersConfiguration.mailpitApiUrl() + path))
-                    .build();
-            return JSON.readTree(client.send(request, HttpResponse.BodyHandlers.ofString()).body());
-        }
     }
 }
