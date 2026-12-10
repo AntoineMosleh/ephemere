@@ -18,6 +18,7 @@ class ContainerImagesTests {
         String compose = Files.readString(Path.of("../compose.yaml"));
 
         assertThat(IMAGE.matcher(compose).results().map(match -> match.group(1)))
-                .contains(TestcontainersConfiguration.POSTGRES_IMAGE, TestcontainersConfiguration.REDIS_IMAGE);
+                .contains(TestcontainersConfiguration.POSTGRES_IMAGE, TestcontainersConfiguration.REDIS_IMAGE,
+                        TestcontainersConfiguration.MAILPIT_IMAGE);
     }
 }

@@ -10,7 +10,7 @@ import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
 
 /**
- * Real PostgreSQL and Redis for integration tests, configured like compose.yaml:
+ * Real PostgreSQL, Redis and Mailpit for integration tests, configured like compose.yaml:
  * same images, same account script and same redis.conf. Started once and shared by every test context.
  * Passwords are test-only values.
  */
@@ -22,6 +22,9 @@ public class TestcontainersConfiguration {
     public static final String REDIS_IMAGE =
             "redis:8.8.5-alpine3.23@sha256:32fb980644407920ae4a8879ae4a92146b118f8efe9f512647f6700bfca01ca4";
 
+    public static final String MAILPIT_IMAGE =
+            "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d";
+
     public static final String MIGRATION_PASSWORD = "test-only-migration-password";
     public static final String APP_PASSWORD = "test-only-app-password";
     public static final String REDIS_PASSWORD = "test-only-redis-password";
@@ -30,6 +33,8 @@ public class TestcontainersConfiguration {
     public static final String REDIS_PROBE_PASSWORD = "test-only-probe-password";
 
     private static final int REDIS_PORT = 6379;
+    private static final int MAILPIT_SMTP_PORT = 1025;
+    private static final int MAILPIT_API_PORT = 8025;
 
     public static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
             DockerImageName.parse(POSTGRES_IMAGE).asCompatibleSubstituteFor("postgres"))
@@ -51,9 +56,16 @@ public class TestcontainersConfiguration {
             .withExposedPorts(REDIS_PORT)
             .waitingFor(Wait.forLogMessage(".*Ready to accept connections.*", 1));
 
+    /** No relay is configured, as in compose.yaml: captured e-mails never leave the container. */
+    @SuppressWarnings("resource")
+    public static final GenericContainer<?> MAILPIT = new GenericContainer<>(DockerImageName.parse(MAILPIT_IMAGE))
+            .withExposedPorts(MAILPIT_SMTP_PORT, MAILPIT_API_PORT)
+            .waitingFor(Wait.forHttp("/readyz").forPort(MAILPIT_API_PORT));
+
     static {
         POSTGRES.start();
         REDIS.start();
+        MAILPIT.start();
     }
 
     public static String postgresUrl() {
@@ -65,6 +77,10 @@ public class TestcontainersConfiguration {
         return REDIS.getMappedPort(REDIS_PORT);
     }
 
+    public static String mailpitApiUrl() {
+        return "http://" + MAILPIT.getHost() + ":" + MAILPIT.getMappedPort(MAILPIT_API_PORT);
+    }
+
     @Bean
     DynamicPropertyRegistrar containerProperties() {
         return registry -> {
@@ -74,6 +90,8 @@ public class TestcontainersConfiguration {
             registry.add("spring.data.redis.host", REDIS::getHost);
             registry.add("spring.data.redis.port", TestcontainersConfiguration::redisPort);
             registry.add("REDIS_PASSWORD", () -> REDIS_PASSWORD);
+            registry.add("spring.mail.host", MAILPIT::getHost);
+            registry.add("spring.mail.port", () -> MAILPIT.getMappedPort(MAILPIT_SMTP_PORT));
         };
     }
 }

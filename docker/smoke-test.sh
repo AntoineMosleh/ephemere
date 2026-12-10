@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test of the application image (ticket #30): builds it, runs the full Compose stack,
-# then checks health, non-root user, read-only file system and loopback-only port.
+# then checks health, non-root user, read-only file system and loopback-only port,
+# and that Mailpit (#78) is loopback-only, non-root and never relays.
 # Uses its own Compose project and throwaway passwords: never touches the developer's .env or data.
 # Usage, from the repository root (stop your own `docker compose` first: same ports):
 #   bash docker/smoke-test.sh
@@ -52,5 +53,20 @@ echo "OK  seul /tmp (en mémoire) est accessible en écriture"
 binding=$("${compose[@]}" port app 8080)
 [[ "$binding" == 127.0.0.1:* ]] || fail "port publié hors de 127.0.0.1 : $binding"
 echo "OK  port lié à 127.0.0.1 uniquement"
+
+# Mailpit (#78): local capture of e-mails, never reachable from the network, never relaying.
+for port in 1025 8025; do
+  binding=$("${compose[@]}" port mailpit "$port")
+  [[ "$binding" == 127.0.0.1:* ]] || fail "port Mailpit publié hors de 127.0.0.1 : $binding"
+done
+echo "OK  ports Mailpit liés à 127.0.0.1 uniquement"
+
+mailpit_uid=$("${compose[@]}" exec -T mailpit id -u)
+[[ "$mailpit_uid" != "0" ]] || fail "Mailpit tourne en root"
+echo "OK  Mailpit non root (uid $mailpit_uid)"
+
+relay=$(curl --silent --fail http://127.0.0.1:8025/api/v1/webui) || fail "API Mailpit injoignable"
+[[ "$relay" == *'"MessageRelay":{"Enabled":false'* ]] || fail "relais SMTP Mailpit inattendu : $relay"
+echo "OK  Mailpit sans relais SMTP"
 
 echo "Test de fumée réussi."
