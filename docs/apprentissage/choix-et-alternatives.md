@@ -31,6 +31,7 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | Docker Compose sur un VPS | Kubernetes, Podman, installation directe, PaaS | Une machine, un petit budget, données en France ; Kubernetes serait de la sur-ingénierie. | Oui. | ADR 0012 |
 | Image multi-étapes, JRE seul, non root | Une seule étape avec JDK ; Jib ou buildpacks | Image plus petite, sans compilateur ni sources, surface d'attaque réduite. | Oui. | `backend/Dockerfile` ; raison du choix face à Jib à confirmer (ticket #30) |
 | Conteneurs durcis (lecture seule, `cap_drop: ALL`) | Réglages par défaut | Une compromission ne peut ni écrire ni élever ses privilèges. | Oui, vérifié par le test de fumée. | ADR 0015, `compose.yaml` |
+| Étape de build sur l'image officielle `maven`, épinglée par digest (ticket #89, décision du 2026-12-10) | Wrapper Maven dans une image Temurin ; cache de construction | Plus de téléchargement de Maven pendant le build : un 429 de Maven Central ne casse plus `app-image`. Le cache est vide sur un runner neuf. | Partiel : les dépendances viennent toujours de Maven Central ; un miroir reste hors périmètre. JDK de compilation parfois un correctif en retard sur l'image finale. | `backend/Dockerfile`, `ApplicationImageTests` |
 
 ## Stockage
 
@@ -65,6 +66,18 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | Erreurs : `type: about:blank` + `code` (liste fermée) + `violations` sans valeur | Un `type` URI par erreur | Union typée côté TypeScript, textes gérés par le front, aucune donnée personnelle renvoyée. | Oui. | `contracts/openapi.yaml` |
 | ALTCHA hors de #47 | L'ajouter dès #47 | Périmètre du ticket ; un champ non vérifié donnerait une fausse sécurité. | Ticket manquant signalé au PO. | Commentaire sur #47 |
 | Règles Spectral sur mesure comme « tests » du contrat | Relecture seule | Les exigences de confidentialité deviennent des contrôles de CI, valables pour les contrats suivants. | Oui ; elles ne prouvent pas que le code respecte le contrat (rôle des tests back). | `contracts/.spectral.yaml` |
+
+## Contrat des appels et du mur (ticket n° 48, décisions du 2026-12-10)
+
+| Choix | Alternatives | Pourquoi | Utile vraiment ? | Tracé |
+|---|---|---|---|---|
+| `GET /board` et `DELETE /me/call` | Collection `/calls` et `DELETE /calls/{callId}` | Le mur est une vue filtrée, pas la liste des appels ; une seule activité à la fois, donc pas d'identifiant ni d'IDOR pour retirer son appel. | Oui ; à revoir si une personne peut un jour ouvrir plusieurs appels. | `contracts/openapi.yaml` |
+| Pagination par curseur | Numéro de page | Le mur change sans cesse : un numéro de page saute ou répète des appels. | Oui. | `contracts/openapi.yaml` |
+| Jonction d'un appel décrite dans #49 | Dans #48 | Rejoindre crée une discussion, dont #49 définit le schéma. | Oui ; critère à ajouter par le PO. | Commentaire sur #49 |
+| Catégorie : suggestion (liste fermée) ou texte libre | Une seule chaîne | Libellés traduits par le front ; le texte libre est identifiable pour le filtre. | Oui. | `contracts/openapi.yaml` |
+| Sujet : titre de 80, détails de 280 caractères | 120 et 500 | Lisible sur téléphone, moins de texte public à modérer. | Oui ; la SPEC ne fixait pas de chiffre. | `contracts/openapi.yaml` |
+| Son appel exclu de son mur, lu par `GET /me/call` | Sur le mur, marqué `mine` | Le lanceur revoit son public et son pseudo, et le front retrouve l'appel après un rechargement. | Oui. | `contracts/openapi.yaml` |
+| `closesAt` calculé par le serveur | Le front recalcule 2h, heure de Paris | Une seule source pour le créneau (`OpeningHours`). | Oui. | `contracts/openapi.yaml` |
 
 ## Propositions en attente de décision de l'humain (2026-12-09)
 
