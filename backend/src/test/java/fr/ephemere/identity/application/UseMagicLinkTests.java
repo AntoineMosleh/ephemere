@@ -62,7 +62,7 @@ class UseMagicLinkTests {
     }
 
     private void issueLink() {
-        store.save(TOKEN.hash(), new PendingMagicLink(ADDRESS, ISSUED_AT.plus(Duration.ofMinutes(15))), Duration.ofMinutes(15));
+        store.save(TOKEN.hash(), PendingMagicLink.issue(ADDRESS, ISSUED_AT), Duration.ofMinutes(15));
     }
 
     private UseMagicLink useAt(Instant now) {
