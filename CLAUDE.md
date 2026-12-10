@@ -89,9 +89,9 @@ WebSocket/STOMP, Angular 22 (PWA, Angular Material), Docker Compose, Caddy.
 ## Back (`backend/`)
 - Package racine `fr.ephemere`. Modules : `identity`, `calls`, `chat`, `moderation`, `admin`, `shared` (ADR 0001).
 - On n'importe jamais un sous-package interne d'un autre module. On passe par son API publique ou un événement.
-- Modules à règles (filtre, cycle de vie d'une discussion, créneau et expiration, sanctions) :
+- Tous les modules métier (`identity`, `calls`, `chat`, `moderation`, `admin`) suivent l'architecture hexagonale (ADR 0016) :
   `domain` pur (sans Spring, JPA ni Redis) ← `application` (cas d'usage, ports) ← `infrastructure` et `web`.
-  Modules CRUD simples : `web` / `service` / `repository`, sans ports artificiels.
+  Un port n'existe que pour une vraie dépendance sortante (stockage, horloge, e-mail, autre module). `shared` reste minimal.
 - Injection par constructeur, objets immuables, `record` pour les objets valeur.
 - Le contrat `contracts/openapi.yaml` et `contracts/asyncapi.yaml` fait foi. Le code généré n'est jamais modifié à la main (ADR 0005).
 - Le temps passe par une `Clock` injectée : jamais `LocalDateTime.now()` en dur (créneau 18h–2h, heure de Paris).

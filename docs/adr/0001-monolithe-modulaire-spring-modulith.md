@@ -1,6 +1,6 @@
 # ADR 0001 : Monolithe modulaire avec Spring Modulith
 
-- **Statut :** accepté
+- **Statut :** accepté ; la section « Organisation interne » (A7) est remplacée par l'ADR 0016
 - **Date :** 2026-12-01
 - **Décisions liées :** A1, A7
 

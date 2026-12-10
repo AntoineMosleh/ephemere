@@ -60,7 +60,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | A4 | Pas de déploiement en production entre 18h et 2h, sauf correctif urgent validé. | 0011 |
 | A5 | Sessions côté serveur dans Redis, cookie `HttpOnly`, `Secure`, `SameSite=Strict`. | 0004 |
 | A6 | Contrat d'API écrit en premier (OpenAPI, et AsyncAPI pour le WebSocket), code généré. | 0005 |
-| A7 | Clean architecture (domain / application / infrastructure / web) là où se trouvent les règles métier ; couches simples ailleurs. | 0001 |
+| A7 | Architecture hexagonale (domain / application / infrastructure / web) dans tous les modules métier ; `shared` reste minimal ; un port seulement pour une vraie dépendance sortante. Révisée le 2026-12-10 (d'abord : seulement là où se trouvent les règles métier, couches simples ailleurs). | 0016 (remplace en partie 0001) |
 | A9 | Référentiel de bonnes pratiques commun aux devs et au relecteur : clean code, SOLID, patterns justifiés, tests propres, langage métier en anglais (skill `bonnes-pratiques`). Ajouté le 2026-12-01. | 0001 |
 | A8 | Front et API sous le même domaine, derrière le même proxy. | 0012 |
 | T1 | Java 25 LTS, Spring Boot 4.2, Spring Modulith 2.2, Maven, Flyway. | 0006 |
@@ -88,7 +88,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 |---|---|---|
 | Q1 | Tests puis code sur chaque ticket. Commit de test séparé sur les règles métier. | 0010 |
 | Q2 | Playwright sur 4 ou 5 parcours critiques, sur chaque PR. | 0010 |
-| Q3 | Couverture minimale sur les modules à règles et tests de mutation (PIT) sur le filtre et le cycle de vie. | 0010 |
+| Q3 | Couverture minimale sur le `domain` de tous les modules métier et tests de mutation (PIT) sur le filtre et le cycle de vie. | 0010 |
 | Q4 | Tests unitaires du front avec Vitest et jsdom (builder `@angular/build:unit-test`), lanceur par défaut d'Angular 22. Acté le 2026-12-09. | 0010 |
 | C1 | Trunk-based, une branche courte par ticket, squash merge après CI, relecteur et validation humaine. | 0011 |
 | C2 | Dépôt GitHub public. Mots-clés du filtre et secrets hors du dépôt. | 0011 |

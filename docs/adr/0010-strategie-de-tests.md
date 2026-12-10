@@ -38,7 +38,7 @@ le test qui échoue fait l'objet d'un **commit séparé, avant le code** (`test:
 5. signalement, fermeture et suspension.
 
 **Seuils bloquants en CI :**
-- Couverture de lignes minimale sur les modules à règles métier (valeur initiale proposée : 80 %, ajustable).
+- Couverture de lignes minimale sur le `domain` de tous les modules métier (valeur initiale proposée : 80 %, ajustable ; précisé le 2026-12-10, ADR 0016).
 - **Tests de mutation PIT** sur le filtre de modération et le cycle de vie des discussions (seuil de mutants tués à fixer au premier ticket concerné).
 - Il est **interdit** de supprimer ou d'affaiblir un test existant sans justification explicite dans la PR.
 

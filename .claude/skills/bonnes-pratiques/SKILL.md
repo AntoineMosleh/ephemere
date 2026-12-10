@@ -66,12 +66,13 @@ Un nouveau concept métier est d'abord ajouté à ce tableau, dans la même PR.
 | **I** : ségrégation des interfaces | Petites interfaces ciblées (`MagicLinkSender`), pas une interface fourre-tout. | Implémentations vides pour satisfaire une interface |
 | **D** : inversion des dépendances | Le domaine dépend d'abstractions qu'il définit (`Clock`, `KeywordSource`, `MagicLinkSender`) ; l'infrastructure les implémente. | `import org.springframework…` ou un client technique dans une classe de domaine |
 
-## 4. Clean architecture, avec pragmatisme (ADR 0001, décision A7)
+## 4. Architecture hexagonale dans tous les modules métier (ADR 0016, décision A7)
 
-Éphémère applique la **règle de dépendance** de la clean architecture **là où vivent les règles métier**,
-et des couches simples ailleurs. C'est une décision validée : ne pas généraliser l'hexagonal à tout le projet.
+Éphémère applique l'architecture hexagonale (la **règle de dépendance** de la clean architecture) dans **tous les
+modules métier** : décision de l'humain du 2026-12-10, qui remplace les « deux vitesses » de l'ADR 0001.
+`shared` en est exclu.
 
-**Modules à règles** (filtre, cycle de vie d'une discussion, créneau et expiration, sanctions) :
+**Structure d'un module :**
 
 ```
 web / messaging  ──►  application (cas d'usage)  ──►  domain (pur)
@@ -85,8 +86,10 @@ web / messaging  ──►  application (cas d'usage)  ──►  domain (pur)
 - `infrastructure` : adaptateurs (repositories, Redis, e-mail, horloge).
 - Les dépendances pointent **toujours vers le domaine**.
 
-**Modules CRUD simples** (profil, back-office de consultation) : `web` → `service` → `repository`,
-sans ports artificiels.
+**Un module simple** (profil, back-office de consultation) a la même structure, en plus petit : un domaine réduit
+à quelques objets valeur, un cas d'usage par opération. Un port n'existe que pour une vraie dépendance sortante
+(stockage, horloge, e-mail, autre module) : pas de port ni de couche inventés pour remplir un schéma
+(la sur-ingénierie reste un défaut, règle 8).
 
 **Dans tous les cas :**
 - Les entités JPA ne sortent pas de leur module, et ne sont jamais exposées par l'API (DTO générés du contrat).
@@ -109,7 +112,7 @@ sans ports artificiels.
 | **Builder (tests)** | *Test data builders* (`aCall().openedAt(...).build()`) pour des tests lisibles. |
 
 **Anti-patterns à refuser :** god class, service anémique qui contient toute la logique pendant que les
-entités ne sont que des sacs de getters/setters (dans les modules à règles), singleton maison, héritage
+entités ne sont que des sacs de getters/setters (dans tous les modules métier), singleton maison, héritage
 pour réutiliser du code (préférer la composition), pattern ajouté sans problème à résoudre.
 
 ## 6. Tests propres
