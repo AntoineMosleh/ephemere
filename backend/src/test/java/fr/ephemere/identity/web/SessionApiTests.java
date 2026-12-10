@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -36,10 +37,14 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/** Server-side session in Redis, its cookie and CSRF (ADR 0004, ADR 0015, ticket #53). */
+/**
+ * Server-side session in Redis and CSRF (ADR 0004, ADR 0015, ticket #53).
+ * Cookie attributes are checked on a real server by SessionCookieTests.
+ */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -58,13 +63,22 @@ class SessionApiTests {
     private final MagicLinkStore magicLinks;
     private final Clock clock;
     private final StringRedisTemplate redis;
+    private final ObjectProvider<UserDetailsService> userDetailsServices;
 
     @Autowired
-    SessionApiTests(MockMvc mockMvc, MagicLinkStore magicLinks, Clock clock, StringRedisTemplate redis) {
+    SessionApiTests(MockMvc mockMvc, MagicLinkStore magicLinks, Clock clock, StringRedisTemplate redis,
+            ObjectProvider<UserDetailsService> userDetailsServices) {
         this.mockMvc = mockMvc;
         this.magicLinks = magicLinks;
         this.clock = clock;
         this.redis = redis;
+        this.userDetailsServices = userDetailsServices;
+    }
+
+    /** Spring Boot's default user would log a generated password at startup: no password ever reaches the logs. */
+    @Test
+    void should_have_no_default_user_with_a_generated_password() {
+        assertThat(userDetailsServices.getIfAvailable()).isNull();
     }
 
     @Test
@@ -73,15 +87,6 @@ class SessionApiTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.registrationCompleted").value(false))
                 .andExpect(openApi().isValid(CONTRACT));
-    }
-
-    @Test
-    void should_carry_the_session_in_a_host_cookie_that_javascript_cannot_read() throws Exception {
-        String cookie = setCookie(openSession(pendingToken()).andReturn().getResponse(), SESSION_COOKIE);
-
-        assertThat(cookie)
-                .contains("Path=/", "Secure", "HttpOnly", "SameSite=Strict")
-                .doesNotContainIgnoringCase("Domain=");
     }
 
     @Test
@@ -136,34 +141,12 @@ class SessionApiTests {
     }
 
     @Test
-    void should_accept_the_csrf_token_the_way_angular_sends_it() throws Exception {
-        MockHttpServletResponse firstPage = mockMvc.perform(get("/api/version")).andReturn().getResponse();
-        String csrfCookie = setCookie(firstPage, "XSRF-TOKEN");
-        String csrfToken = cookieValue(csrfCookie);
-
-        mockMvc.perform(post("/api/session")
-                        .cookie(new Cookie("XSRF-TOKEN", csrfToken))
-                        .header("X-XSRF-TOKEN", csrfToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body(pendingToken())))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void should_give_the_csrf_token_in_a_cookie_that_only_the_same_site_sends() throws Exception {
-        String csrfCookie = setCookie(mockMvc.perform(get("/api/version")).andReturn().getResponse(), "XSRF-TOKEN");
-
-        // Angular reads this cookie to copy it into a header: it cannot be HttpOnly, by design.
-        assertThat(csrfCookie).contains("Path=/", "Secure", "SameSite=Strict").doesNotContain("HttpOnly");
-    }
-
-    @Test
     void should_require_a_session() throws Exception {
         mockMvc.perform(get("/api/session"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"))
-                .andExpect(openApi().isValid(CONTRACT));
+                .andExpect(openApi().isValid(RESPONSE_CONTRACT));
     }
 
     @Test
