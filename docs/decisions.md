@@ -22,6 +22,7 @@ dans un ADR (colonne de droite). Toute nouvelle décision est ajoutée ici, avec
 | P14 | Notification « Me prévenir à l'ouverture », désactivable dans le compte. Ajoutée le 2026-12-03. | — |
 | P13 | Pseudo : animal, ou personnage connu de film ou de série, suivi d'un adjectif, pris dans des listes versionnées dans le dépôt. Révisée le 2026-12-10 : **tiré au hasard** à chaque création d'appel et à chaque jonction ; la personne ne choisit pas son pseudo et ne saisit aucun texte libre ; le pseudo du rejoignant est différent de celui du lanceur. Risque signalé et accepté : noms potentiellement protégés (droit d'auteur, marques), à faire relire avec les CGU. Ajoutée le 2026-12-03. | — |
 | P15 | Profil à l'inscription en environ 30 secondes : date de naissance, certification des 18 ans, CGU, sexe ; département facultatif. Case « afficher mon sexe » conservée. Décidée le 2026-12-10. | — |
+| P16 | Le pseudo n'apparaît jamais sur le mur. La personne ne peut ni changer son pseudo, ni en tirer un autre. Décidée le 2026-12-10. | — |
 
 ## Sécurité et RGPD
 

@@ -55,7 +55,7 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
    soit une **catégorie libre de 50 caractères maximum**.
    Il choisit aussi **à qui il veut parler** : tout le monde (par défaut) ou
    **les personnes du même sexe que lui**. Cibler un autre sexe est impossible. Ce choix est réservé aux personnes ayant renseigné leur sexe.
-3. L'appel apparaît sur le mur avec : **sujet, catégorie, âge** (si le lanceur l'a choisi).
+3. L'appel apparaît sur le mur avec : **sujet, catégorie, âge** (si le lanceur l'a choisi). **Le pseudo n'apparaît jamais sur le mur.**
    **Le sexe n'apparaît jamais sur le mur**, et le public choisi non plus.
    Un appel à public restreint n'est **visible et joignable** que par les personnes concernées ; la règle
    est appliquée côté serveur. Une personne sans sexe renseigné ne voit que les appels ouverts à tous.
@@ -70,7 +70,7 @@ le temps d'une veillée, puis la conversation disparaît. L'anonymat permet de p
    partager : **pseudo**, tiré au hasard à chaque création d'appel et à chaque jonction. Il est composé d'un animal
    ou d'un personnage connu de film ou de série, suivi d'un adjectif, pris dans des listes versionnées dans le dépôt.
    La personne ne choisit pas son pseudo et ne saisit aucun texte libre. Le pseudo tiré pour le rejoignant est
-   différent de celui du lanceur. Puis âge, sexe, département.
+   différent de celui du lanceur. La personne ne peut ni changer son pseudo, ni en tirer un autre. Puis âge, sexe, département.
 3. Le lanceur reçoit une **notification push** (« quelqu'un a rejoint ton appel »).
 4. Hors créneau, chacun peut demander une **notification à l'ouverture**. Les notifications se coupent dans le compte.
 
