@@ -15,7 +15,7 @@ info:
     - Toute requête qui modifie un état (`POST`, `PATCH`, `DELETE`) envoie le jeton CSRF : le serveur le dépose dans
       le cookie `XSRF-TOKEN`, le client le renvoie dans l'en-tête `X-XSRF-TOKEN` (comportement par défaut d'Angular).
       Sans jeton valide, la réponse est 403 avec le code `CSRF_TOKEN_INVALID`.
-  version: 0.3.0
+  version: 0.4.0
   contact:
     name: Tickets du projet
     url: https://github.com/AntoineMosleh/ephemere/issues
@@ -32,7 +32,36 @@ tags:
     description: Connexion par lien magique, session et profil de la personne connectée.
   - name: Calls
     description: Appels lancés pendant le créneau 18h–2h et mur des appels visibles.
+  - name: AntiBot
+    description: Défi anti-robot auto-hébergé (de type ALTCHA, S9), sans service tiers.
 paths:
+  /anti-bot-challenge:
+    get:
+      tags: [AntiBot]
+      operationId: getAntiBotChallenge
+      summary: Obtenir un défi anti-robot
+      description: |
+        Délivre un nouveau défi de calcul, à résoudre par le navigateur avant l'inscription (`POST /magic-links`)
+        et la création d'un appel (`POST /calls`) (SPEC §4.1.5, §5.5). Public : l'inscription se fait sans session.
+        Le défi est opaque pour le contrat : le front le transmet tel quel au widget, qui produit `antiBotProof`.
+        Le contrat ne fixe pas l'algorithme de calcul. Une preuve ne sert qu'une fois et seulement avant `expiresAt`.
+      responses:
+        '200':
+          description: Nouveau défi, à ne jamais mettre en cache.
+          headers:
+            Cache-Control:
+              description: Toujours `no-store`, pour qu'aucun cache ne resserve le même défi.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntiBotChallenge'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
   /version:
     get:
       tags: [System]
@@ -57,7 +86,7 @@ paths:
         Envoie un lien de connexion à usage unique, valable 15 minutes, à l'adresse indiquée (SPEC §4.1, ADR 0015).
         Le lien ouvre une page du front, avec le jeton dans le fragment de l'URL (`#`), jamais envoyé au serveur
         par le navigateur. La réponse est identique que l'adresse corresponde à un compte ou non :
-        elle ne permet pas de savoir qui est inscrit.
+        elle ne permet pas de savoir qui est inscrit. Exige une preuve anti-robot (`antiBotProof`, voir `GET /anti-bot-challenge`).
       requestBody:
         required: true
         content:
@@ -245,6 +274,7 @@ paths:
         pour le lanceur (P13) ; il ne le choisit pas. Une personne n'a qu'une activité à la fois : un appel ouvert
         ou une discussion en cours (P11). Le public « même sexe » est réservé aux personnes qui ont déclaré
         être un homme ou une femme. Le sexe n'est jamais enregistré dans l'appel.
+        Exige une preuve anti-robot (`antiBotProof`, voir `GET /anti-bot-challenge`).
       security:
         - sessionCookie: []
       requestBody:
@@ -381,7 +411,9 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
     BadRequest:
-      description: Requête mal formée (`VALIDATION_FAILED`). `violations` nomme les champs en cause, sans leur valeur.
+      description: |
+        Requête mal formée (`VALIDATION_FAILED`). `violations` nomme les champs en cause, sans leur valeur.
+        Sauf `antiBotProof` : une preuve absente ou mal formée donne toujours 403 `ANTI_BOT_CHALLENGE_FAILED`, jamais 400.
       content:
         application/problem+json:
           schema:
@@ -394,8 +426,10 @@ components:
             $ref: '#/components/schemas/ProblemDetail'
     Forbidden:
       description: |
-        Action refusée : jeton CSRF absent ou invalide (`CSRF_TOKEN_INVALID`), ou première connexion
-        non terminée (`REGISTRATION_REQUIRED`, pour le profil comme pour les appels).
+        Action refusée : jeton CSRF absent ou invalide (`CSRF_TOKEN_INVALID`), première connexion
+        non terminée (`REGISTRATION_REQUIRED`, pour le profil comme pour les appels), ou, sur `POST /magic-links`
+        et `POST /calls` seulement, preuve anti-robot absente, expirée, invalide ou déjà utilisée
+        (`ANTI_BOT_CHALLENGE_FAILED`, un seul code pour les quatre cas).
       content:
         application/problem+json:
           schema:
@@ -450,8 +484,10 @@ components:
       type: object
       description: Demande de lien magique.
       additionalProperties: false
-      required: [email]
+      required: [email, antiBotProof]
       properties:
+        antiBotProof:
+          $ref: '#/components/schemas/AntiBotProof'
         email:
           type: string
           format: email
@@ -543,12 +579,39 @@ components:
         Absent si la personne ne l'a pas renseigné ou l'a retiré.
       pattern: '^(0[1-9]|1[0-9]|2[1-9AB]|[3-8][0-9]|9[0-5]|97[1-46])$'
       examples: ['69']
+    AntiBotChallenge:
+      type: object
+      description: Défi anti-robot à résoudre dans le navigateur. Ne contient aucune donnée personnelle.
+      additionalProperties: false
+      required: [challenge, expiresAt]
+      properties:
+        challenge:
+          type: object
+          additionalProperties: true
+          description: |
+            Données du défi, au format de la bibliothèque anti-robot (de type ALTCHA). Opaques pour le contrat :
+            le front les transmet telles quelles au widget, sans les lire ni les modifier.
+        expiresAt:
+          type: string
+          format: date-time
+          description: Instant après lequel une preuve tirée de ce défi est refusée. Le front redemande alors un défi.
+    AntiBotProof:
+      type: string
+      minLength: 1
+      maxLength: 4096
+      pattern: '^[A-Za-z0-9+/]+={0,2}$'
+      description: |
+        Preuve produite par le widget anti-robot : une chaîne encodée en Base64, opaque pour le contrat.
+        À usage unique et valable jusqu'à l'expiration du défi. Absente, expirée, invalide ou déjà utilisée,
+        elle donne 403 `ANTI_BOT_CHALLENGE_FAILED`, sans dire lequel de ces cas s'applique.
     CallCreation:
       type: object
       description: Appel à lancer.
       additionalProperties: false
-      required: [topic, category, showAge]
+      required: [topic, category, showAge, antiBotProof]
       properties:
+        antiBotProof:
+          $ref: '#/components/schemas/AntiBotProof'
         topic:
           $ref: '#/components/schemas/Topic'
         category:
@@ -722,6 +785,7 @@ components:
         - SAME_SEX_AUDIENCE_UNAVAILABLE
         - NO_OPEN_CALL
         - CALL_ALREADY_JOINED
+        - ANTI_BOT_CHALLENGE_FAILED
     Violation:
       type: object
       description: Un champ refusé par la validation. Ne contient jamais la valeur saisie.

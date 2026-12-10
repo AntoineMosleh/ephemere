@@ -79,6 +79,14 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | Son appel exclu de son mur, lu par `GET /me/call` | Sur le mur, marqué `mine` | Le lanceur revoit son public et son pseudo, et le front retrouve l'appel après un rechargement. | Oui. | `contracts/openapi.yaml` |
 | `closesAt` calculé par le serveur | Le front recalcule 2h, heure de Paris | Une seule source pour le créneau (`OpeningHours`). | Oui. | `contracts/openapi.yaml` |
 
+## Contrat de l'anti-robot (ticket n° 86, décisions du 2026-12-10)
+
+| Choix | Alternatives | Pourquoi | Utile vraiment ? | Tracé |
+|---|---|---|---|---|
+| Défi et preuve opaques dans le contrat | Champs d'ALTCHA typés | ALTCHA ne publie pas de schéma stable et son format a changé de version ; le ticket demande de ne pas figer l'algorithme. | Oui ; contrepartie : pas de typage à l'intérieur du défi côté front. | `contracts/openapi.yaml` |
+| `GET /anti-bot-challenge` public, `no-store` | `POST` | Délivrer un défi ne change rien côté serveur ; pas de jeton CSRF nécessaire avant l'inscription. | Oui. | `contracts/openapi.yaml` |
+| Un seul code 403 `ANTI_BOT_CHALLENGE_FAILED` (absent, expiré, invalide, réutilisé) | Un code par cas ; 422 | Le robot n'apprend pas pourquoi il échoue ; « action refusée » comme le CSRF. | Oui. | `contracts/openapi.yaml` |
+
 ## Propositions en attente de décision de l'humain (2026-12-09)
 
 - **SonarQube à la place de (ou en plus de) CodeQL.** Décision de l'humain à prendre ; elle remplacerait l'ADR 0011 sur ce point.

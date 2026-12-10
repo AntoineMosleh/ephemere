@@ -48,3 +48,18 @@ rules:
       function: pattern
       functionOptions:
         notMatch: '/sex|audience|pseudonym|birth/i'
+  ephemere-anti-bot-proof-required:
+    description: Registration and call creation require an anti-bot proof (SPEC §4.1.5, §5.5, S9).
+    message: 'This request body must require antiBotProof.'
+    severity: error
+    given:
+      - "$.paths['/magic-links'].post.requestBody.content['application/json'].schema"
+      - "$.paths['/calls'].post.requestBody.content['application/json'].schema"
+    then:
+      field: required
+      function: schema
+      functionOptions:
+        schema:
+          type: array
+          contains:
+            const: antiBotProof
