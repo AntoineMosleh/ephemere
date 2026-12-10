@@ -4,8 +4,18 @@ info:
   summary: API REST d'Éphémère, chat éphémère et anonyme entre deux humains.
   description: |
     Contrat de référence de l'API REST (ADR 0005) : le back et le front sont générés à partir de ce fichier.
+
+    ## Erreurs
     Toute erreur suit le format Problem Details (RFC 9457), sans pile d'appels ni détail interne.
-  version: 0.1.0
+    Le champ `code` identifie l'erreur de façon stable : le front en déduit le texte affiché.
+    Une erreur ne renvoie jamais une valeur saisie par la personne (date de naissance, e-mail…).
+
+    ## Session et CSRF (ADR 0004, ADR 0015)
+    - La session est portée par un cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, posé par `POST /session`.
+    - Toute requête qui modifie un état (`POST`, `PATCH`, `DELETE`) envoie le jeton CSRF : le serveur le dépose dans
+      le cookie `XSRF-TOKEN`, le client le renvoie dans l'en-tête `X-XSRF-TOKEN` (comportement par défaut d'Angular).
+      Sans jeton valide, la réponse est 403 avec le code `CSRF_TOKEN_INVALID`.
+  version: 0.2.0
   contact:
     name: Tickets du projet
     url: https://github.com/AntoineMosleh/ephemere/issues
@@ -18,6 +28,8 @@ servers:
 tags:
   - name: System
     description: Points d'API techniques, sans règle métier.
+  - name: Identity
+    description: Connexion par lien magique, session et profil de la personne connectée.
 paths:
   /version:
     get:
@@ -34,10 +46,253 @@ paths:
                 $ref: '#/components/schemas/VersionResponse'
         default:
           $ref: '#/components/responses/Problem'
+  /magic-links:
+    post:
+      tags: [Identity]
+      operationId: requestMagicLink
+      summary: Demander un lien magique
+      description: |
+        Envoie un lien de connexion à usage unique, valable 15 minutes, à l'adresse indiquée (SPEC §4.1, ADR 0015).
+        Le lien ouvre une page du front, avec le jeton dans le fragment de l'URL (`#`), jamais envoyé au serveur
+        par le navigateur. La réponse est identique que l'adresse corresponde à un compte ou non :
+        elle ne permet pas de savoir qui est inscrit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MagicLinkRequest'
+      responses:
+        '202':
+          description: Demande acceptée. Le lien part par e-mail, que l'adresse ait un compte ou non.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+  /session:
+    post:
+      tags: [Identity]
+      operationId: openSession
+      summary: Ouvrir une session avec le jeton du lien magique
+      description: |
+        Échange le jeton du lien magique contre une session (ADR 0004). Le jeton est consommé : il ne sert qu'une fois.
+        Le front l'envoie par `POST`, ce qui empêche un robot de messagerie qui ouvre le lien de le consommer.
+        Un jeton inconnu, déjà utilisé ou expiré donne la même réponse, pour ne rien révéler.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionOpening'
+      responses:
+        '200':
+          description: Session ouverte. Le cookie de session est posé, et renouvelé s'il en existait un.
+          headers:
+            Set-Cookie:
+              description: Cookie de session `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+    get:
+      tags: [Identity]
+      operationId: getSession
+      summary: Lire la session en cours
+      description: Indique au front que la personne est connectée et si elle a terminé sa première connexion.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Session en cours.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      tags: [Identity]
+      operationId: closeSession
+      summary: Se déconnecter
+      description: Ferme la session en cours et efface son cookie.
+      security:
+        - sessionCookie: []
+      responses:
+        '204':
+          description: Session fermée.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/registration:
+    post:
+      tags: [Identity]
+      operationId: register
+      summary: Terminer la première connexion
+      description: |
+        Enregistre en une fois le parcours de première connexion (SPEC §4.1, P7, P15) : date de naissance,
+        certification des 18 ans, acceptation des CGU, sexe, département facultatif et case d'affichage du sexe.
+        Le sexe n'est plus modifiable ensuite dans l'application. Aucun pseudo n'est demandé : il est tiré
+        au hasard à chaque appel et à chaque jonction (P13).
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+      responses:
+        '201':
+          description: Première connexion enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/profile:
+    get:
+      tags: [Identity]
+      operationId: getProfile
+      summary: Lire son profil
+      description: Renvoie le profil de la personne connectée, et seulement le sien.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Profil de la personne connectée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      tags: [Identity]
+      operationId: updateProfile
+      summary: Modifier son profil
+      description: |
+        Modifie les seuls champs modifiables du profil : le département et la case d'affichage du sexe.
+        Le sexe et la date de naissance n'en font pas partie : une correction se demande au modérateur.
+        Un département absent du corps est retiré du profil.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+      responses:
+        '200':
+          description: Profil modifié.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-SESSION
+      description: Cookie de session posé par `POST /session` (ADR 0004).
   responses:
     Problem:
       description: Erreur au format Problem Details (RFC 9457).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    BadRequest:
+      description: Requête mal formée (`VALIDATION_FAILED`). `violations` nomme les champs en cause, sans leur valeur.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Unauthorized:
+      description: Aucune session (`AUTHENTICATION_REQUIRED`), ou lien magique inconnu, déjà utilisé ou expiré (`MAGIC_LINK_INVALID`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Forbidden:
+      description: Jeton CSRF absent ou invalide (`CSRF_TOKEN_INVALID`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    NotFound:
+      description: La première connexion n'est pas terminée (`REGISTRATION_REQUIRED`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Conflict:
+      description: La première connexion est déjà terminée (`ALREADY_REGISTERED`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    UnprocessableContent:
+      description: Règle métier non respectée, par exemple moins de 18 ans (`UNDERAGE`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    TooManyRequests:
+      description: Trop de demandes en peu de temps (`RATE_LIMITED`, ADR 0015).
+      headers:
+        Retry-After:
+          description: Nombre de secondes à attendre avant de réessayer.
+          schema:
+            type: integer
+            minimum: 1
       content:
         application/problem+json:
           schema:
@@ -53,9 +308,108 @@ components:
           type: string
           description: Version d'Éphémère, au format SemVer.
           examples: ['1.4.0']
+    MagicLinkRequest:
+      type: object
+      description: Demande de lien magique.
+      additionalProperties: false
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Adresse à laquelle envoyer le lien. Jamais montrée aux autres personnes.
+          examples: ['personne@example.org']
+    SessionOpening:
+      type: object
+      description: Jeton lu dans le lien magique, échangé contre une session.
+      additionalProperties: false
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 128
+          pattern: '^[A-Za-z0-9_-]+$'
+          description: Jeton aléatoire du lien magique, encodé en base64url.
+    Session:
+      type: object
+      description: Session de la personne connectée.
+      additionalProperties: false
+      required: [registrationCompleted]
+      properties:
+        registrationCompleted:
+          type: boolean
+          description: Vrai si la première connexion est terminée ; sinon, le front affiche ce parcours.
+    Registration:
+      type: object
+      description: Parcours de première connexion, envoyé en une fois (P15).
+      additionalProperties: false
+      required: [birthDate, adultCertified, termsAccepted, sex, showSexToInterlocutor]
+      properties:
+        birthDate:
+          type: string
+          format: date
+          description: Date de naissance. Moins de 18 ans donne une erreur `UNDERAGE` (P7).
+          examples: ['1998-04-12']
+        adultCertified:
+          type: boolean
+          description: Case « je certifie avoir 18 ans ou plus ». Doit valoir `true`.
+        termsAccepted:
+          type: boolean
+          description: Acceptation des CGU. Doit valoir `true` ; le serveur date l'acceptation.
+        sex:
+          $ref: '#/components/schemas/Sex'
+        department:
+          $ref: '#/components/schemas/Department'
+        showSexToInterlocutor:
+          type: boolean
+          description: Afficher son sexe à son interlocuteur pendant une discussion. Décochée au départ dans l'interface.
+    ProfileUpdate:
+      type: object
+      description: Champs modifiables du profil. Le sexe n'en fait pas partie (SPEC §4.1).
+      additionalProperties: false
+      required: [showSexToInterlocutor]
+      properties:
+        department:
+          $ref: '#/components/schemas/Department'
+        showSexToInterlocutor:
+          type: boolean
+          description: Afficher son sexe à son interlocuteur pendant une discussion.
+    Profile:
+      type: object
+      description: Profil de la personne connectée, visible d'elle seule. Ni e-mail ni pseudo.
+      additionalProperties: false
+      required: [birthDate, sex, showSexToInterlocutor]
+      properties:
+        birthDate:
+          type: string
+          format: date
+          description: Date de naissance déclarée.
+          examples: ['1998-04-12']
+        sex:
+          $ref: '#/components/schemas/Sex'
+        department:
+          $ref: '#/components/schemas/Department'
+        showSexToInterlocutor:
+          type: boolean
+          description: Afficher son sexe à son interlocuteur pendant une discussion.
+    Sex:
+      type: string
+      description: Sexe déclaré à la première connexion, non modifiable dans l'application. Jamais affiché sur le mur (P1).
+      enum: [MALE, FEMALE, UNDISCLOSED]
+    Department:
+      type: string
+      description: |
+        Département facultatif, par son code officiel : 01 à 19, 2A, 2B, 21 à 95, 971 à 974, 976.
+        Absent si la personne ne l'a pas renseigné ou l'a retiré.
+      pattern: '^(0[1-9]|1[0-9]|2[1-9AB]|[3-8][0-9]|9[0-5]|97[1-46])$'
+      examples: ['69']
     ProblemDetail:
       type: object
-      description: Erreur HTTP au format Problem Details (RFC 9457). Ne contient jamais de pile d'appels ni de texte d'utilisateur.
+      description: |
+        Erreur HTTP au format Problem Details (RFC 9457). Ne contient jamais de pile d'appels, de texte d'utilisateur
+        ni de valeur saisie. Le `type` vaut `about:blank` : l'erreur est identifiée par `code`.
       properties:
         type:
           type: string
@@ -78,3 +432,42 @@ components:
           type: string
           format: uri-reference
           description: URI qui identifie cette occurrence.
+        code:
+          $ref: '#/components/schemas/ProblemCode'
+        violations:
+          type: array
+          description: Champs en cause d'une erreur `VALIDATION_FAILED`, sans leur valeur.
+          items:
+            $ref: '#/components/schemas/Violation'
+    ProblemCode:
+      type: string
+      description: Code stable d'une erreur, d'où le front déduit le texte affiché.
+      enum:
+        - VALIDATION_FAILED
+        - AUTHENTICATION_REQUIRED
+        - MAGIC_LINK_INVALID
+        - CSRF_TOKEN_INVALID
+        - RATE_LIMITED
+        - REGISTRATION_REQUIRED
+        - ALREADY_REGISTERED
+        - UNDERAGE
+    Violation:
+      type: object
+      description: Un champ refusé par la validation. Ne contient jamais la valeur saisie.
+      additionalProperties: false
+      required: [field, code]
+      properties:
+        field:
+          type: string
+          description: Nom du champ dans le corps de la requête, par exemple `birthDate`.
+          examples: ['birthDate']
+        code:
+          $ref: '#/components/schemas/ViolationCode'
+    ViolationCode:
+      type: string
+      description: Raison du refus d'un champ.
+      enum:
+        - REQUIRED
+        - INVALID_FORMAT
+        - TOO_LONG
+        - MUST_BE_TRUE
