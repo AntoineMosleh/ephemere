@@ -1,7 +1,7 @@
 package fr.ephemere.identity.domain;
 
-import fr.ephemere.identity.domain.InvalidRegistrationException.Reason;
-import fr.ephemere.identity.domain.InvalidRegistrationException.Violation;
+import fr.ephemere.identity.domain.InvalidFormException.Reason;
+import fr.ephemere.identity.domain.InvalidFormException.Violation;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
@@ -43,7 +43,7 @@ public record Account(AccountId id, EmailAddress email, LocalDate birthDate, Sex
         Optional<Department> department = department(violations, form.department());
         required(violations, "showSexToInterlocutor", form.showSexToInterlocutor());
         if (!violations.isEmpty()) {
-            throw new InvalidRegistrationException(violations);
+            throw new InvalidFormException(violations);
         }
         return department;
     }
