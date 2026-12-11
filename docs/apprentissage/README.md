@@ -181,6 +181,7 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | `SET NX` avec expiration (Redis) | « Écris seulement si la clé n'existe pas », avec une durée de vie, en une seule commande : deux usages simultanés d'une même preuve ne peuvent pas réussir tous les deux, et aucune clé ne survit à son défi. | PR du ticket n° 96 |
 | Adresse du client derrière un proxy | Derrière Caddy, l'adresse vue par l'application est celle de Caddy. `server.request.header.forwarded.strategy: web-server` fait lire `X-Forwarded-For` par Tomcat, seulement depuis un proxy interne (plages privées) : un client ne peut pas s'inventer une adresse. Remplace `server.forward-headers-strategy`, dépréciée en Spring Boot 4.2. | PR du ticket n° 96 |
 | Échouer au démarrage plutôt que dégrader | Un secret absent ou trop court arrête l'application : aucune configuration ne peut désactiver la vérification anti-robot. | PR du ticket n° 96 |
+| Messages d'erreur du parseur JSON | Jackson cite souvent la valeur reçue (« Cannot deserialize value "12/04/1998" »). On ne renvoie ni ne journalise jamais ce message : on garde seulement le chemin du champ (`getPath()`). | Ticket n° 99 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).

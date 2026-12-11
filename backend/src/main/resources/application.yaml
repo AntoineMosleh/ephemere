@@ -73,6 +73,13 @@ ephemere:
     key-secret: ${EPHEMERE_RATELIMIT_KEYSECRET}
 
 logging:
+  level:
+    # CLAUDE.md rule 1: these libraries log personal data at DEBUG. Pinned at INFO so that a global DEBUG,
+    # turned on for an incident, cannot leak it. Setting one of them to DEBUG would: never in production.
+    # Spring's web layer logs request errors with the JSON parser's message, which quotes the values sent.
+    org.springframework.web: INFO
+    # At DEBUG the mail library logs the whole SMTP exchange: address and magic link (ticket #99).
+    org.eclipse.angus.mail: INFO
   structured:
     format:
       console: ecs
