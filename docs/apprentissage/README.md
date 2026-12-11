@@ -158,6 +158,12 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | `Cache-Control: no-store` | En-tête qui interdit à tout cache (navigateur, proxy) de garder la réponse : chaque demande reçoit un défi neuf. | PR du ticket n° 86 |
 | Usage unique atomique (Redis `GETDEL`) | Lire et effacer en une seule commande : deux requêtes simultanées avec le même lien ne peuvent pas réussir toutes les deux, contrairement à `GET` puis `DEL`. | Ticket n° 52 |
 | Échéance métier et TTL technique | Le domaine décide si le lien est échu (échéance comparée à la `Clock`) ; le TTL de Redis ne fait que nettoyer. La règle se teste sans attendre 15 minutes. | Ticket n° 52 |
+| Session côté serveur (Spring Session + Redis) | Le navigateur ne garde qu'un identifiant opaque dans un cookie ; qui est connecté est écrit dans Redis, expire après 24 h sans requête et peut être effacé côté serveur. | Ticket n° 53 |
+| Cookie `__Host-`, `HttpOnly`, `SameSite=Strict` | `__Host-` impose `Secure` et `Path=/` sans `Domain` (aucun sous-domaine ne peut le poser) ; `HttpOnly` le cache à JavaScript ; `Strict` empêche un autre site de l'envoyer. | Ticket n° 53 |
+| CSRF en double envoi (`XSRF-TOKEN`) | Le serveur dépose un jeton dans un cookie lisible ; Angular le recopie dans l'en-tête `X-XSRF-TOKEN`. Un site tiers ne peut pas lire ce cookie, donc pas forger l'en-tête. | Ticket n° 53 |
+| Fixation de session | Changer l'identifiant de session à la connexion : un identifiant posé avant la connexion par un attaquant ne vaut plus rien après. | Ticket n° 53 |
+| Refus par défaut (`anyRequest().authenticated()`) | Seules les routes listées sont publiques : une route oubliée est fermée, pas ouverte. | Ticket n° 53 |
+| Sérialisation JSON plutôt que Java | La désérialisation Java peut exécuter du code si quelqu'un écrit dans le stockage ; le JSON avec liste blanche de types ne crée que des objets attendus. | Ticket n° 53 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).
