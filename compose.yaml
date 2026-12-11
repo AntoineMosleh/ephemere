@@ -119,6 +119,11 @@ services:
       EPHEMERE_MIGRATION_PASSWORD: ${EPHEMERE_MIGRATION_PASSWORD:?set EPHEMERE_MIGRATION_PASSWORD in .env}
       # kics-scan ignore-line
       REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+      # Anti-bot challenge signature and rate limit keys (ticket #96): without them the application refuses to start.
+      # kics-scan ignore-line
+      EPHEMERE_ANTIBOT_CHALLENGESECRET: ${EPHEMERE_ANTIBOT_CHALLENGESECRET:?set EPHEMERE_ANTIBOT_CHALLENGESECRET in .env}
+      # kics-scan ignore-line
+      EPHEMERE_RATELIMIT_KEYSECRET: ${EPHEMERE_RATELIMIT_KEYSECRET:?set EPHEMERE_RATELIMIT_KEYSECRET in .env}
     read_only: true
     tmpfs:
       # JVM and Tomcat temporary files; in memory, gone with the container.

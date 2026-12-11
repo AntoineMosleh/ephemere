@@ -23,7 +23,8 @@ cleanup() {
 trap cleanup EXIT
 
 random_password() { head -c 32 /dev/urandom | base64 | tr -d '/+=\n'; }
-for name in POSTGRES_PASSWORD EPHEMERE_MIGRATION_PASSWORD EPHEMERE_APP_PASSWORD REDIS_PASSWORD; do
+for name in POSTGRES_PASSWORD EPHEMERE_MIGRATION_PASSWORD EPHEMERE_APP_PASSWORD REDIS_PASSWORD \
+  EPHEMERE_ANTIBOT_CHALLENGESECRET EPHEMERE_RATELIMIT_KEYSECRET; do
   echo "$name=$(random_password)" >> "$env_file"
 done
 
