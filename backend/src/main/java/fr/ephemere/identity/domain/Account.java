@@ -74,6 +74,18 @@ public record Account(AccountId id, EmailAddress email, LocalDate birthDate, Sex
         }
     }
 
+    /** A department absent from the update is removed (contract). */
+    public Account update(ProfileUpdate update) {
+        List<Violation> violations = new ArrayList<>();
+        Optional<Department> newDepartment = department(violations, update.department());
+        required(violations, "showSexToInterlocutor", update.showSexToInterlocutor());
+        if (!violations.isEmpty()) {
+            throw new InvalidFormException(violations);
+        }
+        return new Account(id, email, birthDate, sex, newDepartment, update.showSexToInterlocutor(),
+                adultCertifiedAt, termsAcceptedAt);
+    }
+
     /** Personal data stays out of logs and error messages. */
     @Override
     public String toString() {

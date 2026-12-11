@@ -2,6 +2,7 @@ package fr.ephemere.identity.web;
 
 import fr.ephemere.identity.application.AlreadyRegisteredException;
 import fr.ephemere.identity.application.InvalidMagicLinkException;
+import fr.ephemere.identity.application.RegistrationRequiredException;
 import fr.ephemere.identity.application.TooManyMagicLinkRequestsException;
 import fr.ephemere.identity.domain.InvalidEmailAddressException;
 import fr.ephemere.identity.domain.InvalidFormException;
@@ -61,6 +62,11 @@ class IdentityExceptionHandler {
     @ExceptionHandler(UnderageException.class)
     ProblemDetail handleUnderage() {
         return problem(HttpStatus.UNPROCESSABLE_CONTENT, ProblemCodeDto.UNDERAGE);
+    }
+
+    @ExceptionHandler(RegistrationRequiredException.class)
+    ProblemDetail handleRegistrationRequired() {
+        return problem(HttpStatus.FORBIDDEN, ProblemCodeDto.REGISTRATION_REQUIRED);
     }
 
     @ExceptionHandler(AlreadyRegisteredException.class)

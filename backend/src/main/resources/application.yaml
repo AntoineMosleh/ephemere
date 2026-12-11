@@ -35,6 +35,11 @@ spring:
     data:
       redis:
         namespace: identity:session
+  jackson:
+    deserialization:
+      # The contract forbids unknown fields (additionalProperties: false): refuse them rather than ignore them,
+      # so that a field such as "sex" in a profile update cannot pass unnoticed (ticket #55).
+      fail-on-unknown-properties: true
   threads:
     virtual:
       enabled: true

@@ -52,6 +52,15 @@ class JdbcAccountStore implements AccountStore {
     }
 
     @Override
+    public void update(Account account) {
+        jdbc.sql("UPDATE account SET department = :department, show_sex_to_interlocutor = :showSex WHERE id = :id")
+                .param("department", account.department().map(Department::code).orElse(null))
+                .param("showSex", account.showSexToInterlocutor())
+                .param("id", account.id().value())
+                .update();
+    }
+
+    @Override
     public Optional<Account> findByEmail(EmailAddress email) {
         return jdbc.sql("SELECT * FROM account WHERE email = :email")
                 .param("email", email.value())
