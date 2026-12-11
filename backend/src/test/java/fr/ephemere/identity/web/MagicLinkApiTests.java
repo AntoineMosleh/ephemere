@@ -17,6 +17,7 @@ import com.atlassian.oai.validator.report.LevelResolver;
 import com.atlassian.oai.validator.report.ValidationReport;
 import fr.ephemere.Mailpit;
 import fr.ephemere.TestcontainersConfiguration;
+import fr.ephemere.identity.AntiBotProofs;
 import fr.ephemere.identity.application.UseMagicLink;
 import fr.ephemere.identity.domain.EmailAddress;
 import fr.ephemere.identity.domain.MagicLinkToken;
@@ -48,11 +49,6 @@ class MagicLinkApiTests {
             .withLevelResolver(LevelResolver.create().withLevel("validation.request", ValidationReport.Level.IGNORE).build())
             .build();
     private static final Pattern TOKEN_IN_LINK = Pattern.compile("/connexion#token=([A-Za-z0-9_-]+)");
-    /**
-     * The contract requires an anti-bot proof (ticket #86), which the server does not verify yet:
-     * replace it with a solved challenge in the server-side verification ticket.
-     */
-    private static final String UNVERIFIED_ANTI_BOT_PROOF = "dW52ZXJpZmllZA==";
 
     private final MockMvc mockMvc;
     private final UseMagicLink useMagicLink;
@@ -104,7 +100,7 @@ class MagicLinkApiTests {
 
     @Test
     void should_refuse_a_missing_address() throws Exception {
-        requestMagicLink("{\"antiBotProof\":\"" + UNVERIFIED_ANTI_BOT_PROOF + "\"}")
+        requestMagicLink("{\"antiBotProof\":\"" + AntiBotProofs.solved(mockMvc) + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.violations[0].code").value("REQUIRED"));
     }
@@ -118,12 +114,12 @@ class MagicLinkApiTests {
 
     @Test
     void should_refuse_a_fourth_request_within_15_minutes_and_say_when_to_retry() throws Exception {
-        String body = bodyWithEmail(uniqueAddress());
+        String address = uniqueAddress();
         for (int i = 0; i < 3; i++) {
-            requestMagicLink(body).andExpect(status().isAccepted());
+            requestMagicLink(bodyWithEmail(address)).andExpect(status().isAccepted());
         }
 
-        requestMagicLink(body)
+        requestMagicLink(bodyWithEmail(address))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.code").value("RATE_LIMITED"))
@@ -145,8 +141,9 @@ class MagicLinkApiTests {
         return mockMvc.perform(post("/api/magic-links").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
-    private static String bodyWithEmail(String address) {
-        return "{\"email\":\"" + address + "\",\"antiBotProof\":\"" + UNVERIFIED_ANTI_BOT_PROOF + "\"}";
+    /** Each call fetches and solves a new challenge: a proof is accepted only once (ticket #96). */
+    private String bodyWithEmail(String address) throws Exception {
+        return "{\"email\":\"" + address + "\",\"antiBotProof\":\"" + AntiBotProofs.solved(mockMvc) + "\"}";
     }
 
     private static String uniqueAddress() {

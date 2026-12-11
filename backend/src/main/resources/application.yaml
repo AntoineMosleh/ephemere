@@ -50,12 +50,27 @@ spring:
     problemdetails:
       enabled: true
 
+server:
+  request:
+    header:
+      forwarded:
+        # The client address is read by Tomcat from X-Forwarded-For, trusted only when it comes from an internal
+        # proxy (private ranges: Caddy in the Docker network). It keys the anti-bot rate limit (ticket #96).
+        # Replaces server.forward-headers-strategy, deprecated in Spring Boot 4.2.
+        strategy: web-server
+
 ephemere:
   magic-link:
     # Local defaults; production sets EPHEMERE_MAGICLINK_FRONTURL and EPHEMERE_MAGICLINK_SENDER
     # (Spring relaxed binding: dots become underscores, dashes are dropped).
     front-url: http://localhost:4200
     sender: Éphémère <no-reply@ephemere.localhost>
+  # Secrets with no default (ticket #96): without them, the application refuses to start, so the anti-bot check
+  # can never be switched off. Local values come from ../.env, production sets the environment variables.
+  anti-bot:
+    challenge-secret: ${EPHEMERE_ANTIBOT_CHALLENGESECRET}
+  rate-limit:
+    key-secret: ${EPHEMERE_RATELIMIT_KEYSECRET}
 
 logging:
   structured:

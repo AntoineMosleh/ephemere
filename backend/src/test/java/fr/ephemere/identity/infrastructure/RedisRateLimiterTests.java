@@ -81,13 +81,15 @@ class RedisRateLimiterTests {
     }
 
     @Test
-    void should_count_under_a_hash_of_the_key_with_an_expiry_so_that_no_address_is_kept_in_clear() {
+    void should_count_under_a_keyed_hash_of_the_key_with_an_expiry_so_that_no_address_is_kept_in_clear() {
         rateLimiter.tryAcquire("magic-link:personne@example.org", MAX_REQUESTS, WINDOW);
 
-        // SHA-256 of "magic-link:personne@example.org", computed outside the code under test (sha256sum).
+        // HMAC-SHA-256 of "magic-link:personne@example.org" with the test key secret, computed outside the code
+        // under test (openssl dgst -sha256 -hmac). A plain hash of an IP address or a known e-mail address could be
+        // reversed by trying every value; without the secret it cannot.
         // getExpire returns -1 for a key without expiry and -2 for a missing key: both fail here.
         assertThat(redis.getExpire(
-                "identity:rate-limit:128e33363a443fdf858d0fd9669c5c5edfae0fc8b82720557ac0db2f2ad4cd0b", TimeUnit.SECONDS))
+                "identity:rate-limit:4b04d0a7c50f6520705e72e9ed889375233d89a8200beafbf69e666f454c6d29", TimeUnit.SECONDS))
                 .isBetween(1L, 900L);
         assertThat(redis.hasKey("identity:rate-limit:magic-link:personne@example.org")).isFalse();
     }

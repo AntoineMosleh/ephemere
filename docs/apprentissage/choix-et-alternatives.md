@@ -110,6 +110,16 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | `calls.call-joined` dans ce ticket | Laisser à #63 | Sans lui, le lanceur ne sait pas qu'une discussion a commencé. | Oui ; élargit le ticket n° 50. | `contracts/asyncapi.yaml` |
 | Refus : `filterReason` par famille (coordonnées, lien, insulte, contenu sexuel), plus `TOO_MANY_MESSAGES` | Un code unique `MESSAGE_FILTERED` ; code de fréquence plus tard | La SPEC §5.1 veut que l'auteur voie pourquoi ; la famille aide à se corriger sans donner le mot détecté ; la limite par seconde est déjà dans la SPEC §5.4. Rattrapé par la revue d'Alakazam. | Oui. | `contracts/asyncapi.yaml` |
 
+## Vérification serveur de l'anti-robot (ticket n° 96, décisions du 2026-12-11)
+
+| Choix | Alternatives | Pourquoi | Utile vraiment ? | Tracé |
+|---|---|---|---|---|
+| Bibliothèque officielle `org.altcha:altcha` 2.1.1 (MIT) | Vérification HMAC + PBKDF2 écrite à la main | Pas de cryptographie maison (ADR 0015) ; dépendance légère, scannée par Trivy. | Oui ; une dépendance de plus à suivre. | `backend/pom.xml` |
+| Vérification dans `identity`, interface nommée `identity.antibot` | Nouveau module `antibot` ; `shared` | `calls` dépend déjà d'`identity` ; pas de module ni d'ADR de plus ; `shared` reste minimal. | Oui. | `fr.ephemere.identity.antibot` |
+| Limite de 30 défis par minute et par adresse IP, clé en HMAC, effacée au bout d'une minute | Limite globale sans donnée personnelle | Une limite globale laisse un seul robot bloquer tout le monde ; l'IP n'est jamais stockée en clair et vit une minute. | Oui. | `IssueAntiBotChallenge`, `RedisRateLimiter` |
+| Clés de toutes les limites de fréquence en HMAC (e-mail compris) | SHA-256 simple (avant) | Un SHA-256 d'une IP ou d'un e-mail connu se retrouve par essais ; pas avec une clé secrète. | Oui. | `RedisRateLimiter` |
+| Usage unique par la signature du défi, `SET NX` jusqu'à `expiresAt` | Liste en mémoire | Atomique, survit à plusieurs requêtes simultanées, expire seul. | Oui. | `RedisSolvedChallengeRegistry` |
+
 ## Propositions en attente de décision de l'humain (2026-12-09)
 
 - **SonarQube à la place de (ou en plus de) CodeQL.** Décision de l'humain à prendre ; elle remplacerait l'ADR 0011 sur ce point.
