@@ -58,6 +58,11 @@ ephemere:
     sender: Éphémère <no-reply@ephemere.localhost>
 
 logging:
+  level:
+    # Spring's web layer logs request errors at DEBUG with the parser's message, which quotes the values sent
+    # (CLAUDE.md rule 1, ticket #99). Pinned at INFO so that a global DEBUG, for an incident, cannot reopen it.
+    # Setting this logger itself to DEBUG would leak them again: never in production.
+    org.springframework.web: INFO
   structured:
     format:
       console: ecs
