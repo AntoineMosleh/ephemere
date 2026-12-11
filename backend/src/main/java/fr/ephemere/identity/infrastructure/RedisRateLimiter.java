@@ -2,11 +2,13 @@ package fr.ephemere.identity.infrastructure;
 
 import fr.ephemere.identity.application.port.RateLimiter;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import java.security.GeneralSecurityException;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
@@ -15,9 +17,11 @@ import org.springframework.stereotype.Component;
  * Fixed-window counter in Redis. One Lua script increments the counter and sets its expiry atomically:
  * separate INCR and EXPIRE calls could leave a counter without expiry, which would block its key forever.
  * If Redis fails, the exception propagates and nothing is sent: the limit fails closed.
- * Keys are stored as a SHA-256 hash, so that no e-mail address appears in Redis tools (MONITOR, SLOWLOG).
+ * Keys are stored as an HMAC-SHA-256 with a secret, so that no e-mail or IP address appears in Redis tools
+ * (MONITOR, SLOWLOG), nor can be found back by hashing every possible value.
  */
 @Component
+@EnableConfigurationProperties(RateLimitProperties.class)
 class RedisRateLimiter implements RateLimiter {
 
     private static final String KEY_PREFIX = "identity:rate-limit:";
@@ -35,15 +39,19 @@ class RedisRateLimiter implements RateLimiter {
             return {count, redis.call('PTTL', KEYS[1])}
             """, List.class);
 
-    private final StringRedisTemplate redis;
+    private static final String HMAC_ALGORITHM = "HmacSHA256";
 
-    RedisRateLimiter(StringRedisTemplate redis) {
+    private final StringRedisTemplate redis;
+    private final SecretKeySpec keySecret;
+
+    RedisRateLimiter(StringRedisTemplate redis, RateLimitProperties properties) {
         this.redis = redis;
+        this.keySecret = new SecretKeySpec(properties.keySecret().getBytes(StandardCharsets.UTF_8), HMAC_ALGORITHM);
     }
 
     @Override
     public RateLimitDecision tryAcquire(String key, int maxRequests, Duration window) {
-        List<?> result = redis.execute(COUNT_REQUEST, List.of(KEY_PREFIX + sha256(key)), String.valueOf(window.toMillis()));
+        List<?> result = redis.execute(COUNT_REQUEST, List.of(KEY_PREFIX + hmac(key)), String.valueOf(window.toMillis()));
         long count = (Long) result.get(0);
         if (count <= maxRequests) {
             return new RateLimitDecision.Allowed();
@@ -51,12 +59,13 @@ class RedisRateLimiter implements RateLimiter {
         return new RateLimitDecision.Refused(roundUpToSeconds(Duration.ofMillis((Long) result.get(1))));
     }
 
-    private static String sha256(String key) {
+    private String hmac(String key) {
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("Every Java platform provides SHA-256", exception);
+            Mac mac = Mac.getInstance(HMAC_ALGORITHM);
+            mac.init(keySecret);
+            return HexFormat.of().formatHex(mac.doFinal(key.getBytes(StandardCharsets.UTF_8)));
+        } catch (GeneralSecurityException exception) {
+            throw new IllegalStateException("Every Java platform provides HmacSHA256", exception);
         }
     }
 
