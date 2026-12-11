@@ -164,6 +164,10 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Fixation de session | Changer l'identifiant de session à la connexion : un identifiant posé avant la connexion par un attaquant ne vaut plus rien après. | Ticket n° 53 |
 | Refus par défaut (`anyRequest().authenticated()`) | Seules les routes listées sont publiques : une route oubliée est fermée, pas ouverte. | Ticket n° 53 |
 | Sérialisation JSON plutôt que Java | La désérialisation Java peut exécuter du code si quelqu'un écrit dans le stockage ; le JSON avec liste blanche de types ne crée que des objets attendus. | Ticket n° 53 |
+| Âge calculé avec une `Clock` et un fuseau | `Period.between(naissance, aujourd'hui à Paris)` : l'âge change à minuit en France, et l'horloge figée permet de tester la veille et le jour des 18 ans. | Ticket n° 54 |
+| Consentement daté | Le serveur, et non le navigateur, horodate la certification des 18 ans et l'acceptation des CGU : c'est la preuve qu'on peut présenter. | Ticket n° 54 |
+| `JdbcClient` | SQL écrit à la main avec paramètres nommés, sans ORM : le code suit exactement le schéma des migrations Flyway. | Ticket n° 54 |
+| Contrainte d'unicité comme garde | Deux inscriptions simultanées avec le même e-mail : c'est la base qui tranche (`UNIQUE`), pas un « vérifier puis insérer » qui laisserait passer les deux. | Ticket n° 54 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).
