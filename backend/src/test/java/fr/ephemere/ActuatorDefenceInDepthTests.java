@@ -34,6 +34,13 @@ class ActuatorDefenceInDepthTests {
                 .expectStatus().isOk();
     }
 
+    @Test
+    void should_refuse_a_state_changing_request_without_csrf_token() {
+        client.post().uri("/actuator/health")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "info", "env", "beans", "metrics", "loggers", "configprops", "mappings", "heapdump", "threaddump"})
