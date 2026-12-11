@@ -16,6 +16,11 @@ public class FindAccount {
         this.store = store;
     }
 
+    /** @throws RegistrationRequiredException if the first sign-in is not completed */
+    public Account registered(EmailAddress email) {
+        return byEmail(email).orElseThrow(RegistrationRequiredException::new);
+    }
+
     public Optional<Account> byEmail(EmailAddress email) {
         return store.findByEmail(email);
     }

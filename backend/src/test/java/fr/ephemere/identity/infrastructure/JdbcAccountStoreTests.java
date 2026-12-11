@@ -9,6 +9,7 @@ import fr.ephemere.identity.application.port.AccountStore;
 import fr.ephemere.identity.domain.Account;
 import fr.ephemere.identity.domain.AccountId;
 import fr.ephemere.identity.domain.EmailAddress;
+import fr.ephemere.identity.domain.ProfileUpdate;
 import fr.ephemere.identity.domain.RegistrationForm;
 import fr.ephemere.identity.domain.Sex;
 import java.time.Instant;
@@ -64,6 +65,29 @@ class JdbcAccountStoreTests {
         store.add(account(email, adult()));
 
         assertThatThrownBy(() -> store.add(account(email, adult()))).isInstanceOf(AlreadyRegisteredException.class);
+    }
+
+    @Test
+    void should_save_a_profile_update() {
+        Account account = account(uniqueEmail(), adult());
+        store.add(account);
+
+        Account updated = account.update(new ProfileUpdate("2B", true));
+        store.update(updated);
+
+        assertThat(store.findByEmail(account.email())).contains(updated);
+    }
+
+    @Test
+    void should_never_change_the_sex_or_the_birth_date_of_a_saved_account() {
+        Account account = account(uniqueEmail(), adult());
+        store.add(account);
+        Account tampered = new Account(account.id(), account.email(), LocalDate.parse("2001-01-01"), Sex.FEMALE,
+                account.department(), account.showSexToInterlocutor(), account.adultCertifiedAt(), account.termsAcceptedAt());
+
+        store.update(tampered);
+
+        assertThat(store.findByEmail(account.email())).contains(account);
     }
 
     private static Account account(EmailAddress email, RegistrationForm form) {

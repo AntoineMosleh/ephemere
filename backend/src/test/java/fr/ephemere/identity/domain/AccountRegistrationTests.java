@@ -3,8 +3,8 @@ package fr.ephemere.identity.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import fr.ephemere.identity.domain.InvalidRegistrationException.Reason;
-import fr.ephemere.identity.domain.InvalidRegistrationException.Violation;
+import fr.ephemere.identity.domain.InvalidFormException.Reason;
+import fr.ephemere.identity.domain.InvalidFormException.Violation;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -89,7 +89,7 @@ class AccountRegistrationTests {
         RegistrationForm unchecked = new RegistrationForm(LocalDate.parse("1998-04-12"), false, false, Sex.MALE, null, false);
 
         assertThatThrownBy(() -> Account.register(ID, EMAIL, unchecked, NOW))
-                .isInstanceOfSatisfying(InvalidRegistrationException.class, exception -> assertThat(exception.violations())
+                .isInstanceOfSatisfying(InvalidFormException.class, exception -> assertThat(exception.violations())
                         .containsExactly(
                                 new Violation("adultCertified", Reason.MUST_BE_TRUE),
                                 new Violation("termsAccepted", Reason.MUST_BE_TRUE)));
@@ -100,7 +100,7 @@ class AccountRegistrationTests {
         RegistrationForm empty = new RegistrationForm(null, null, null, null, null, null);
 
         assertThatThrownBy(() -> Account.register(ID, EMAIL, empty, NOW))
-                .isInstanceOfSatisfying(InvalidRegistrationException.class, exception -> assertThat(exception.violations())
+                .isInstanceOfSatisfying(InvalidFormException.class, exception -> assertThat(exception.violations())
                         .containsExactly(
                                 new Violation("birthDate", Reason.REQUIRED),
                                 new Violation("adultCertified", Reason.REQUIRED),
@@ -114,7 +114,7 @@ class AccountRegistrationTests {
         RegistrationForm form = new RegistrationForm(LocalDate.parse("1998-04-12"), true, true, Sex.MALE, "20", false);
 
         assertThatThrownBy(() -> Account.register(ID, EMAIL, form, NOW))
-                .isInstanceOfSatisfying(InvalidRegistrationException.class, exception -> assertThat(exception.violations())
+                .isInstanceOfSatisfying(InvalidFormException.class, exception -> assertThat(exception.violations())
                         .containsExactly(new Violation("department", Reason.INVALID_FORMAT)));
     }
 
@@ -123,7 +123,7 @@ class AccountRegistrationTests {
         RegistrationForm underageWithoutConsent = new RegistrationForm(LocalDate.parse("2015-01-01"), true, false, Sex.MALE, null, false);
 
         assertThatThrownBy(() -> Account.register(ID, EMAIL, underageWithoutConsent, NOW))
-                .isInstanceOf(InvalidRegistrationException.class);
+                .isInstanceOf(InvalidFormException.class);
     }
 
     @Test

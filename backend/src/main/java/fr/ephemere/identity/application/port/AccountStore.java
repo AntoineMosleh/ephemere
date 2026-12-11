@@ -10,5 +10,8 @@ public interface AccountStore {
     /** @throws fr.ephemere.identity.application.AlreadyRegisteredException if the e-mail already has an account */
     void add(Account account);
 
+    /** Saves the changeable fields only: the sex and the birth date of a saved account never change. */
+    void update(Account account);
+
     Optional<Account> findByEmail(EmailAddress email);
 }

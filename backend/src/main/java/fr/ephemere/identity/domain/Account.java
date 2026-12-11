@@ -1,7 +1,7 @@
 package fr.ephemere.identity.domain;
 
-import fr.ephemere.identity.domain.InvalidRegistrationException.Reason;
-import fr.ephemere.identity.domain.InvalidRegistrationException.Violation;
+import fr.ephemere.identity.domain.InvalidFormException.Reason;
+import fr.ephemere.identity.domain.InvalidFormException.Violation;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
@@ -43,7 +43,7 @@ public record Account(AccountId id, EmailAddress email, LocalDate birthDate, Sex
         Optional<Department> department = department(violations, form.department());
         required(violations, "showSexToInterlocutor", form.showSexToInterlocutor());
         if (!violations.isEmpty()) {
-            throw new InvalidRegistrationException(violations);
+            throw new InvalidFormException(violations);
         }
         return department;
     }
@@ -72,6 +72,18 @@ public record Account(AccountId id, EmailAddress email, LocalDate birthDate, Sex
             violations.add(new Violation("department", Reason.INVALID_FORMAT));
             return Optional.empty();
         }
+    }
+
+    /** A department absent from the update is removed (contract). */
+    public Account update(ProfileUpdate update) {
+        List<Violation> violations = new ArrayList<>();
+        Optional<Department> newDepartment = department(violations, update.department());
+        required(violations, "showSexToInterlocutor", update.showSexToInterlocutor());
+        if (!violations.isEmpty()) {
+            throw new InvalidFormException(violations);
+        }
+        return new Account(id, email, birthDate, sex, newDepartment, update.showSexToInterlocutor(),
+                adultCertifiedAt, termsAcceptedAt);
     }
 
     /** Personal data stays out of logs and error messages. */
