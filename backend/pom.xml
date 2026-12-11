@@ -20,6 +20,7 @@
     <properties>
         <java.version>25</java.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
+        <altcha.version>2.1.1</altcha.version>
         <!-- Defined empty so that Surefire can resolve @{argLine} (Mockito documentation, section 0.3). -->
         <argLine/>
     </properties>
@@ -72,6 +73,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <!-- Self-hosted anti-bot proof of work, verified server-side (S9, ADR 0008, ticket #96). MIT licence. -->
+        <dependency>
+            <groupId>org.altcha</groupId>
+            <artifactId>altcha</artifactId>
+            <version>${altcha.version}</version>
         </dependency>
         <!-- Server-side session in Redis, cookie and CSRF (ADR 0004, ADR 0015, ticket #53). -->
         <dependency>
