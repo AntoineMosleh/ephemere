@@ -4,7 +4,6 @@ import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.open
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -74,7 +73,7 @@ class RegistrationApiTests {
 
     @Test
     void should_complete_the_first_sign_in_of_the_session() throws Exception {
-        Cookie session = openSession();
+        Cookie session = openSession(uniqueEmail());
 
         mockMvc.perform(post("/api/me/registration").with(csrf()).cookie(session)
                         .contentType(MediaType.APPLICATION_JSON).content(adultBody()))
@@ -136,17 +135,18 @@ class RegistrationApiTests {
                 .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"));
     }
 
+    /** Through a real session, whose cookie the contract requires. */
     private ResultActions register(String email, String body) throws Exception {
-        return mockMvc.perform(registration(body).with(user(email)));
+        return mockMvc.perform(registration(body).cookie(openSession(email)));
     }
 
     private static MockHttpServletRequestBuilder registration(String body) {
         return post("/api/me/registration").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body);
     }
 
-    private Cookie openSession() throws Exception {
+    private Cookie openSession(String email) throws Exception {
         MagicLinkToken token = MagicLinkToken.generate();
-        magicLinks.save(token.hash(), PendingMagicLink.issue(new EmailAddress(uniqueEmail()), clock.instant()), MagicLinkPolicy.VALIDITY);
+        magicLinks.save(token.hash(), PendingMagicLink.issue(new EmailAddress(email), clock.instant()), MagicLinkPolicy.VALIDITY);
         String setCookie = mockMvc.perform(post("/api/session").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"token\":\"" + token.value() + "\"}"))
                 .andExpect(status().isOk())
