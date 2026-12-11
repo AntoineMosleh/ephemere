@@ -1,10 +1,11 @@
 asyncapi: 3.0.0
 info:
   title: Éphémère temps réel
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Contrat du temps réel d'Éphémère (ADR 0002, 0005) : STOMP sur WebSocket sécurisé (`wss`).
-    Squelette sans canal métier : les canaux arrivent avec les tickets du Lot 2.
+    Les opérations sont décrites du point de vue du serveur : `receive` pour ce que le client envoie,
+    `send` pour ce que le client reçoit. Le REST de la discussion est dans `openapi.yaml`.
 
     ## Conventions de nommage des destinations STOMP
     - **Envoi du client vers le serveur :** `/app/{module}.{action}`, par exemple `/app/chat.send-message`.
@@ -33,5 +34,258 @@ servers:
       host:
         description: Domaine de l'application.
         default: localhost:8080
-channels: {}
-operations: {}
+channels:
+  chatSendMessage:
+    address: /app/chat.send-message
+    title: Envoyer un message
+    description: |
+      Le client envoie un message dans sa discussion en cours. Il passe par le filtre de modération (ADR 0008) avant
+      d'être relayé. Jamais écrit sur disque ni journalisé ; effacé à la fin de la discussion.
+    messages:
+      sendMessage:
+        $ref: '#/components/messages/SendMessage'
+  chatMessageReceived:
+    address: /user/queue/chat.message-received
+    title: Message reçu
+    description: |
+      File privée de chaque participant. Un message accepté est remis aux deux participants, chacun avec sa propre
+      vue (`author`). L'expéditeur le reçoit aussi, avec son `clientMessageId` : c'est son accusé de réception.
+    messages:
+      messageReceived:
+        $ref: '#/components/messages/MessageReceived'
+  chatMessageRejected:
+    address: /user/queue/chat.message-rejected
+    title: Message refusé
+    description: |
+      File privée de l'expéditeur seul. Le message n'est pas relayé et l'autre participant n'en sait rien.
+      Le texte refusé n'est jamais renvoyé.
+    messages:
+      messageRejected:
+        $ref: '#/components/messages/MessageRejected'
+  chatExtensionOffered:
+    address: /user/queue/chat.extension-offered
+    title: Prolongation proposée
+    description: À 5 minutes de la fin, la prolongation de 30 minutes est proposée aux deux participants (SPEC §4.4).
+    messages:
+      extensionOffered:
+        $ref: '#/components/messages/ExtensionOffered'
+  chatExtensionGranted:
+    address: /user/queue/chat.extension-granted
+    title: Prolongation accordée
+    description: Les deux participants ont accepté ; la discussion dure 30 minutes de plus. Aucun événement en cas de refus.
+    messages:
+      extensionGranted:
+        $ref: '#/components/messages/ExtensionGranted'
+  chatConversationEnded:
+    address: /user/queue/chat.conversation-ended
+    title: Discussion terminée
+    description: |
+      La discussion est terminée pour les deux participants et ses messages sont effacés (SPEC §4.5). La cause
+      ne distingue pas un signalement d'une fin demandée par l'autre participant.
+    messages:
+      conversationEnded:
+        $ref: '#/components/messages/ConversationEnded'
+  callsCallJoined:
+    address: /user/queue/calls.call-joined
+    title: Appel rejoint
+    description: |
+      File privée du lanceur : une personne a rejoint son appel et la discussion a commencé. Le lanceur la lit avec
+      `GET /me/conversation`.
+    messages:
+      callJoined:
+        $ref: '#/components/messages/CallJoined'
+operations:
+  receiveMessage:
+    action: receive
+    channel:
+      $ref: '#/channels/chatSendMessage'
+    description: Recevoir le message d'un participant.
+    messages:
+      - $ref: '#/channels/chatSendMessage/messages/sendMessage'
+  deliverMessage:
+    action: send
+    channel:
+      $ref: '#/channels/chatMessageReceived'
+    description: Remettre un message accepté aux deux participants.
+    messages:
+      - $ref: '#/channels/chatMessageReceived/messages/messageReceived'
+  rejectMessage:
+    action: send
+    channel:
+      $ref: '#/channels/chatMessageRejected'
+    description: Prévenir l'expéditeur que son message est refusé.
+    messages:
+      - $ref: '#/channels/chatMessageRejected/messages/messageRejected'
+  offerExtension:
+    action: send
+    channel:
+      $ref: '#/channels/chatExtensionOffered'
+    description: Proposer la prolongation aux deux participants.
+    messages:
+      - $ref: '#/channels/chatExtensionOffered/messages/extensionOffered'
+  grantExtension:
+    action: send
+    channel:
+      $ref: '#/channels/chatExtensionGranted'
+    description: Annoncer la prolongation accordée.
+    messages:
+      - $ref: '#/channels/chatExtensionGranted/messages/extensionGranted'
+  endConversation:
+    action: send
+    channel:
+      $ref: '#/channels/chatConversationEnded'
+    description: Annoncer la fin de la discussion.
+    messages:
+      - $ref: '#/channels/chatConversationEnded/messages/conversationEnded'
+  announceCallJoined:
+    action: send
+    channel:
+      $ref: '#/channels/callsCallJoined'
+    description: Prévenir le lanceur qu'une personne a rejoint son appel.
+    messages:
+      - $ref: '#/channels/callsCallJoined/messages/callJoined'
+components:
+  messages:
+    SendMessage:
+      name: SendMessage
+      title: Message envoyé
+      payload:
+        $ref: '#/components/schemas/SendMessage'
+    MessageReceived:
+      name: MessageReceived
+      title: Message remis
+      payload:
+        $ref: '#/components/schemas/MessageReceived'
+    MessageRejected:
+      name: MessageRejected
+      title: Message refusé
+      payload:
+        $ref: '#/components/schemas/MessageRejected'
+    ExtensionOffered:
+      name: ExtensionOffered
+      title: Prolongation proposée
+      payload:
+        $ref: '#/components/schemas/ExtensionOffered'
+    ExtensionGranted:
+      name: ExtensionGranted
+      title: Prolongation accordée
+      payload:
+        $ref: '#/components/schemas/ExtensionGranted'
+    ConversationEnded:
+      name: ConversationEnded
+      title: Discussion terminée
+      payload:
+        $ref: '#/components/schemas/ConversationEnded'
+    CallJoined:
+      name: CallJoined
+      title: Appel rejoint
+      payload:
+        $ref: '#/components/schemas/CallJoined'
+  schemas:
+    ConversationId:
+      type: string
+      format: uuid
+      description: Identifiant de la discussion, comme dans `openapi.yaml`.
+    ClientMessageId:
+      type: string
+      format: uuid
+      description: Identifiant tiré par le client pour relier son envoi à l'accusé de réception ou au refus.
+    MessageText:
+      type: string
+      minLength: 1
+      maxLength: 1000
+      description: Texte et émojis uniquement (SPEC §4.4), 1 000 caractères au plus. Jamais journalisé.
+    SendMessage:
+      type: object
+      additionalProperties: false
+      required: [conversationId, clientMessageId, text]
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
+        clientMessageId:
+          $ref: '#/components/schemas/ClientMessageId'
+        text:
+          $ref: '#/components/schemas/MessageText'
+    MessageReceived:
+      type: object
+      additionalProperties: false
+      required: [conversationId, messageId, author, text, sentAt]
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
+        messageId:
+          type: string
+          format: uuid
+          description: Identifiant du message, le même que dans l'historique REST.
+        clientMessageId:
+          $ref: '#/components/schemas/ClientMessageId'
+          description: Présent seulement pour l'expéditeur.
+        author:
+          type: string
+          enum: [SELF, INTERLOCUTOR]
+          description: Auteur du message, vu par le destinataire.
+        text:
+          $ref: '#/components/schemas/MessageText'
+        sentAt:
+          type: string
+          format: date-time
+          description: Heure de réception du message par le serveur.
+    MessageRejected:
+      type: object
+      additionalProperties: false
+      required: [conversationId, clientMessageId, code]
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
+        clientMessageId:
+          $ref: '#/components/schemas/ClientMessageId'
+        code:
+          type: string
+          enum: [MESSAGE_FILTERED, INVALID_MESSAGE, CONVERSATION_ENDED]
+          description: |
+            Refusé par le filtre de modération, sans dire quelle règle (`MESSAGE_FILTERED`), vide ou trop long
+            (`INVALID_MESSAGE`), ou discussion déjà terminée (`CONVERSATION_ENDED`).
+    ExtensionOffered:
+      type: object
+      additionalProperties: false
+      required: [conversationId, endsAt]
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
+        endsAt:
+          type: string
+          format: date-time
+          description: Fin prévue sans prolongation ; le front en tire le décompte.
+    ExtensionGranted:
+      type: object
+      additionalProperties: false
+      required: [conversationId, endsAt]
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
+        endsAt:
+          type: string
+          format: date-time
+          description: Nouvelle fin prévue, 30 minutes plus tard.
+    ConversationEnded:
+      type: object
+      additionalProperties: false
+      required: [conversationId, reason]
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
+        reason:
+          type: string
+          enum: [TIME_ELAPSED, ENDED]
+          description: Temps écoulé sans prolongation (`TIME_ELAPSED`), ou discussion terminée (`ENDED`).
+    CallJoined:
+      type: object
+      additionalProperties: false
+      required: [callId, conversationId]
+      properties:
+        callId:
+          type: string
+          format: uuid
+          description: Identifiant de l'appel rejoint.
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
