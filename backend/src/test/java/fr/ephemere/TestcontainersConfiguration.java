@@ -28,6 +28,8 @@ public class TestcontainersConfiguration {
     public static final String MIGRATION_PASSWORD = "test-only-migration-password";
     public static final String APP_PASSWORD = "test-only-app-password";
     public static final String REDIS_PASSWORD = "test-only-redis-password";
+    public static final String ANTI_BOT_CHALLENGE_SECRET = "test-only-anti-bot-challenge-secret-0123456789";
+    public static final String RATE_LIMIT_KEY_SECRET = "test-only-rate-limit-key-secret-0123456789";
     /** Test-only Redis user, limited to reading the configuration; it does not exist in compose.yaml. */
     public static final String REDIS_PROBE_USER = "probe";
     public static final String REDIS_PROBE_PASSWORD = "test-only-probe-password";
@@ -90,6 +92,8 @@ public class TestcontainersConfiguration {
             registry.add("spring.data.redis.host", REDIS::getHost);
             registry.add("spring.data.redis.port", TestcontainersConfiguration::redisPort);
             registry.add("REDIS_PASSWORD", () -> REDIS_PASSWORD);
+            registry.add("EPHEMERE_ANTIBOT_CHALLENGESECRET", () -> ANTI_BOT_CHALLENGE_SECRET);
+            registry.add("EPHEMERE_RATELIMIT_KEYSECRET", () -> RATE_LIMIT_KEY_SECRET);
             registry.add("spring.mail.host", MAILPIT::getHost);
             registry.add("spring.mail.port", () -> MAILPIT.getMappedPort(MAILPIT_SMTP_PORT));
         };
