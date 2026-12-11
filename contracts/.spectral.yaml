@@ -176,6 +176,7 @@ rules:
     given:
       - "$.channels.chatSendMessage.messages[*].payload.properties.text"
       - "$.channels.chatMessageReceived.messages[*].payload.properties.text"
+      - "$.components.schemas.Message.properties.text"
     then:
       function: schema
       functionOptions:
