@@ -1,6 +1,9 @@
 spring:
   application:
     name: ephemere
+  autoconfigure:
+    # No default user: it would log a generated password, and sign-in only goes through magic links (#53).
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   config:
     # Local passwords from the repository's .env (never committed). Elsewhere, environment variables.
     import: optional:file:../.env[.properties]
@@ -25,6 +28,13 @@ spring:
     # Production sets SPRING_MAIL_HOST and SPRING_MAIL_PORT; if it forgets, sending fails instead of leaking.
     host: localhost
     port: 1025
+  session:
+    # Server-side session in Redis (ADR 0004). It expires after 24 hours without any request (ticket #53);
+    # a conversation is never closed for inactivity (P8), the person signs in again by e-mail.
+    timeout: 24h
+    data:
+      redis:
+        namespace: identity:session
   threads:
     virtual:
       enabled: true

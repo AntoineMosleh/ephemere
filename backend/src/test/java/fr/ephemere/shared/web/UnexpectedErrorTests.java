@@ -1,5 +1,6 @@
 package fr.ephemere.shared.web;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -32,7 +33,7 @@ class UnexpectedErrorTests {
 
     @Test
     void should_answer_an_unexpected_failure_with_a_generic_problem_detail() throws Exception {
-        mockMvc.perform(get("/api/test/failure"))
+        mockMvc.perform(get("/api/test/failure").with(user("someone")))
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 // RFC 9457: an absent type means "about:blank", the contract's default; Spring omits it.

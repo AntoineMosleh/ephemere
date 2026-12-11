@@ -1,6 +1,7 @@
 package fr.ephemere.shared.web;
 
 import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -43,7 +44,7 @@ class VersionApiTests {
 
     @Test
     void should_answer_errors_with_problem_details_and_no_internal_detail() throws Exception {
-        mockMvc.perform(post("/api/version"))
+        mockMvc.perform(post("/api/version").with(csrf()))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 // RFC 9457: an absent type means "about:blank", the contract's default; Spring omits it.
