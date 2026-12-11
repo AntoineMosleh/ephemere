@@ -33,12 +33,14 @@ class SessionSecurityConfiguration {
      */
     @Bean
     @Order(1)
-    SecurityFilterChain actuatorSecurity(HttpSecurity http) {
+    SecurityFilterChain actuatorSecurity(HttpSecurity http, ProblemResponses problems) {
         return http
                 .securityMatcher("/actuator/**")
                 .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(AbstractHttpConfigurer::disable)
+                // CSRF stays on, as everywhere: reads are not checked, and nothing here needs a write.
+                // The refusal is written here: forwarding it to /error would meet the session requirement.
+                .exceptionHandling(errors -> errors.accessDeniedHandler(problems::accessDenied))
                 .build();
     }
 
