@@ -167,6 +167,10 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Idempotence (HTTP) | Une action est idempotente si la faire une ou plusieurs fois donne le même état final : `GET`, `PUT` et `DELETE` le sont par définition (RFC 9110 §9.2.2), pas `POST`. Accepter deux fois la prolongation (`PUT`) ne la double pas, même si le réseau renvoie la requête. | PR du ticket n° 49 |
 | 404 plutôt que 403 pour masquer une ressource | Répondre « interdit » révèle que la ressource existe ; répondre « absente » à un non-participant ne dit rien de la discussion. L'accès reste vérifié côté serveur à chaque requête. | PR du ticket n° 49 |
 | Règle Spectral qui exige une présence | Une règle dont le `given` vise un chemin absent ne se déclenche pas : pour un test qui échoue d'abord, on vise `$.paths` et on exige les chemins avec la fonction `schema` (`required`). | PR du ticket n° 49 |
+| Âge calculé avec une `Clock` et un fuseau | `Period.between(naissance, aujourd'hui à Paris)` : l'âge change à minuit en France, et l'horloge figée permet de tester la veille et le jour des 18 ans. | Ticket n° 54 |
+| Consentement daté | Le serveur, et non le navigateur, horodate la certification des 18 ans et l'acceptation des CGU : c'est la preuve qu'on peut présenter. | Ticket n° 54 |
+| `JdbcClient` | SQL écrit à la main avec paramètres nommés, sans ORM : le code suit exactement le schéma des migrations Flyway. | Ticket n° 54 |
+| Contrainte d'unicité comme garde | Deux inscriptions simultanées avec le même e-mail : c'est la base qui tranche (`UNIQUE`), pas un « vérifier puis insérer » qui laisserait passer les deux. | Ticket n° 54 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).

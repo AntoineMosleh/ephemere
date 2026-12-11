@@ -43,6 +43,11 @@ class HttpSessions {
         securityContexts.saveContext(context, request, response);
     }
 
+    /** The person of the current session: every route but the public ones requires one. */
+    EmailAddress signedInAddress() {
+        return new EmailAddress(contexts.getContext().getAuthentication().getName());
+    }
+
     void signOut() {
         new SecurityContextLogoutHandler().logout(
                 currentRequest().getRequest(), currentRequest().getResponse(), contexts.getContext().getAuthentication());
