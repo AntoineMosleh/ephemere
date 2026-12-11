@@ -218,7 +218,8 @@ components:
           format: uuid
           description: Identifiant du message, le même que dans l'historique REST.
         clientMessageId:
-          $ref: '#/components/schemas/ClientMessageId'
+          allOf:
+            - $ref: '#/components/schemas/ClientMessageId'
           description: Présent seulement pour l'expéditeur.
         author:
           type: string
