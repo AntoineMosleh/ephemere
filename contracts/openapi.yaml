@@ -12,10 +12,10 @@ info:
 
     ## Session et CSRF (ADR 0004, ADR 0015)
     - La session est portée par un cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, posé par `POST /session`.
-    - Toute requête qui modifie un état (`POST`, `PATCH`, `DELETE`) envoie le jeton CSRF : le serveur le dépose dans
+    - Toute requête qui modifie un état (`POST`, `PUT`, `PATCH`, `DELETE`) envoie le jeton CSRF : le serveur le dépose dans
       le cookie `XSRF-TOKEN`, le client le renvoie dans l'en-tête `X-XSRF-TOKEN` (comportement par défaut d'Angular).
       Sans jeton valide, la réponse est 403 avec le code `CSRF_TOKEN_INVALID`.
-  version: 0.4.0
+  version: 0.5.0
   contact:
     name: Tickets du projet
     url: https://github.com/AntoineMosleh/ephemere/issues
@@ -34,6 +34,8 @@ tags:
     description: Appels lancés pendant le créneau 18h–2h et mur des appels visibles.
   - name: AntiBot
     description: Défi anti-robot auto-hébergé (de type ALTCHA, S9), sans service tiers.
+  - name: Conversations
+    description: "Discussion entre deux personnes : jonction, historique, prolongation, fin, reproposition et retour anonyme."
 paths:
   /anti-bot-challenge:
     get:
@@ -396,6 +398,253 @@ paths:
           $ref: '#/components/responses/Conflict'
         default:
           $ref: '#/components/responses/Problem'
+  /calls/{callId}/conversation:
+    post:
+      tags: [Conversations]
+      operationId: joinCall
+      summary: Rejoindre un appel
+      description: |
+        Rejoint un appel du mur et démarre une discussion de 45 minutes (SPEC §4.3, §4.4). Un pseudo est tiré au hasard
+        pour le rejoignant, différent de celui du lanceur (P13). Une personne n'a qu'une activité à la fois (P11) :
+        avec un appel ouvert, y compris le sien, ou une discussion en cours, la jonction est refusée.
+        Un appel absent du mur de la personne (retiré, déjà rejoint, réservé à l'autre sexe, reproposé après une
+        discussion avec elle) donne 404 `CALL_NOT_FOUND`, sans dire pourquoi.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CallIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CallJoining'
+      responses:
+        '201':
+          description: Discussion démarrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/conversation:
+    get:
+      tags: [Conversations]
+      operationId: getCurrentConversation
+      summary: Lire sa discussion en cours
+      description: |
+        Renvoie la discussion en cours de la personne connectée, par exemple après un rechargement ou une perte
+        de connexion (SPEC §4.4). Les messages se lisent avec `GET /conversations/{conversationId}/messages`.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Discussion en cours.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+  /conversations/{conversationId}/messages:
+    get:
+      tags: [Conversations]
+      operationId: getConversationHistory
+      summary: Lire l'historique de la discussion
+      description: |
+        Renvoie les messages déjà échangés dans la discussion en cours, du plus ancien au plus récent, pour la
+        retrouver après une perte de connexion (SPEC §4.4). Les messages ne sont jamais écrits sur disque et sont
+        effacés à la fin de la discussion : l'historique d'une discussion terminée n'existe plus (`CONVERSATION_ENDED`).
+        L'envoi des messages passe par le temps réel (`contracts/asyncapi.yaml`), pas par cette API.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationIdPath'
+      responses:
+        '200':
+          description: Historique de la discussion en cours.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationHistory'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        default:
+          $ref: '#/components/responses/Problem'
+  /conversations/{conversationId}/extension-acceptance:
+    put:
+      tags: [Conversations]
+      operationId: acceptExtension
+      summary: Accepter la prolongation
+      description: |
+        Enregistre que la personne accepte de prolonger la discussion de 30 minutes (SPEC §4.4). Possible pendant
+        les 5 dernières minutes. La prolongation n'est accordée que si les deux participants acceptent ; elle ne
+        dépend pas de l'ordre des acceptations. Accepter plusieurs fois revient à accepter une fois : la durée
+        n'est jamais prolongée deux fois pour la même échéance. Le nombre de prolongations n'est pas plafonné.
+        La réponse ne dit jamais si l'autre participant a refusé ou n'a pas encore répondu.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationIdPath'
+      responses:
+        '200':
+          description: Acceptation enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Extension'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      tags: [Conversations]
+      operationId: withdrawExtensionAcceptance
+      summary: Retirer son acceptation de la prolongation
+      description: |
+        Retire l'acceptation de la personne pour l'échéance en cours, tant que la prolongation n'est pas accordée.
+        Sans effet si elle n'avait pas accepté, ou si la prolongation est déjà accordée. L'autre participant n'en est
+        pas informé (SPEC §4.4).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationIdPath'
+      responses:
+        '204':
+          description: Aucune acceptation de la personne pour l'échéance en cours.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        default:
+          $ref: '#/components/responses/Problem'
+  /conversations/{conversationId}/end:
+    post:
+      tags: [Conversations]
+      operationId: endConversation
+      summary: Terminer la discussion
+      description: |
+        Termine la discussion pour les deux participants et efface immédiatement tous ses messages (SPEC §4.5).
+        Terminer une discussion déjà terminée (par l'autre, par le temps ou par un signalement) ne change rien
+        et répond de la même façon. Le lanceur peut ensuite reproposer le sujet (`POST …/relaunch`).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationIdPath'
+      responses:
+        '204':
+          description: Discussion terminée.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+  /conversations/{conversationId}/relaunch:
+    post:
+      tags: [Conversations]
+      operationId: relaunchTopic
+      summary: Reproposer le sujet
+      description: |
+        Après la fin de la discussion, remet son sujet sur le mur avec un nouvel appel du lanceur, jusqu'à 2h du matin
+        au plus tard (SPEC §4.5). Réservé au lanceur (`RELAUNCH_RESERVED_TO_INITIATOR`), y compris quand le
+        rejoignant est parti. La personne qui vient de quitter la discussion ne peut pas rejoindre cet appel : il
+        n'apparaît pas sur son mur. Le nouvel appel reprend le sujet, la catégorie, le public et le choix d'afficher
+        l'âge ; un nouveau pseudo est tiré (P13).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationIdPath'
+      responses:
+        '201':
+          description: Sujet reproposé sur le mur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnCall'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        default:
+          $ref: '#/components/responses/Problem'
+  /conversations/{conversationId}/feedback:
+    put:
+      tags: [Conversations]
+      operationId: leaveFeedback
+      summary: Laisser un retour anonyme
+      description: |
+        Après la fin de la discussion, laisse un retour choisi dans une liste fixe, sans texte libre (SPEC §4.5).
+        L'autre participant ne sait pas qui l'a laissé. Un seul retour par personne et par discussion : un nouvel
+        envoi remplace le précédent.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Feedback'
+      responses:
+        '204':
+          description: Retour enregistré.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     sessionCookie:
@@ -403,6 +652,23 @@ components:
       in: cookie
       name: __Host-SESSION
       description: Cookie de session posé par `POST /session` (ADR 0004).
+  parameters:
+    CallIdPath:
+      name: callId
+      in: path
+      required: true
+      description: Identifiant de l'appel, tel que le donne le mur.
+      schema:
+        $ref: '#/components/schemas/CallId'
+    ConversationIdPath:
+      name: conversationId
+      in: path
+      required: true
+      description: |
+        Identifiant de la discussion. Le serveur vérifie à chaque requête que la personne y participe ; sinon, il
+        répond 404 `CONVERSATION_NOT_FOUND`, sans révéler que la discussion existe.
+      schema:
+        $ref: '#/components/schemas/ConversationId'
   responses:
     Problem:
       description: Erreur au format Problem Details (RFC 9457).
@@ -427,16 +693,19 @@ components:
     Forbidden:
       description: |
         Action refusée : jeton CSRF absent ou invalide (`CSRF_TOKEN_INVALID`), première connexion
-        non terminée (`REGISTRATION_REQUIRED`, pour le profil comme pour les appels), ou, sur `POST /magic-links`
-        et `POST /calls` seulement, preuve anti-robot absente, expirée, invalide ou déjà utilisée
-        (`ANTI_BOT_CHALLENGE_FAILED`, un seul code pour les quatre cas).
+        non terminée (`REGISTRATION_REQUIRED`, pour le profil, les appels et les discussions), ou, sur
+        `POST /magic-links` et `POST /calls` seulement, preuve anti-robot absente, expirée, invalide ou déjà utilisée
+        (`ANTI_BOT_CHALLENGE_FAILED`, un seul code pour les quatre cas). Reproposer un sujet est réservé au
+        lanceur (`RELAUNCH_RESERVED_TO_INITIATOR`).
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
     NotFound:
       description: |
-        Ressource absente : aucun appel ouvert (`NO_OPEN_CALL`).
+        Ressource absente : aucun appel ouvert (`NO_OPEN_CALL`), appel absent du mur de la personne
+        (`CALL_NOT_FOUND`), ou discussion inconnue, dont la personne n'est pas participante, ou aucune discussion
+        en cours (`CONVERSATION_NOT_FOUND`).
       content:
         application/problem+json:
           schema:
@@ -444,7 +713,8 @@ components:
     Conflict:
       description: |
         Conflit avec l'état actuel : première connexion déjà terminée (`ALREADY_REGISTERED`), activité déjà
-        en cours (`ACTIVITY_IN_PROGRESS`, P11) ou appel déjà rejoint (`CALL_ALREADY_JOINED`).
+        en cours (`ACTIVITY_IN_PROGRESS`, P11), appel déjà rejoint (`CALL_ALREADY_JOINED`), discussion déjà
+        terminée (`CONVERSATION_ENDED`) ou pas encore terminée (`CONVERSATION_IN_PROGRESS`).
       content:
         application/problem+json:
           schema:
@@ -452,7 +722,8 @@ components:
     UnprocessableContent:
       description: |
         Règle métier non respectée : moins de 18 ans (`UNDERAGE`), créneau fermé (`OPENING_HOURS_CLOSED`),
-        ou public « même sexe » sans sexe déclaré (`SAME_SEX_AUDIENCE_UNAVAILABLE`).
+        public « même sexe » sans sexe déclaré (`SAME_SEX_AUDIENCE_UNAVAILABLE`), ou prolongation acceptée
+        hors des 5 dernières minutes (`EXTENSION_NOT_AVAILABLE`).
       content:
         application/problem+json:
           schema:
@@ -734,6 +1005,150 @@ components:
         si celui-ci a déclaré être un homme ou une femme. Jamais affiché sur le mur.
       enum: [EVERYONE, SAME_SEX]
       default: EVERYONE
+    CallJoining:
+      type: object
+      description: Jonction d'un appel. Le pseudo est tiré par le serveur.
+      additionalProperties: false
+      required: [showAge]
+      properties:
+        showAge:
+          type: boolean
+          description: Montrer son âge au lanceur pendant la discussion. Seul l'âge est montré, jamais la date de naissance.
+    ConversationId:
+      type: string
+      format: uuid
+      description: Identifiant opaque et aléatoire d'une discussion.
+    Conversation:
+      type: object
+      description: |
+        Discussion vue par l'un de ses deux participants. Chacun ne voit de l'autre que ce qu'il a choisi de
+        partager (SPEC §4.3.2).
+      additionalProperties: false
+      required: [conversationId, role, pseudonym, interlocutor, topic, category, startedAt, endsAt, extensionAccepted]
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
+        role:
+          $ref: '#/components/schemas/ConversationRole'
+        pseudonym:
+          type: string
+          readOnly: true
+          description: Pseudo de la personne dans cette discussion (P13).
+          examples: ['Héron rêveur']
+        interlocutor:
+          $ref: '#/components/schemas/Interlocutor'
+        topic:
+          $ref: '#/components/schemas/Topic'
+        category:
+          $ref: '#/components/schemas/Category'
+        startedAt:
+          type: string
+          format: date-time
+          description: Début de la discussion.
+        endsAt:
+          type: string
+          format: date-time
+          description: |
+            Fin prévue, calculée par le serveur, prolongations comprises. Le décompte affiché en découle : il reste
+            juste après un rechargement. Peut dépasser 2h du matin (P10).
+        extensionAccepted:
+          type: boolean
+          description: |
+            La personne a accepté de prolonger l'échéance en cours. Ne dit jamais si l'autre participant a accepté
+            ou refusé (SPEC §4.4).
+    ConversationRole:
+      type: string
+      description: |
+        Rôle de la personne : lanceur de l'appel (`INITIATOR`), qui seul peut reproposer le sujet, ou personne qui
+        l'a rejoint (`JOINER`).
+      enum: [INITIATOR, JOINER]
+    Interlocutor:
+      type: object
+      description: |
+        L'autre participant, tel qu'il a choisi de se montrer. Jamais d'adresse e-mail ni de date de naissance.
+      additionalProperties: false
+      required: [pseudonym]
+      properties:
+        pseudonym:
+          type: string
+          description: Pseudo de l'autre participant, différent de celui de la personne (P13).
+          examples: ['Loutre songeuse']
+        age:
+          type: integer
+          format: int32
+          minimum: 18
+          description: Âge, présent seulement si l'autre a choisi de le montrer (`showAge`).
+        sex:
+          $ref: '#/components/schemas/Sex'
+        department:
+          $ref: '#/components/schemas/Department'
+    ConversationHistory:
+      type: object
+      description: Messages de la discussion en cours, jamais écrits sur disque.
+      additionalProperties: false
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          description: Messages, du plus ancien au plus récent.
+          items:
+            $ref: '#/components/schemas/Message'
+    Message:
+      type: object
+      description: Un message de la discussion. Effacé à la fin de la discussion ; jamais journalisé.
+      additionalProperties: false
+      required: [messageId, author, text, sentAt]
+      properties:
+        messageId:
+          type: string
+          format: uuid
+          description: Identifiant du message, pour ne pas l'afficher deux fois après une reconnexion.
+        author:
+          $ref: '#/components/schemas/MessageAuthor'
+        text:
+          type: string
+          minLength: 1
+          description: Texte et émojis uniquement (SPEC §4.4).
+        sentAt:
+          type: string
+          format: date-time
+          description: Heure de réception du message par le serveur.
+    MessageAuthor:
+      type: string
+      description: Auteur du message, vu par la personne qui lit l'historique.
+      enum: [SELF, INTERLOCUTOR]
+    Extension:
+      type: object
+      description: État de la prolongation pour l'échéance en cours, vu par la personne qui l'a acceptée.
+      additionalProperties: false
+      required: [status, endsAt]
+      properties:
+        status:
+          $ref: '#/components/schemas/ExtensionStatus'
+        endsAt:
+          type: string
+          format: date-time
+          description: Fin prévue de la discussion, 30 minutes plus tard si la prolongation est accordée.
+    ExtensionStatus:
+      type: string
+      description: |
+        Acceptation enregistrée, en attente de l'autre participant ou de l'échéance (`PENDING`), ou prolongation
+        accordée parce que les deux ont accepté (`GRANTED`). Un refus et une absence de réponse ne se distinguent pas.
+      enum: [PENDING, GRANTED]
+    Feedback:
+      type: object
+      description: Retour anonyme laissé à la fin d'une discussion. Aucun texte libre.
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind:
+          $ref: '#/components/schemas/FeedbackKind'
+    FeedbackKind:
+      type: string
+      description: |
+        Retour choisi dans une liste fixe : « Cette discussion m'a fait du bien 👍 » (`DID_ME_GOOD`),
+        « C'était agréable » (`PLEASANT`), « Pas pour moi » (`NOT_FOR_ME`). Le front en affiche le libellé.
+      enum: [DID_ME_GOOD, PLEASANT, NOT_FOR_ME]
     ProblemDetail:
       type: object
       description: |
@@ -786,6 +1201,12 @@ components:
         - NO_OPEN_CALL
         - CALL_ALREADY_JOINED
         - ANTI_BOT_CHALLENGE_FAILED
+        - CALL_NOT_FOUND
+        - CONVERSATION_NOT_FOUND
+        - CONVERSATION_ENDED
+        - CONVERSATION_IN_PROGRESS
+        - EXTENSION_NOT_AVAILABLE
+        - RELAUNCH_RESERVED_TO_INITIATOR
     Violation:
       type: object
       description: Un champ refusé par la validation. Ne contient jamais la valeur saisie.

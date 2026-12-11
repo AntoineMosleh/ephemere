@@ -164,6 +164,9 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Fixation de session | Changer l'identifiant de session à la connexion : un identifiant posé avant la connexion par un attaquant ne vaut plus rien après. | Ticket n° 53 |
 | Refus par défaut (`anyRequest().authenticated()`) | Seules les routes listées sont publiques : une route oubliée est fermée, pas ouverte. | Ticket n° 53 |
 | Sérialisation JSON plutôt que Java | La désérialisation Java peut exécuter du code si quelqu'un écrit dans le stockage ; le JSON avec liste blanche de types ne crée que des objets attendus. | Ticket n° 53 |
+| Idempotence (HTTP) | Une action est idempotente si la faire une ou plusieurs fois donne le même état final : `GET`, `PUT` et `DELETE` le sont par définition (RFC 9110 §9.2.2), pas `POST`. Accepter deux fois la prolongation (`PUT`) ne la double pas, même si le réseau renvoie la requête. | PR du ticket n° 49 |
+| 404 plutôt que 403 pour masquer une ressource | Répondre « interdit » révèle que la ressource existe ; répondre « absente » à un non-participant ne dit rien de la discussion. L'accès reste vérifié côté serveur à chaque requête. | PR du ticket n° 49 |
+| Règle Spectral qui exige une présence | Une règle dont le `given` vise un chemin absent ne se déclenche pas : pour un test qui échoue d'abord, on vise `$.paths` et on exige les chemins avec la fonction `schema` (`required`). | PR du ticket n° 49 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).

@@ -87,6 +87,17 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | `GET /anti-bot-challenge` public, `no-store` | `POST` | Délivrer un défi ne change rien côté serveur ; pas de jeton CSRF nécessaire avant l'inscription. | Oui. | `contracts/openapi.yaml` |
 | Un seul code 403 `ANTI_BOT_CHALLENGE_FAILED` (absent, expiré, invalide, réutilisé) | Un code par cas ; 422 | Le robot n'apprend pas pourquoi il échoue ; « action refusée » comme le CSRF. | Oui. | `contracts/openapi.yaml` |
 
+## Contrat de la discussion (ticket n° 49, décisions du 2026-12-10)
+
+| Choix | Alternatives | Pourquoi | Utile vraiment ? | Tracé |
+|---|---|---|---|---|
+| `/conversations/{conversationId}/…`, `GET /me/conversation`, jonction en `POST /calls/{callId}/conversation` | Tout sous `/me/conversation` | Une discussion terminée doit rester désignable pour le retour anonyme et la reproposition ; l'identifiant aléatoire et le contrôle à chaque requête évitent l'IDOR. | Oui. | `contracts/openapi.yaml` |
+| Non-participant : 404 `CONVERSATION_NOT_FOUND` | 403 | Ne pas révéler qu'une discussion existe. | Oui. | `contracts/openapi.yaml` |
+| Prolongation en `PUT`/`DELETE` sur `extension-acceptance`, réponse `PENDING` ou `GRANTED` | `POST …/extension-requests` | Idempotent par définition HTTP ; refus et absence de réponse indiscernables (SPEC §4.4). | Oui. | `contracts/openapi.yaml` |
+| `end` et `relaunch` séparés, dans ce ticket | Booléen « reproposer » ; ticket à part | Deux actions nommées, sans argument booléen ; la fin et la reproposition se conçoivent ensemble. | Oui ; élargit le ticket n° 49. | `contracts/openapi.yaml` |
+| `showAge` demandé aussi à la jonction | Âge toujours montré | « Ce que l'autre a choisi de partager » (SPEC §4.3.2) : le minimum par défaut, des deux côtés. | Oui ; un choix de plus pour le rejoignant. | `contracts/openapi.yaml` |
+| Retours anonymes `DID_ME_GOOD`, `PLEASANT`, `NOT_FOR_ME` | Une seule valeur | Choix minimal et sans jugement ; libellés côté front. | Oui. | `contracts/openapi.yaml` |
+
 ## Propositions en attente de décision de l'humain (2026-12-09)
 
 - **SonarQube à la place de (ou en plus de) CodeQL.** Décision de l'humain à prendre ; elle remplacerait l'ADR 0011 sur ce point.

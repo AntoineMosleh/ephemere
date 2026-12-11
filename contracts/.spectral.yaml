@@ -63,3 +63,73 @@ rules:
           type: array
           contains:
             const: antiBotProof
+  ephemere-conversation-operations:
+    description: The conversation contract covers joining, history, extension, end, relaunch and feedback (ticket #49).
+    message: '{{error}}'
+    severity: error
+    given: "$.paths"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - /calls/{callId}/conversation
+            - /me/conversation
+            - /conversations/{conversationId}/messages
+            - /conversations/{conversationId}/extension-acceptance
+            - /conversations/{conversationId}/end
+            - /conversations/{conversationId}/relaunch
+            - /conversations/{conversationId}/feedback
+          properties:
+            /calls/{callId}/conversation: {required: [post]}
+            /me/conversation: {required: [get]}
+            /conversations/{conversationId}/messages: {required: [get]}
+            /conversations/{conversationId}/end: {required: [post]}
+            /conversations/{conversationId}/relaunch: {required: [post]}
+            /conversations/{conversationId}/feedback: {required: [put], not: {required: [post]}}
+  ephemere-extension-acceptance-is-idempotent:
+    description: Accepting an extension twice must not double it, so acceptance is set and withdrawn, never posted (SPEC §4.4).
+    message: 'The extension acceptance must offer PUT and DELETE, and no POST.'
+    severity: error
+    given: "$.paths['/conversations/{conversationId}/extension-acceptance']"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: [put, delete]
+          not: {required: [post]}
+  ephemere-extension-hides-refusal:
+    description: A refused extension never tells who refused (SPEC §4.4).
+    message: 'The extension response must not reveal a refusal or the interlocutor answer.'
+    severity: error
+    given:
+      - "$.paths['/conversations/{conversationId}/extension-acceptance'][*].responses[*]..properties.*~"
+      - "$.paths['/conversations/{conversationId}/extension-acceptance'][*].responses[*]..enum[*]"
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: '/refus|declin|reject|interlocutor|other/i'
+  ephemere-conversation-is-for-participants-only:
+    description: A conversation is reached with a session, and a non-participant gets a 404 that does not reveal it exists.
+    message: '{{error}}'
+    severity: error
+    given: "$.paths[?(@property.match(/^\\/conversations\\//))][?(@property.match(/^(get|put|post|patch|delete)$/))]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: [security, responses]
+          properties:
+            security: {type: array, minItems: 1}
+            responses: {required: ['404']}
+  ephemere-feedback-is-a-fixed-list:
+    description: Anonymous feedback is chosen from a fixed list, with no free text (SPEC §4.5).
+    message: 'Every feedback field must be an enum.'
+    severity: error
+    given: "$.paths['/conversations/{conversationId}/feedback'][*].requestBody.content['application/json'].schema.properties[*]"
+    then:
+      field: enum
+      function: truthy
