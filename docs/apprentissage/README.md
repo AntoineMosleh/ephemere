@@ -167,6 +167,9 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Idempotence (HTTP) | Une action est idempotente si la faire une ou plusieurs fois donne le même état final : `GET`, `PUT` et `DELETE` le sont par définition (RFC 9110 §9.2.2), pas `POST`. Accepter deux fois la prolongation (`PUT`) ne la double pas, même si le réseau renvoie la requête. | PR du ticket n° 49 |
 | 404 plutôt que 403 pour masquer une ressource | Répondre « interdit » révèle que la ressource existe ; répondre « absente » à un non-participant ne dit rien de la discussion. L'accès reste vérifié côté serveur à chaque requête. | PR du ticket n° 49 |
 | Règle Spectral qui exige une présence | Une règle dont le `given` vise un chemin absent ne se déclenche pas : pour un test qui échoue d'abord, on vise `$.paths` et on exige les chemins avec la fonction `schema` (`required`). | PR du ticket n° 49 |
+| STOMP sur WebSocket | WebSocket ouvre un tuyau permanent ; STOMP y ajoute des commandes simples : `SUBSCRIBE` à une destination, `SEND` vers une autre, `MESSAGE` poussé par le serveur. Spring route `/app/…` vers le code et `/user/queue/…` vers une seule personne. | PR du ticket n° 50 |
+| AsyncAPI | L'équivalent d'OpenAPI pour les échanges par messages : canaux (adresses STOMP), opérations (`send` ou `receive`, du point de vue du serveur) et charges utiles. | PR du ticket n° 50 |
+| Accusé de réception par identifiant client | Le client tire un `clientMessageId` ; le serveur le renvoie avec le message accepté ou avec le refus. Sans lui, impossible de savoir quel envoi a été refusé. | PR du ticket n° 50 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).
