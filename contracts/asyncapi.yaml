@@ -242,10 +242,18 @@ components:
           $ref: '#/components/schemas/ClientMessageId'
         code:
           type: string
-          enum: [MESSAGE_FILTERED, INVALID_MESSAGE, CONVERSATION_ENDED]
+          enum: [MESSAGE_FILTERED, INVALID_MESSAGE, CONVERSATION_ENDED, TOO_MANY_MESSAGES]
           description: |
-            Refusé par le filtre de modération, sans dire quelle règle (`MESSAGE_FILTERED`), vide ou trop long
-            (`INVALID_MESSAGE`), ou discussion déjà terminée (`CONVERSATION_ENDED`).
+            Refusé par le filtre de modération (`MESSAGE_FILTERED`, avec `filterReason`), vide ou trop long
+            (`INVALID_MESSAGE`), discussion déjà terminée (`CONVERSATION_ENDED`), ou trop de messages en peu de
+            temps (`TOO_MANY_MESSAGES`, SPEC §5.4).
+        filterReason:
+          type: string
+          enum: [CONTACT_DETAILS, LINK, INSULT, SEXUAL_CONTENT]
+          description: |
+            Présent seulement avec `MESSAGE_FILTERED` : la famille de règles qui a bloqué le message, pour que l'auteur
+            voie pourquoi (SPEC §5.1). Coordonnées (`CONTACT_DETAILS`), lien (`LINK`), insulte (`INSULT`) ou contenu
+            sexuel (`SEXUAL_CONTENT`). Jamais le mot ni le passage détecté.
     ExtensionOffered:
       type: object
       additionalProperties: false
