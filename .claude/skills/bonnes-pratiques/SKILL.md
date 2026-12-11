@@ -35,7 +35,9 @@ le back, le front et les tests :
 | Suspension, bannissement | `Suspension`, `Ban` | |
 | Filtre | `MessageFilter` | |
 | Lien magique | `MagicLink` | Jeton `MagicLinkToken` à usage unique, 15 minutes ; seule son empreinte `MagicLinkTokenHash` est stockée ; lien envoyé et pas encore utilisé : `PendingMagicLink` |
-| Première connexion | `Registration` | Naissance, 18 ans, CGU, sexe, département (P15) |
+| Première connexion | `Registration` | Naissance, 18 ans, CGU, sexe, département (P15) ; formulaire reçu : `RegistrationForm` |
+| Compte | `Account` | Créé par la première connexion ; certification et acceptation des CGU datées |
+| Département | `Department` | Code officiel : 01 à 19, 2A, 2B, 21 à 95, 971 à 974, 976 ; facultatif |
 | Profil | `Profile` | Visible de la personne seule, ni e-mail ni pseudo |
 | Sexe | `Sex` | `MALE`, `FEMALE`, `UNDISCLOSED` ; jamais sur le mur |
 | Département | `Department` | Facultatif, code officiel (`69`, `2A`, `974`) |

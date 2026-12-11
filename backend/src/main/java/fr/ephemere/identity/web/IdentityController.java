@@ -1,7 +1,10 @@
 package fr.ephemere.identity.web;
 
+import fr.ephemere.identity.application.FindAccount;
+import fr.ephemere.identity.application.RegisterAccount;
 import fr.ephemere.identity.application.RequestMagicLink;
 import fr.ephemere.identity.application.UseMagicLink;
+import fr.ephemere.identity.domain.Account;
 import fr.ephemere.identity.domain.EmailAddress;
 import fr.ephemere.identity.domain.MagicLinkToken;
 import fr.ephemere.shared.api.IdentityApi;
@@ -18,18 +21,23 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Identity endpoints of the contract. Operations of later tickets answer 501 (Problem Details)
- * until their ticket implements them: #54 and #55.
+ * until their ticket implements them: #55.
  */
 @RestController
 class IdentityController implements IdentityApi {
 
     private final RequestMagicLink requestMagicLink;
     private final UseMagicLink useMagicLink;
+    private final RegisterAccount registerAccount;
+    private final FindAccount findAccount;
     private final HttpSessions sessions;
 
-    IdentityController(RequestMagicLink requestMagicLink, UseMagicLink useMagicLink, HttpSessions sessions) {
+    IdentityController(RequestMagicLink requestMagicLink, UseMagicLink useMagicLink, RegisterAccount registerAccount,
+            FindAccount findAccount, HttpSessions sessions) {
         this.requestMagicLink = requestMagicLink;
         this.useMagicLink = useMagicLink;
+        this.registerAccount = registerAccount;
+        this.findAccount = findAccount;
         this.sessions = sessions;
     }
 
@@ -46,12 +54,12 @@ class IdentityController implements IdentityApi {
         }
         EmailAddress address = useMagicLink.use(new MagicLinkToken(sessionOpening.getToken()));
         sessions.signIn(address);
-        return ResponseEntity.ok(currentSession());
+        return ResponseEntity.ok(sessionOf(address));
     }
 
     @Override
     public ResponseEntity<SessionDto> getSession() {
-        return ResponseEntity.ok(currentSession());
+        return ResponseEntity.ok(sessionOf(sessions.signedInAddress()));
     }
 
     @Override
@@ -62,7 +70,8 @@ class IdentityController implements IdentityApi {
 
     @Override
     public ResponseEntity<ProfileDto> register(RegistrationDto registration) {
-        throw notImplementedYet();
+        Account account = registerAccount.register(sessions.signedInAddress(), RegistrationMapping.form(registration));
+        return ResponseEntity.status(HttpStatus.CREATED).body(RegistrationMapping.profile(account));
     }
 
     @Override
@@ -75,9 +84,8 @@ class IdentityController implements IdentityApi {
         throw notImplementedYet();
     }
 
-    /** The first sign-in journey arrives with ticket #54: until then, it is never completed. */
-    private static SessionDto currentSession() {
-        return new SessionDto(false);
+    private SessionDto sessionOf(EmailAddress address) {
+        return new SessionDto(findAccount.byEmail(address).isPresent());
     }
 
     private static ErrorResponseException notImplementedYet() {
