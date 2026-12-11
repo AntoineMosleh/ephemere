@@ -1,8 +1,10 @@
 package fr.ephemere.identity.web;
 
+import fr.ephemere.identity.antibot.AntiBotChallengeFailedException;
 import fr.ephemere.identity.application.AlreadyRegisteredException;
 import fr.ephemere.identity.application.InvalidMagicLinkException;
 import fr.ephemere.identity.application.RegistrationRequiredException;
+import fr.ephemere.identity.application.TooManyAntiBotChallengeRequestsException;
 import fr.ephemere.identity.application.TooManyMagicLinkRequestsException;
 import fr.ephemere.identity.domain.InvalidEmailAddressException;
 import fr.ephemere.identity.domain.InvalidFormException;
@@ -10,6 +12,7 @@ import fr.ephemere.identity.domain.UnderageException;
 import fr.ephemere.shared.api.model.ProblemCodeDto;
 import fr.ephemere.shared.api.model.ViolationCodeDto;
 import fr.ephemere.shared.api.model.ViolationDto;
+import java.time.Duration;
 import java.util.List;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -24,7 +27,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * Turns identity errors into the Problem Details of the contract. Never echoes a value sent by the person.
  * Runs before the generic handler of shared, whose catch-all would otherwise answer 500.
  */
-@RestControllerAdvice(assignableTypes = IdentityController.class)
+@RestControllerAdvice(assignableTypes = {IdentityController.class, AntiBotController.class})
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class IdentityExceptionHandler {
 
@@ -74,10 +77,24 @@ class IdentityExceptionHandler {
         return problem(HttpStatus.CONFLICT, ProblemCodeDto.ALREADY_REGISTERED);
     }
 
+    @ExceptionHandler(AntiBotChallengeFailedException.class)
+    ProblemDetail handleAntiBotChallengeFailed() {
+        return problem(HttpStatus.FORBIDDEN, ProblemCodeDto.ANTI_BOT_CHALLENGE_FAILED);
+    }
+
     @ExceptionHandler(TooManyMagicLinkRequestsException.class)
     ResponseEntity<ProblemDetail> handleTooManyRequests(TooManyMagicLinkRequestsException exception) {
+        return tooManyRequests(exception.retryAfter());
+    }
+
+    @ExceptionHandler(TooManyAntiBotChallengeRequestsException.class)
+    ResponseEntity<ProblemDetail> handleTooManyChallengeRequests(TooManyAntiBotChallengeRequestsException exception) {
+        return tooManyRequests(exception.retryAfter());
+    }
+
+    private static ResponseEntity<ProblemDetail> tooManyRequests(Duration retryAfter) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
-                .header(HttpHeaders.RETRY_AFTER, String.valueOf(exception.retryAfter().toSeconds()))
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfter.toSeconds()))
                 .body(problem(HttpStatus.TOO_MANY_REQUESTS, ProblemCodeDto.RATE_LIMITED));
     }
 

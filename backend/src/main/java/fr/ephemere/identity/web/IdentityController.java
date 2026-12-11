@@ -1,5 +1,6 @@
 package fr.ephemere.identity.web;
 
+import fr.ephemere.identity.antibot.AntiBotVerification;
 import fr.ephemere.identity.application.FindAccount;
 import fr.ephemere.identity.application.RegisterAccount;
 import fr.ephemere.identity.application.RequestMagicLink;
@@ -30,19 +31,24 @@ class IdentityController implements IdentityApi {
     private final FindAccount findAccount;
     private final UpdateProfile updateProfile;
     private final HttpSessions sessions;
+    private final AntiBotVerification antiBotVerification;
 
     IdentityController(RequestMagicLink requestMagicLink, UseMagicLink useMagicLink, RegisterAccount registerAccount,
-            FindAccount findAccount, UpdateProfile updateProfile, HttpSessions sessions) {
+            FindAccount findAccount, UpdateProfile updateProfile, HttpSessions sessions,
+            AntiBotVerification antiBotVerification) {
         this.requestMagicLink = requestMagicLink;
         this.useMagicLink = useMagicLink;
         this.registerAccount = registerAccount;
         this.findAccount = findAccount;
         this.updateProfile = updateProfile;
         this.sessions = sessions;
+        this.antiBotVerification = antiBotVerification;
     }
 
     @Override
     public ResponseEntity<Void> requestMagicLink(MagicLinkRequestDto request) {
+        // First, before reading anything else: a missing or bad proof is a 403, never a 400 (ticket #96).
+        antiBotVerification.verify(request.getAntiBotProof());
         requestMagicLink.request(new EmailAddress(request.getEmail()));
         return ResponseEntity.accepted().build();
     }

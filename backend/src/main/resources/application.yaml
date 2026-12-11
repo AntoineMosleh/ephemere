@@ -50,6 +50,15 @@ spring:
     problemdetails:
       enabled: true
 
+server:
+  request:
+    header:
+      forwarded:
+        # The client address is read by Tomcat from X-Forwarded-For, trusted only when it comes from an internal
+        # proxy (private ranges: Caddy in the Docker network). It keys the anti-bot rate limit (ticket #96).
+        # Replaces server.forward-headers-strategy, deprecated in Spring Boot 4.2.
+        strategy: web-server
+
 ephemere:
   magic-link:
     # Local defaults; production sets EPHEMERE_MAGICLINK_FRONTURL and EPHEMERE_MAGICLINK_SENDER
