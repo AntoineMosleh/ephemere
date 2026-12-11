@@ -174,6 +174,9 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | `PATCH` « champ absent = retiré » | Ici, `PATCH` remplace les champs modifiables : un département absent du corps est retiré. C'est une règle du contrat, différente d'un PATCH partiel où l'absence voudrait dire « inchangé ». | Ticket n° 55 |
 | Champs inconnus refusés (`fail-on-unknown-properties`) | Par défaut, Spring ignore un champ inattendu : un `"sex"` glissé dans la mise à jour passerait en silence. Le refuser rend visible toute tentative et respecte `additionalProperties: false`. | Ticket n° 55 |
 | Défense en profondeur dans le SQL | L'`UPDATE` ne cite que les colonnes modifiables : même si un bug fabriquait un compte au sexe changé, la base ne le changerait pas. | Ticket n° 55 |
+| STOMP sur WebSocket | WebSocket ouvre un tuyau permanent ; STOMP y ajoute des commandes simples : `SUBSCRIBE` à une destination, `SEND` vers une autre, `MESSAGE` poussé par le serveur. Spring route `/app/…` vers le code et `/user/queue/…` vers une seule personne. | PR du ticket n° 50 |
+| AsyncAPI | L'équivalent d'OpenAPI pour les échanges par messages : canaux (adresses STOMP), opérations (`send` ou `receive`, du point de vue du serveur) et charges utiles. | PR du ticket n° 50 |
+| Accusé de réception par identifiant client | Le client tire un `clientMessageId` ; le serveur le renvoie avec le message accepté ou avec le refus. Sans lui, impossible de savoir quel envoi a été refusé. | PR du ticket n° 50 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).

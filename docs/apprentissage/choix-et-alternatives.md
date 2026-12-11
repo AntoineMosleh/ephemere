@@ -98,6 +98,18 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | `showAge` demandé aussi à la jonction | Âge toujours montré | « Ce que l'autre a choisi de partager » (SPEC §4.3.2) : le minimum par défaut, des deux côtés. | Oui ; un choix de plus pour le rejoignant. | `contracts/openapi.yaml` |
 | Retours anonymes `DID_ME_GOOD`, `PLEASANT`, `NOT_FOR_ME` | Une seule valeur | Choix minimal et sans jugement ; libellés côté front. | Oui. | `contracts/openapi.yaml` |
 
+## Contrat du temps réel (ticket n° 50, décisions du 2026-12-11)
+
+| Choix | Alternatives | Pourquoi | Utile vraiment ? | Tracé |
+|---|---|---|---|---|
+| Files privées `/user/queue/chat.*`, une vue par destinataire | `/topic/chat.{conversationId}` commun | Spring ne livre `/user/…` qu'à son propriétaire : aucun contrôle d'abonnement à oublier ; même vue `SELF`/`INTERLOCUTOR` que l'historique REST. | Oui. | `contracts/asyncapi.yaml` |
+| `clientMessageId`, écho ou `chat.message-rejected` | Trames STOMP `ERROR` ou `receipt` | `ERROR` ferme la connexion, `receipt` n'a pas de motif ; le texte refusé n'est jamais renvoyé. | Oui. | `contracts/asyncapi.yaml` |
+| Message de 1 000 caractères au plus | 2 000 | Conversation en messages courts ; filtre moins coûteux, moins d'abus. | Oui. | `contracts/asyncapi.yaml`, `contracts/openapi.yaml` |
+| Fin : `TIME_ELAPSED` ou `ENDED`, sans `REPORTED` | Cause « signalement » visible | La personne signalée ne l'apprend pas sur le moment. | Oui. | `contracts/asyncapi.yaml` |
+| Événements sur changement, avec `endsAt` | `chat.time-remaining` chaque minute | Moins de trafic ; le front calcule le décompte. | Oui. | `contracts/asyncapi.yaml` |
+| `calls.call-joined` dans ce ticket | Laisser à #63 | Sans lui, le lanceur ne sait pas qu'une discussion a commencé. | Oui ; élargit le ticket n° 50. | `contracts/asyncapi.yaml` |
+| Refus : `filterReason` par famille (coordonnées, lien, insulte, contenu sexuel), plus `TOO_MANY_MESSAGES` | Un code unique `MESSAGE_FILTERED` ; code de fréquence plus tard | La SPEC §5.1 veut que l'auteur voie pourquoi ; la famille aide à se corriger sans donner le mot détecté ; la limite par seconde est déjà dans la SPEC §5.4. Rattrapé par la revue d'Alakazam. | Oui. | `contracts/asyncapi.yaml` |
+
 ## Propositions en attente de décision de l'humain (2026-12-09)
 
 - **SonarQube à la place de (ou en plus de) CodeQL.** Décision de l'humain à prendre ; elle remplacerait l'ADR 0011 sur ce point.
