@@ -1,8 +1,11 @@
 package fr.ephemere.identity.web;
 
+import fr.ephemere.identity.application.AlreadyRegisteredException;
 import fr.ephemere.identity.application.InvalidMagicLinkException;
 import fr.ephemere.identity.application.TooManyMagicLinkRequestsException;
 import fr.ephemere.identity.domain.InvalidEmailAddressException;
+import fr.ephemere.identity.domain.InvalidRegistrationException;
+import fr.ephemere.identity.domain.UnderageException;
 import fr.ephemere.shared.api.model.ProblemCodeDto;
 import fr.ephemere.shared.api.model.ViolationCodeDto;
 import fr.ephemere.shared.api.model.ViolationDto;
@@ -46,6 +49,25 @@ class IdentityExceptionHandler {
         return problem(HttpStatus.UNAUTHORIZED, ProblemCodeDto.MAGIC_LINK_INVALID);
     }
 
+    @ExceptionHandler(InvalidRegistrationException.class)
+    ProblemDetail handleInvalidRegistration(InvalidRegistrationException exception) {
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, ProblemCodeDto.VALIDATION_FAILED);
+        problem.setProperty("violations", exception.violations().stream()
+                .map(violation -> new ViolationDto(violation.field(), violationCode(violation.reason())))
+                .toList());
+        return problem;
+    }
+
+    @ExceptionHandler(UnderageException.class)
+    ProblemDetail handleUnderage() {
+        return problem(HttpStatus.UNPROCESSABLE_CONTENT, ProblemCodeDto.UNDERAGE);
+    }
+
+    @ExceptionHandler(AlreadyRegisteredException.class)
+    ProblemDetail handleAlreadyRegistered() {
+        return problem(HttpStatus.CONFLICT, ProblemCodeDto.ALREADY_REGISTERED);
+    }
+
     @ExceptionHandler(TooManyMagicLinkRequestsException.class)
     ResponseEntity<ProblemDetail> handleTooManyRequests(TooManyMagicLinkRequestsException exception) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
@@ -64,6 +86,14 @@ class IdentityExceptionHandler {
             case MISSING -> ViolationCodeDto.REQUIRED;
             case TOO_LONG -> ViolationCodeDto.TOO_LONG;
             case MALFORMED -> ViolationCodeDto.INVALID_FORMAT;
+        };
+    }
+
+    private static ViolationCodeDto violationCode(InvalidRegistrationException.Reason reason) {
+        return switch (reason) {
+            case REQUIRED -> ViolationCodeDto.REQUIRED;
+            case INVALID_FORMAT -> ViolationCodeDto.INVALID_FORMAT;
+            case MUST_BE_TRUE -> ViolationCodeDto.MUST_BE_TRUE;
         };
     }
 }
