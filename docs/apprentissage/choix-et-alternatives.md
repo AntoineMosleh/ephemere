@@ -108,6 +108,7 @@ quand seul ce document la porte. Ce fichier alimente la fiche PDF de fin de pass
 | Fin : `TIME_ELAPSED` ou `ENDED`, sans `REPORTED` | Cause « signalement » visible | La personne signalée ne l'apprend pas sur le moment. | Oui. | `contracts/asyncapi.yaml` |
 | Événements sur changement, avec `endsAt` | `chat.time-remaining` chaque minute | Moins de trafic ; le front calcule le décompte. | Oui. | `contracts/asyncapi.yaml` |
 | `calls.call-joined` dans ce ticket | Laisser à #63 | Sans lui, le lanceur ne sait pas qu'une discussion a commencé. | Oui ; élargit le ticket n° 50. | `contracts/asyncapi.yaml` |
+| Refus : `filterReason` par famille (coordonnées, lien, insulte, contenu sexuel), plus `TOO_MANY_MESSAGES` | Un code unique `MESSAGE_FILTERED` ; code de fréquence plus tard | La SPEC §5.1 veut que l'auteur voie pourquoi ; la famille aide à se corriger sans donner le mot détecté ; la limite par seconde est déjà dans la SPEC §5.4. Rattrapé par la revue d'Alakazam. | Oui. | `contracts/asyncapi.yaml` |
 
 ## Propositions en attente de décision de l'humain (2026-12-09)
 
