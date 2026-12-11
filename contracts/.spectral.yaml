@@ -186,3 +186,40 @@ rules:
           properties:
             minLength: {const: 1}
             maxLength: {const: 1000}
+  ephemere-rejection-tells-the-author-why:
+    description: A blocked message tells its author why, by filter family only, never with the detected word (SPEC §5.1, §5.4).
+    message: '{{error}}'
+    severity: error
+    given: "$.channels.chatMessageRejected.messages[*].payload"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: [properties]
+          properties:
+            properties:
+              type: object
+              required: [code, filterReason]
+              properties:
+                code:
+                  type: object
+                  required: [enum]
+                  properties:
+                    enum: {type: array, contains: {const: TOO_MANY_MESSAGES}}
+                filterReason:
+                  type: object
+                  required: [enum]
+                  properties:
+                    enum:
+                      type: array
+                      allOf:
+                        - contains: {const: CONTACT_DETAILS}
+                        - contains: {const: LINK}
+                        - contains: {const: INSULT}
+                        - contains: {const: SEXUAL_CONTENT}
+              not:
+                anyOf:
+                  - required: [text]
+                  - required: [detectedWord]
+                  - required: [match]
