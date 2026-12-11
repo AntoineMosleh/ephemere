@@ -11,15 +11,13 @@ import org.springframework.stereotype.Service;
 public class UpdateProfile {
 
     private final AccountStore store;
-    private final FindAccount findAccount;
 
     public UpdateProfile(AccountStore store) {
         this.store = store;
-        this.findAccount = new FindAccount(store);
     }
 
     public Account update(EmailAddress email, ProfileUpdate update) {
-        Account updated = findAccount.registered(email).update(update);
+        Account updated = store.findByEmail(email).orElseThrow(RegistrationRequiredException::new).update(update);
         store.update(updated);
         return updated;
     }
