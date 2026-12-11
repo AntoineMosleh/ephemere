@@ -1,5 +1,6 @@
 package fr.ephemere.identity.infrastructure;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
@@ -35,7 +36,7 @@ class SecretPropertiesTests {
 
     @Test
     void should_never_show_a_secret_in_its_text_form() {
-        org.assertj.core.api.Assertions.assertThat(new AntiBotProperties(LONG_ENOUGH).toString()).doesNotContain(LONG_ENOUGH);
-        org.assertj.core.api.Assertions.assertThat(new RateLimitProperties(LONG_ENOUGH).toString()).doesNotContain(LONG_ENOUGH);
+        assertThat(new AntiBotProperties(LONG_ENOUGH).toString()).doesNotContain(LONG_ENOUGH);
+        assertThat(new RateLimitProperties(LONG_ENOUGH).toString()).doesNotContain(LONG_ENOUGH);
     }
 }
