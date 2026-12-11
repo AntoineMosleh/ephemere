@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import fr.ephemere.Mailpit;
 import fr.ephemere.TestcontainersConfiguration;
+import fr.ephemere.identity.AntiBotProofs;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -32,8 +33,6 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)
 class UnreadableBodyDebugLoggingTests {
-
-    private static final String ANTI_BOT_PROOF = "dW52ZXJpZmllZA==";
 
     private final MockMvc mockMvc;
 
@@ -65,7 +64,7 @@ class UnreadableBodyDebugLoggingTests {
         String address = "debug-" + UUID.randomUUID() + "@example.org";
 
         mockMvc.perform(post("/api/magic-links").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + address + "\",\"antiBotProof\":\"" + ANTI_BOT_PROOF + "\"}"))
+                        .content("{\"email\":\"" + address + "\",\"antiBotProof\":\"" + AntiBotProofs.solved(mockMvc) + "\"}"))
                 .andExpect(status().isAccepted());
 
         assertThat(Mailpit.textReceivedBy(address)).contains("#token=");
