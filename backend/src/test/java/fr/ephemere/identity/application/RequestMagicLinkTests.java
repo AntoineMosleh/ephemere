@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.ephemere.identity.application.port.MagicLinkSender;
-import fr.ephemere.identity.application.port.RateLimiter;
 import fr.ephemere.identity.domain.EmailAddress;
 import fr.ephemere.identity.domain.MagicLinkToken;
 import fr.ephemere.identity.domain.PendingMagicLink;
@@ -58,8 +57,8 @@ class RequestMagicLinkTests {
         requestMagicLink.request(new EmailAddress("autre@example.org"));
 
         assertThat(rateLimiter.calls).containsExactly(
-                new RateLimitCall("magic-link:personne@example.org", 3, Duration.ofMinutes(15)),
-                new RateLimitCall("magic-link:autre@example.org", 3, Duration.ofMinutes(15)));
+                new ScriptedRateLimiter.Call("magic-link:personne@example.org", 3, Duration.ofMinutes(15)),
+                new ScriptedRateLimiter.Call("magic-link:autre@example.org", 3, Duration.ofMinutes(15)));
     }
 
     @Test
@@ -76,30 +75,12 @@ class RequestMagicLinkTests {
     private record SentLink(EmailAddress to, MagicLinkToken token) {
     }
 
-    private record RateLimitCall(String key, int maxRequests, Duration window) {
-    }
-
     private static final class RecordingMagicLinkSender implements MagicLinkSender {
         private final List<SentLink> sent = new ArrayList<>();
 
         @Override
         public void send(EmailAddress to, MagicLinkToken token) {
             sent.add(new SentLink(to, token));
-        }
-    }
-
-    private static final class ScriptedRateLimiter implements RateLimiter {
-        private final List<RateLimitCall> calls = new ArrayList<>();
-        private RateLimitDecision decision = new RateLimitDecision.Allowed();
-
-        void refuseWith(Duration retryAfter) {
-            decision = new RateLimitDecision.Refused(retryAfter);
-        }
-
-        @Override
-        public RateLimitDecision tryAcquire(String key, int maxRequests, Duration window) {
-            calls.add(new RateLimitCall(key, maxRequests, window));
-            return decision;
         }
     }
 }
