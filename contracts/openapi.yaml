@@ -12,7 +12,7 @@ info:
 
     ## Session et CSRF (ADR 0004, ADR 0015)
     - La session est portée par un cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, posé par `POST /session`.
-    - Toute requête qui modifie un état (`POST`, `PATCH`, `DELETE`) envoie le jeton CSRF : le serveur le dépose dans
+    - Toute requête qui modifie un état (`POST`, `PUT`, `PATCH`, `DELETE`) envoie le jeton CSRF : le serveur le dépose dans
       le cookie `XSRF-TOKEN`, le client le renvoie dans l'en-tête `X-XSRF-TOKEN` (comportement par défaut d'Angular).
       Sans jeton valide, la réponse est 403 avec le code `CSRF_TOKEN_INVALID`.
   version: 0.5.0
