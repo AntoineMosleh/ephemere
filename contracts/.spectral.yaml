@@ -133,3 +133,55 @@ rules:
     then:
       field: enum
       function: truthy
+  ephemere-chat-channels:
+    description: The real-time contract covers messages, their rejection, the extension, the end and the joining of a call (ticket #50).
+    message: '{{error}}'
+    severity: error
+    given: "$.channels"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - chatSendMessage
+            - chatMessageReceived
+            - chatMessageRejected
+            - chatExtensionOffered
+            - chatExtensionGranted
+            - chatConversationEnded
+            - callsCallJoined
+  ephemere-event-carries-no-message-content:
+    description: An event carries only identifiers and technical facts, never a message content (A10).
+    message: 'Only chat.send-message and chat.message-received may carry a message text.'
+    severity: error
+    given: "$.channels[?(!@property.match(/^chat(SendMessage|MessageReceived)$/))].messages[*].payload..properties.*~"
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: '/^(text|content|body)$/i'
+  ephemere-end-event-hides-report:
+    description: The end of a conversation never tells that it was reported (decision of 2026-12-11).
+    message: 'A real-time event must not reveal a report.'
+    severity: error
+    given: "$.channels[*].messages[*].payload..enum[*]"
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: '/report/i'
+  ephemere-message-text-is-bounded:
+    description: A message text is 1 to 1000 characters (decision of 2026-12-11).
+    message: '{{error}}'
+    severity: error
+    given:
+      - "$.channels.chatSendMessage.messages[*].payload.properties.text"
+      - "$.channels.chatMessageReceived.messages[*].payload.properties.text"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: [minLength, maxLength]
+          properties:
+            minLength: {const: 1}
+            maxLength: {const: 1000}
