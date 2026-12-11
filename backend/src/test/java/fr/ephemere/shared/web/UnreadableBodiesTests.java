@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
+import fr.ephemere.shared.api.model.ViolationDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -95,10 +95,7 @@ class UnreadableBodiesTests {
 
     @SuppressWarnings("unchecked")
     private static List<String> fields(ProblemDetail problem) {
-        List<Object> violations = (List<Object>) problem.getProperties().get("violations");
-        return violations.stream()
-                .map(violation -> violation instanceof Map<?, ?> map ? (String) map.get("field")
-                        : ((fr.ephemere.shared.api.model.ViolationDto) violation).getField())
-                .toList();
+        List<ViolationDto> violations = (List<ViolationDto>) problem.getProperties().get("violations");
+        return violations.stream().map(ViolationDto::getField).toList();
     }
 }

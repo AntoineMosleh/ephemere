@@ -77,13 +77,14 @@ class UnreadableBodyApiTests {
     void should_refuse_broken_json_on_session() throws Exception {
         send(post("/api/session"), "{\"token\":")
                 .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(openApi().isValid(RESPONSE_CONTRACT));
     }
 
     @Test
     void should_name_a_malformed_birth_date_without_echoing_or_logging_it(CapturedOutput output) throws Exception {
-        String date = "12/04/" + (1900 + (int) (Math.random() * 99));
+        String date = "12/04/1998";
 
         register(registration("\"" + date + "\"", "\"FEMALE\""))
                 .andExpect(status().isBadRequest())
