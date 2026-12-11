@@ -20,6 +20,11 @@ class InMemoryAccountStore implements AccountStore {
     }
 
     @Override
+    public void update(Account account) {
+        accounts.replace(account.email(), account);
+    }
+
+    @Override
     public Optional<Account> findByEmail(EmailAddress email) {
         return Optional.ofNullable(accounts.get(email));
     }

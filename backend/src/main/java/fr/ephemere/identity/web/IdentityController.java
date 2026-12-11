@@ -3,10 +3,12 @@ package fr.ephemere.identity.web;
 import fr.ephemere.identity.application.FindAccount;
 import fr.ephemere.identity.application.RegisterAccount;
 import fr.ephemere.identity.application.RequestMagicLink;
+import fr.ephemere.identity.application.UpdateProfile;
 import fr.ephemere.identity.application.UseMagicLink;
 import fr.ephemere.identity.domain.Account;
 import fr.ephemere.identity.domain.EmailAddress;
 import fr.ephemere.identity.domain.MagicLinkToken;
+import fr.ephemere.identity.domain.ProfileUpdate;
 import fr.ephemere.shared.api.IdentityApi;
 import fr.ephemere.shared.api.model.MagicLinkRequestDto;
 import fr.ephemere.shared.api.model.ProfileDto;
@@ -16,13 +18,9 @@ import fr.ephemere.shared.api.model.SessionDto;
 import fr.ephemere.shared.api.model.SessionOpeningDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Identity endpoints of the contract. Operations of later tickets answer 501 (Problem Details)
- * until their ticket implements them: #55.
- */
+/** Identity endpoints of the contract: magic link, session, first sign-in and profile. */
 @RestController
 class IdentityController implements IdentityApi {
 
@@ -30,14 +28,16 @@ class IdentityController implements IdentityApi {
     private final UseMagicLink useMagicLink;
     private final RegisterAccount registerAccount;
     private final FindAccount findAccount;
+    private final UpdateProfile updateProfile;
     private final HttpSessions sessions;
 
     IdentityController(RequestMagicLink requestMagicLink, UseMagicLink useMagicLink, RegisterAccount registerAccount,
-            FindAccount findAccount, HttpSessions sessions) {
+            FindAccount findAccount, UpdateProfile updateProfile, HttpSessions sessions) {
         this.requestMagicLink = requestMagicLink;
         this.useMagicLink = useMagicLink;
         this.registerAccount = registerAccount;
         this.findAccount = findAccount;
+        this.updateProfile = updateProfile;
         this.sessions = sessions;
     }
 
@@ -76,19 +76,17 @@ class IdentityController implements IdentityApi {
 
     @Override
     public ResponseEntity<ProfileDto> getProfile() {
-        throw notImplementedYet();
+        return ResponseEntity.ok(RegistrationMapping.profile(findAccount.registered(sessions.signedInAddress())));
     }
 
     @Override
     public ResponseEntity<ProfileDto> updateProfile(ProfileUpdateDto profileUpdate) {
-        throw notImplementedYet();
+        Account updated = updateProfile.update(sessions.signedInAddress(),
+                new ProfileUpdate(profileUpdate.getDepartment(), profileUpdate.getShowSexToInterlocutor()));
+        return ResponseEntity.ok(RegistrationMapping.profile(updated));
     }
 
     private SessionDto sessionOf(EmailAddress address) {
         return new SessionDto(findAccount.byEmail(address).isPresent());
-    }
-
-    private static ErrorResponseException notImplementedYet() {
-        return new ErrorResponseException(HttpStatus.NOT_IMPLEMENTED);
     }
 }

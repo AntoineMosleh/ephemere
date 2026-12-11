@@ -2,9 +2,10 @@ package fr.ephemere.identity.web;
 
 import fr.ephemere.identity.application.AlreadyRegisteredException;
 import fr.ephemere.identity.application.InvalidMagicLinkException;
+import fr.ephemere.identity.application.RegistrationRequiredException;
 import fr.ephemere.identity.application.TooManyMagicLinkRequestsException;
 import fr.ephemere.identity.domain.InvalidEmailAddressException;
-import fr.ephemere.identity.domain.InvalidRegistrationException;
+import fr.ephemere.identity.domain.InvalidFormException;
 import fr.ephemere.identity.domain.UnderageException;
 import fr.ephemere.shared.api.model.ProblemCodeDto;
 import fr.ephemere.shared.api.model.ViolationCodeDto;
@@ -49,8 +50,8 @@ class IdentityExceptionHandler {
         return problem(HttpStatus.UNAUTHORIZED, ProblemCodeDto.MAGIC_LINK_INVALID);
     }
 
-    @ExceptionHandler(InvalidRegistrationException.class)
-    ProblemDetail handleInvalidRegistration(InvalidRegistrationException exception) {
+    @ExceptionHandler(InvalidFormException.class)
+    ProblemDetail handleInvalidRegistration(InvalidFormException exception) {
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, ProblemCodeDto.VALIDATION_FAILED);
         problem.setProperty("violations", exception.violations().stream()
                 .map(violation -> new ViolationDto(violation.field(), violationCode(violation.reason())))
@@ -61,6 +62,11 @@ class IdentityExceptionHandler {
     @ExceptionHandler(UnderageException.class)
     ProblemDetail handleUnderage() {
         return problem(HttpStatus.UNPROCESSABLE_CONTENT, ProblemCodeDto.UNDERAGE);
+    }
+
+    @ExceptionHandler(RegistrationRequiredException.class)
+    ProblemDetail handleRegistrationRequired() {
+        return problem(HttpStatus.FORBIDDEN, ProblemCodeDto.REGISTRATION_REQUIRED);
     }
 
     @ExceptionHandler(AlreadyRegisteredException.class)
@@ -89,7 +95,7 @@ class IdentityExceptionHandler {
         };
     }
 
-    private static ViolationCodeDto violationCode(InvalidRegistrationException.Reason reason) {
+    private static ViolationCodeDto violationCode(InvalidFormException.Reason reason) {
         return switch (reason) {
             case REQUIRED -> ViolationCodeDto.REQUIRED;
             case INVALID_FORMAT -> ViolationCodeDto.INVALID_FORMAT;
