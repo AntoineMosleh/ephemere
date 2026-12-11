@@ -177,6 +177,7 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | STOMP sur WebSocket | WebSocket ouvre un tuyau permanent ; STOMP y ajoute des commandes simples : `SUBSCRIBE` à une destination, `SEND` vers une autre, `MESSAGE` poussé par le serveur. Spring route `/app/…` vers le code et `/user/queue/…` vers une seule personne. | PR du ticket n° 50 |
 | AsyncAPI | L'équivalent d'OpenAPI pour les échanges par messages : canaux (adresses STOMP), opérations (`send` ou `receive`, du point de vue du serveur) et charges utiles. | PR du ticket n° 50 |
 | Accusé de réception par identifiant client | Le client tire un `clientMessageId` ; le serveur le renvoie avec le message accepté ou avec le refus. Sans lui, impossible de savoir quel envoi a été refusé. | PR du ticket n° 50 |
+| Messages d'erreur du parseur JSON | Jackson cite souvent la valeur reçue (« Cannot deserialize value "12/04/1998" »). On ne renvoie ni ne journalise jamais ce message : on garde seulement le chemin du champ (`getPath()`). | Ticket n° 99 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).
