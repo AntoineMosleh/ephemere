@@ -64,8 +64,16 @@ class UnreadableBodiesTests {
     }
 
     @Test
-    void should_name_no_field_for_broken_json() {
+    void should_name_the_field_where_json_breaks_off_without_its_value() {
         ProblemDetail problem = problemFor("{\"birthDate\": \"secret-start");
+
+        assertThat(fields(problem)).containsExactly("birthDate");
+        assertThat(problem.toString()).doesNotContain("secret-start");
+    }
+
+    @Test
+    void should_name_no_field_for_a_body_that_is_not_json() {
+        ProblemDetail problem = problemFor("secret-start{");
 
         assertThat(problem.getProperties()).containsEntry("code", "VALIDATION_FAILED").doesNotContainKey("violations");
         assertThat(problem.toString()).doesNotContain("secret-start");
