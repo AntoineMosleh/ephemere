@@ -171,6 +171,9 @@ Fiches détaillées : [Angular pour un développeur Java/Spring](angular-pour-de
 | Consentement daté | Le serveur, et non le navigateur, horodate la certification des 18 ans et l'acceptation des CGU : c'est la preuve qu'on peut présenter. | Ticket n° 54 |
 | `JdbcClient` | SQL écrit à la main avec paramètres nommés, sans ORM : le code suit exactement le schéma des migrations Flyway. | Ticket n° 54 |
 | Contrainte d'unicité comme garde | Deux inscriptions simultanées avec le même e-mail : c'est la base qui tranche (`UNIQUE`), pas un « vérifier puis insérer » qui laisserait passer les deux. | Ticket n° 54 |
+| `PATCH` « champ absent = retiré » | Ici, `PATCH` remplace les champs modifiables : un département absent du corps est retiré. C'est une règle du contrat, différente d'un PATCH partiel où l'absence voudrait dire « inchangé ». | Ticket n° 55 |
+| Champs inconnus refusés (`fail-on-unknown-properties`) | Par défaut, Spring ignore un champ inattendu : un `"sex"` glissé dans la mise à jour passerait en silence. Le refuser rend visible toute tentative et respecte `additionalProperties: false`. | Ticket n° 55 |
+| Défense en profondeur dans le SQL | L'`UPDATE` ne cite que les colonnes modifiables : même si un bug fabriquait un compte au sexe changé, la base ne le changerait pas. | Ticket n° 55 |
 | *(à compléter au fil des tickets : WebSocket, STOMP, TLS, sessions, Redis, Flyway…)* | | |
 
 Choix, alternatives écartées et utilité réelle de chaque décision : [choix-et-alternatives.md](choix-et-alternatives.md).
