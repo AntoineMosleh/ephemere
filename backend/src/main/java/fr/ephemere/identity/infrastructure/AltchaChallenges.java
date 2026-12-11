@@ -25,6 +25,8 @@ class AltchaChallenges implements AntiBotChallenges {
     private static final String ALGORITHM = "PBKDF2/SHA-256";
     /** PBKDF2 iterations, as in the library example: no official recommendation could be checked (ticket #96). */
     private static final int COST = 5_000;
+    /** Derived key length in bytes: the library default, written here so that verification can require it. */
+    private static final int KEY_LENGTH = 32;
     private static final TypeReference<Map<String, Object>> JSON_OBJECT = new TypeReference<>() {
     };
 
@@ -42,6 +44,7 @@ class AltchaChallenges implements AntiBotChallenges {
             Altcha.Challenge challenge = Altcha.createChallenge(new Altcha.CreateChallengeOptions()
                     .algorithm(ALGORITHM)
                     .cost(COST)
+                    .keyLength(KEY_LENGTH)
                     .hmacSignatureSecret(secret)
                     .expiresAt(expiresAt.getEpochSecond()));
             return new AntiBotChallenge(json.readValue(challenge.toJson(), JSON_OBJECT), expiresAt);
@@ -53,10 +56,15 @@ class AltchaChallenges implements AntiBotChallenges {
     @Override
     public Optional<SolvedChallenge> verify(AntiBotProof proof) {
         try {
+            Altcha.Challenge challenge = Altcha.parsePayload(proof.value()).challenge();
+            // The proof carries its own computing parameters: refuse any that this server does not issue
+            // before computing anything, so that a proof cannot make verification arbitrarily expensive.
+            if (!isIssuedHere(challenge.parameters())) {
+                return Optional.empty();
+            }
             if (!Altcha.verifySolution(proof.value(), secret, Altcha.pbkdf2()).verified()) {
                 return Optional.empty();
             }
-            Altcha.Challenge challenge = Altcha.parsePayload(proof.value()).challenge();
             Number expiresAt = challenge.parameters().expiresAt();
             if (expiresAt == null) {
                 return Optional.empty();
@@ -66,5 +74,10 @@ class AltchaChallenges implements AntiBotChallenges {
             // Malformed proof: refused like any other, and never logged, since it comes from the client.
             return Optional.empty();
         }
+    }
+
+    private static boolean isIssuedHere(Altcha.ChallengeParameters parameters) {
+        return ALGORITHM.equals(parameters.algorithm()) && parameters.cost() == COST
+                && parameters.keyLength() == KEY_LENGTH;
     }
 }
