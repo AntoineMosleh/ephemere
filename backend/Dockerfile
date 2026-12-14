@@ -8,7 +8,7 @@
 # (.mvn/wrapper/maven-wrapper.properties): building never downloads Maven, so a rate limit of
 # Maven Central on its distribution cannot break the build (ticket #89). ApplicationImageTests
 # checks the version match. Its JDK only compiles: the runtime image below ships its own JRE.
-FROM maven:3.9.16-eclipse-temurin-25-alpine@sha256:781f1da87cd3d142e66e47cc149c4582a652fb7f574648206d1e956170c0dc90 AS build
+FROM maven:3.10.0-eclipse-temurin-27-alpine@sha256:54fd3b7b7032df11882c13099c99bbd39fccd65256221d5468fc3d04f6b7d949 AS build
 WORKDIR /build
 # The OpenAPI generator reads ../contracts/openapi.yaml from backend/.
 COPY contracts/openapi.yaml contracts/openapi.yaml
