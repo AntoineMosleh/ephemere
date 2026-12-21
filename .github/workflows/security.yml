@@ -59,7 +59,7 @@ jobs:
           fi
       - name: Publish the KICS results
         if: ${{ !cancelled() }}
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: ${{ runner.temp }}/kics/results.sarif
           category: kics
@@ -111,7 +111,7 @@ jobs:
           fi
       - name: Publish the Trivy dependency results
         if: ${{ !cancelled() }}
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: ${{ runner.temp }}/trivy/deps.sarif
           category: trivy-deps
@@ -164,7 +164,7 @@ jobs:
       # Skipped when the smoke test failed before the scan: there is no report to publish.
       - name: Publish the Trivy image results
         if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: ${{ runner.temp }}/trivy/image.sarif
           category: trivy-image
