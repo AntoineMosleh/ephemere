@@ -33,7 +33,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:8.8.5-alpine3.23@sha256:32fb980644407920ae4a8879ae4a92146b118f8efe9f512647f6700bfca01ca4
+    image: redis:8.12.2-alpine3.23@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     # Run directly as the unprivileged redis user, so that every capability can be dropped.
     user: redis
     command:
@@ -73,7 +73,7 @@ services:
   mailpit:
     # Local only, never in production: captures every e-mail and shows it on http://127.0.0.1:8025.
     # No SMTP relay is configured, so nothing ever leaves the container.
-    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     # The image runs as root by default: use the unprivileged nobody user instead.
     user: "65534:65534"
     read_only: true
